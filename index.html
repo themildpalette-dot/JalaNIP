@@ -370,6 +370,7 @@ p{margin:0}
 .kq-bar{height:9px;background:#fee2e2;border-radius:99px;overflow:hidden;margin-top:8px}.kq-bar i{display:block;height:100%;background:#dc2626;border-radius:99px;transition:width .6s}
 .kuota.habis{background:#f3f4f6;border-color:#d1d5db}.kuota.habis .kq-atas{color:#1f2937}.kuota.habis .kq-atas span{color:#4b5563}.kuota.habis .kq-bar i{background:#6b7280}
 .bilah .hrg em{font-style:normal;font-size:12px;font-weight:700;color:#fca5a5;margin-left:8px;white-space:nowrap}
+@media(max-width:600px){.promo-bar{font-size:12.5px;line-height:1.4}.promo-bar .pb-api{display:none}.promo-bar .wrap{padding:7px 12px;gap:2px 8px}}
 </style>
 </head>
 <body>
@@ -737,11 +738,13 @@ p{margin:0}
     var habis=d.sisa<=0,hp=rp(d.harga_promo),hn=rp(d.harga_normal),tg=tgl(d.berakhir),sh=sisaHari(d.berakhir);
     var bar=document.getElementById('promoBar'),t=document.getElementById('promoTeks');
     if(habis){bar.classList.add('habis');t.innerHTML='Promo '+hp+' sudah berakhir'+(d.lewat?' ('+tg+')':' karena kuota habis')+'. Harga saat ini '+hn+'.';}
-    else{t.innerHTML='Harga promo '+hp+' tinggal <b>'+d.sisa+' dari '+d.kuota+'</b> kuota, berakhir '+tg+(sh?' ('+sh+')':'')+'. Setelah itu harga normal '+hn+'.';}
-    bar.hidden=false;
+    else{var hm=rp(d.harga_normal-d.harga_promo),tgS=tg.replace(/Desember|November/,function(m){return m.slice(0,3)});
+      t.innerHTML=(d.sisa<=3?'Tinggal <b>'+d.sisa+' kuota terakhir</b>':'<b>Sisa '+d.sisa+' dari '+d.kuota+'</b> kuota')+' harga '+hp+' (hemat '+hm+'). Naik ke '+hn+' setelah '+tgS+(sh?', '+sh:'')+'.';
+      document.getElementById('promoLink').textContent='Amankan harga promo';}
+    bar.hidden=false;geser();
     var kb=document.getElementById('kuotaBox');kb.hidden=false;if(habis)kb.classList.add('habis');
     document.getElementById('kuotaTeks').textContent=habis?'Promo sudah berakhir':'Sisa '+d.sisa+' dari '+d.kuota+' kuota promo';
-    document.getElementById('kuotaSub').textContent=habis?(d.lewat?'Berakhir '+tg:'Kuota habis'):'Sampai '+tg+(sh?' · '+sh:'');
+    document.getElementById('kuotaSub').textContent=habis?(d.lewat?'Berakhir '+tg:'Kuota habis'):'Hemat '+rp(d.harga_normal-d.harga_promo)+' · sampai '+tg;
     document.getElementById('kuotaIsi').style.width=(habis?100:Math.round((d.kuota-d.sisa)/Math.max(1,d.kuota)*100))+'%';
     document.getElementById('bilahSisa').textContent=habis?'':'sisa '+d.sisa+' kuota';
     if(habis){
@@ -751,6 +754,8 @@ p{margin:0}
       [].forEach.call(document.querySelectorAll('a[href*="wa.me"]'),function(a){a.href=a.href.replace(/Rp59\.000/g,encodeURIComponent(hn)).replace(encodeURIComponent('Rp59.000'),encodeURIComponent(hn))});
     }
   }
+  function geser(){var bar=document.getElementById('promoBar'),hd=document.querySelector('header.top');if(!bar||!hd)return;hd.style.top=(bar.hidden?0:bar.offsetHeight)+'px'}
+  window.addEventListener('resize',geser);
   function cadangan(){ if(new Date()>new Date(BATAS)) terap({sisa:0,kuota:10,lewat:true,berakhir:BATAS,harga_promo:59000,harga_normal:150000}); }
   fetch(URL_SB+'/rest/v1/rpc/promo_status',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:'{}'})
   .then(function(r){return r.ok?r.json():null}).then(function(d){
