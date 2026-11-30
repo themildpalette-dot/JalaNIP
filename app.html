@@ -836,6 +836,16 @@ body:has(#modal .bg) #fbk{display:none}
 .subnote svg{flex:none;margin-top:1px}.subnote.nw{background:#e7f6ec;color:#14532d}.subnote.lr{background:#f4f4f5;color:#3f3f46}
 [data-theme=dark] .subnote{background:#1d2a40;color:#cfe0ff}[data-theme=dark] .subnote.nw{background:#173325;color:#c8f0d8}[data-theme=dark] .subnote.lr{background:#26272b;color:#d4d4d8}[data-theme=dark] .sbdg.lr{background:#2a2b30;color:#a1a1aa}[data-theme=dark] .sbdg.nw{background:#173325;color:#7fe0a8}
 .tlpr{margin:8px 0 0;font-size:13px;font-weight:600;color:#b42318}[data-theme=dark] .tlpr{color:#ff9b8f}
+.sken{margin-top:12px;border:1px dashed var(--line);border-radius:14px;padding:12px 14px;background:var(--bg2,#f7f9fc)}
+.sken .skh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.skest{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#fff3d6;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:middle}
+.skb3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.skb3 button{font:inherit;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:8px 6px;cursor:pointer;text-align:center;line-height:1.25}
+.skb3 button b{display:block;font-size:14px}.skb3 button small{display:block;font-size:11.5px;color:var(--muted,#5f6b78)}
+.skb3 button:hover{border-color:var(--pri,#1e6fd9)}
+#c_pslider{width:100%}
+[data-theme=dark] .sken{background:rgba(255,255,255,.03)}[data-theme=dark] .skest{background:#4a3d1f;color:#f6d58c}
+.skb3 button.on{border-color:var(--pri,#1e6fd9);background:var(--pri-soft,#e6f0fd)}.skstrip .skh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -5159,8 +5169,9 @@ function vFormasi(){
    <div class="flow"><span>1. Lolos passing grade</span><span>2. Masuk 3× kuota ke SKB</span><span>3. Nilai akhir SKD 40% + SKB 60%</span><span>4. Peringkat ≤ kuota</span></div></div>${ART_SIM}</section>
   <div class="card" id="fdetail"><h2>1. Formasi terpilih</h2>
    <div style="font-weight:700">${esc(f.jab)}</div><div class="small muted">${esc(f.inst)} · ${esc(f.pend)}</div>
-   <div class="grid3"><div><label class="f">Kuota</label><input type="number" id="c_kuota" min="1" value="${f.kuota}"></div><div><label class="f">Peserta SKD</label><input type="number" id="c_peserta" min="1" value="${f.peserta}"></div><div><label class="f">Persaingan</label><div class="lvro lv${f.lvl}" id="c_lvl_v">${LVL[f.lvl]}</div></div></div>
+   <div class="grid3"><div><label class="f">Kuota</label><input type="number" id="c_kuota" min="1" value="${f.kuota}"></div><div><label class="f">Peserta SKD${f.est&&!f.cloud&&!f.custom?' <span class="skest">estimasi</span>':''}</label><input type="number" id="c_peserta" min="1" value="${f.peserta}"><div class="small muted" id="c_prat" style="margin-top:4px">rasio 1 : ${fmt(Math.round(f.peserta/f.kuota))}</div></div><div><label class="f">Persaingan</label><div class="lvro lv${f.lvl}" id="c_lvl_v">${LVL[f.lvl]}</div></div></div>
    <p class="small muted" style="margin-top:8px" id="c_lvl_n">${lvlNote(f)} Persaingan menentukan kekuatan rata-rata pesaing dalam simulasi.</p>
+   ${skenHTML(f)}
    ${f.custom?`<button class="btn danger" style="padding:8px 12px" onclick="delF('${f.id}')">Hapus formasi ini</button>`:''}</div>
   <div class="card"><h2>2. Skor SKD kamu</h2>
    <div class="seg"><button class="${F.src!=='man'?'on':''}" onclick="readFormasiInputs();F.src='last';F.res=null;render()">Dari tryout</button><button class="${F.src==='man'?'on':''}" onclick="readFormasiInputs();F.src='man';F.res=null;render()">Input manual</button></div>
@@ -5169,13 +5180,32 @@ function vFormasi(){
    <label class="f">Perkiraan nilai SKB kamu: <b id="skbv">${F.skb}</b> / 100</label><input type="range" id="skb" min="0" max="100" value="${F.skb}">
    <div class="grid2" style="margin-top:6px"><button class="btn gold" id="runSim" ${u||F.src==='man'?'':'disabled'}>Simulasikan formasi ini</button><button class="btn ghost" id="runBatch" ${u||F.src==='man'?'':'disabled'}>Cek semua di daftar</button></div>
    <p class="small muted" style="margin-top:6px">"Cek semua" menghitung peluangmu di setiap formasi hasil filter (maks 30), cocok untuk mencari formasi yang paling realistis buat jurusanmu.</p></div>
-  <div id="simOut">${F.res?simResultHTML(F.res):''}</div>
+  <div id="simOut">${F.res?skenStrip(f)+simResultHTML(F.res):''}</div>
   ${kalkHTML()}
   ${S.sims.length?`<div class="card" id="cmp"><h2>Bandingkan formasi</h2><p class="small muted">Diurutkan dari peluang lolos akhir terbesar. Ketuk untuk membuka formasinya.</p>
    <table class="cmp"><tr><th>Formasi</th><th>Kuota / peserta</th><th>SKB</th><th>Akhir</th></tr>
    ${S.sims.slice().sort((a,b)=>b.pF-a.pF||b.pS-a.pS).map(s=>`<tr onclick="${s.fid&&allF().some(x=>x.id===s.fid)?`selF('${s.fid}')`:''}" style="cursor:pointer"><td><b>${esc(s.jab)}</b><div class="muted">${esc(s.inst)} · SKD ${s.skd}</div></td><td>${s.kuota} / ${fmt(s.peserta)}</td><td>${pct(s.pS)}</td><td><b style="color:${s.pF>=.5?'var(--ok)':s.pF>=.2?'var(--warn)':'var(--bad)'}">${pct(s.pF)}</b></td></tr>`).join('')}</table>
    <button class="btn line" style="margin-top:10px" onclick="S.sims=[];save();render()">Kosongkan perbandingan</button></div>`:''}`;
 }
+/* ---- skenario jumlah pelamar (data pelamar per jabatan belum dirilis BKN) ---- */
+const SKEN={SMA:[40,80,150],D3:[25,55,100],S1:[20,45,90],PROF:[4,12,25],S2:[5,15,30]};
+const SKEN_JJ={SMA:'SMA/SMK',D3:'D-III',S1:'S-1/D-IV',PROF:'profesi',S2:'S-2'};
+function skenR(f){return SKEN[f.jj]||SKEN.S1}
+function skenHTML(f){
+ if(f.cloud)return `<div class="sken"><div class="skh"><b>Jumlah pelamar dari data SSCASN</b></div><p class="small muted" style="margin:4px 0 0">Angka peserta formasi ini sudah memakai data pelamar yang diimpor admin.</p></div>`;
+ const R=skenR(f),mx=Math.max(f.peserta,f.kuota*R[2])*1.5,st=Math.max(1,Math.round(f.kuota/2));
+ return `<div class="sken"><div class="skh"><b>Coba skenario jumlah pelamar</b></div>
+ <div class="skb3">${['Sepi','Perkiraan','Ramai'].map((t,i)=>`<button type="button" onclick="skenSet(${f.kuota*R[i]})"><b>${t}</b><small>1 : ${R[i]} · ${fmt(f.kuota*R[i])} orang</small></button>`).join('')}</div>
+ <input type="range" id="c_pslider" min="${f.kuota}" max="${Math.round(mx)}" step="${st}" value="${f.peserta}" aria-label="Jumlah pelamar">
+ <p class="small muted" style="margin:6px 0 0">${f.custom?'Geser untuk mencoba jumlah pelamar lain.':`BKN belum merilis jumlah pelamar per jabatan, jadi angka peserta di sini masih <b>estimasi</b> dari rasio rata-rata formasi ${SKEN_JJ[f.jj]||'sejenjang'}. Pilih skenario atau geser untuk melihat peluangmu kalau pelamarnya lebih sepi atau lebih ramai. Angka asli akan diperbarui begitu data SSCASN keluar (biasanya setelah verifikasi administrasi).`}</p></div>`}
+function skenStrip(f){if(f.cloud)return '';const R=skenR(f),cur=Math.round(f.peserta/f.kuota);
+ return `<div class="card skstrip"><div class="skh"><b>Skenario jumlah pelamar</b><span class="skest">estimasi</span><span class="small muted" style="margin-left:auto">sekarang ${fmt(f.peserta)} orang (1 : ${fmt(cur)})</span></div>
+ <div class="skb3">${['Sepi','Perkiraan','Ramai'].map((t,i)=>`<button type="button" class="${cur===R[i]?'on':''}" onclick="skenSet(${f.kuota*R[i]})"><b>${t}</b><small>1 : ${R[i]} · ${fmt(f.kuota*R[i])} orang</small></button>`).join('')}</div>
+ <p class="small muted" style="margin:0">Jumlah pelamar per jabatan belum dirilis BKN. Ganti skenario untuk melihat peluangmu kalau pelamarnya lebih sepi atau lebih ramai; hasil di bawah langsung dihitung ulang.</p></div>`}
+function skenSet(p){const e=$('#c_peserta');if(!e)return;e.value=Math.round(p);skenApply()}
+function skenApply(){readFormasiInputs();const f=curF();const sl=$('#c_pslider');if(sl)sl.value=f.peserta;const lb=$('#c_prat');if(lb)lb.textContent='rasio 1 : '+fmt(Math.round(f.peserta/f.kuota));
+ const fl=$('#flist');if(fl)fl.innerHTML=fListHTML();
+ if(F.res){const u=userSKD();if(u){F.res=simulate(f,u,F.skb);const o=$('#simOut');if(o)o.innerHTML=skenStrip(f)+simResultHTML(F.res)}}}
 function readFormasiInputs(){
   const ek=$('#c_kuota');if(!ek||!ek.value)return;
   const f=curF();f.kuota=Math.max(1,+ek.value||1);f.peserta=Math.max(1,+$('#c_peserta').value||1);applyLvl(f);const lv=$('#c_lvl_v');if(lv){lv.textContent=LVL[f.lvl];lv.className='lvro lv'+f.lvl}const ln=$('#c_lvl_n');if(ln)ln.textContent=lvlNote(f)+' Persaingan menentukan kekuatan rata-rata pesaing dalam simulasi.';
@@ -5185,7 +5215,8 @@ function readFormasiInputs(){
 function recordSim(f,r){S.sims=S.sims.filter(s=>s.fid!==f.id);S.sims.push({fid:f.id,inst:f.inst,jab:f.jab,kuota:f.kuota,peserta:f.peserta,skd:r.uTot,pS:r.pS,pF:r.pF});if(S.sims.length>40)S.sims=S.sims.slice(-40)}
 function bindFormasi(){
   $('#skb').oninput=e=>{F.skb=+e.target.value;$('#skbv').textContent=F.skb};
-  ['c_kuota','c_peserta'].forEach(id=>{const e=$('#'+id);if(e)e.onchange=()=>{readFormasiInputs();$('#flist').innerHTML=fListHTML()}});
+  ['c_kuota','c_peserta'].forEach(id=>{const e=$('#'+id);if(e)e.onchange=skenApply});
+  const psl=$('#c_pslider');if(psl){psl.oninput=e=>{const f=curF();$('#c_peserta').value=e.target.value;const lb=$('#c_prat');if(lb)lb.textContent='rasio 1 : '+fmt(Math.round(+e.target.value/f.kuota))};psl.onchange=skenApply}
   const b=$('#runSim');if(b)b.onclick=()=>{if(isTrial()&&!trialSimLeft()){trialLock('sim');return}readFormasiInputs();const u=userSKD();if(!u)return;
     b.disabled=true;b.textContent='Menghitung…';
     setTimeout(()=>{const f=curF();F.res=simulate(f,u,F.skb);if(isTrial())trialT().sim++;recordSim(f,F.res);save();
