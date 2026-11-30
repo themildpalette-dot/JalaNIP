@@ -241,7 +241,23 @@ async function dash() {
     cnt(base().eq("is_trial", false).gt("akses_sampai", now)), cnt(base().gt("akses_sampai", now).lte("akses_sampai", s7)),
   ]);
   const habis = Math.max(0, total - tunggu - trial - penuh);
-  const { data: src } = await sb.from("profiles").select("sumber_tahu,is_trial,akses_sampai").eq("is_admin", false).limit(10000);
+  let { data: src, error: srcErr } = await sb.from("profiles").select("sumber_tahu,is_trial,akses_sampai,created_at,dibeli_pada").eq("is_admin", false).limit(10000);
+  if (srcErr) src = (await sb.from("profiles").select("sumber_tahu,is_trial,akses_sampai,created_at").eq("is_admin", false).limit(10000)).data;
+  const hariWIB = (d) => new Date(d).toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" });
+  const RN = window.REKAP_N || 14, rk = {}, nowD = new Date(), hariIni = hariWIB(nowD);
+  for (let i = 0; i < RN; i++) rk[hariWIB(Date.now() - i * 864e5)] = { daftar: 0, beli: 0, habis: 0 };
+  (src || []).forEach((u) => {
+    if (u.created_at && rk[hariWIB(u.created_at)]) rk[hariWIB(u.created_at)].daftar++;
+    if (u.dibeli_pada && rk[hariWIB(u.dibeli_pada)]) rk[hariWIB(u.dibeli_pada)].beli++;
+    if (u.is_trial && u.akses_sampai && new Date(u.akses_sampai) <= nowD && rk[hariWIB(u.akses_sampai)]) rk[hariWIB(u.akses_sampai)].habis++;
+  });
+  const rkKeys = Object.keys(rk), rkMax = Math.max(1, ...rkKeys.map((k) => rk[k].daftar)), rkTot = rkKeys.reduce((t, k) => ({ daftar: t.daftar + rk[k].daftar, beli: t.beli + rk[k].beli, habis: t.habis + rk[k].habis }), { daftar: 0, beli: 0, habis: 0 });
+  const HR = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"], BL = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const rkLbl = (k) => { const d = new Date(k + "T12:00:00+07:00"); return `${HR[d.getUTCDay()]}, ${+k.slice(8)} ${BL[+k.slice(5, 7) - 1]}`; };
+  const rekapCard = `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Rekap harian</h2><div class="row" style="gap:6px">${[7, 14, 30].map((n) => `<button class="btn ${n === RN ? "" : "line"}" style="padding:6px 12px" onclick="window.A.rekap(${n})">${n} hari</button>`).join("")}</div></div>
+   <p class="small muted">Per tanggal WIB. <b>Daftar baru</b> = akun baru (otomatis trial). <b>Beli</b> = diberi Akses penuh selamanya hari itu. <b>Trial habis</b> = trial yang berakhir hari itu dan belum membeli.</p>
+   <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:10px"><span class="pill ok">${rkTot.daftar} daftar baru</span><span class="pill ok">${rkTot.beli} beli</span><span class="pill no">${rkTot.habis} trial habis</span><span class="small muted" style="align-self:center">dalam ${RN} hari terakhir${rkTot.daftar ? " · konversi " + Math.round(rkTot.beli / rkTot.daftar * 100) + "%" : ""}</span></div>
+   <div class="tw"><table><tr><th>Tanggal</th><th style="width:34%"></th><th>Daftar baru</th><th>Beli</th><th>Trial habis</th></tr>${rkKeys.map((k) => { const o = rk[k]; return `<tr${k === hariIni ? ' style="font-weight:700"' : ""}><td class="small">${k === hariIni ? "Hari ini" : rkLbl(k)}</td><td><div style="height:8px;border-radius:9px;background:var(--line,#e5e7eb)"><div style="height:8px;border-radius:9px;width:${Math.round(o.daftar / rkMax * 100)}%;background:var(--pri,#2563eb)"></div></div></td><td>${o.daftar}</td><td>${o.beli || '<span class="muted">0</span>'}</td><td>${o.habis || '<span class="muted">0</span>'}</td></tr>`; }).join("")}</table></div></div>`;
   const SRC = ["TikTok", "Instagram", "Facebook", "X", "Threads", "Dari teman"], sk = {};
   (src || []).forEach((u) => { const k = u.sumber_tahu || "Belum tercatat"; const o = sk[k] = sk[k] || { n: 0, beli: 0 }; o.n++; if (!u.is_trial && u.akses_sampai && new Date(u.akses_sampai) > new Date()) o.beli++; });
   const srcKeys = SRC.concat(sk["Belum tercatat"] ? ["Belum tercatat"] : []), srcMax = Math.max(1, ...srcKeys.map((k) => (sk[k] || { n: 0 }).n));
@@ -267,6 +283,7 @@ async function dash() {
    <div class="stat"><div class="ic">${ic("check")}</div><div><div class="k">Akses penuh</div><div class="v">${penuh}</div><div class="s">${segera} berakhir dalam 7 hari</div></div></div>
    <div class="stat"><div class="ic">${ic("card")}</div><div><div class="k">Trial/akses habis</div><div class="v">${habis}</div></div></div>
   </div>
+  ${rekapCard}
   ${promoCard}
   ${srcCard}
   <div class="card"><h2>Menunggu persetujuan</h2><p class="small muted" style="margin-top:0">Akun baru kini otomatis masuk sebagai <b>trial</b>. Daftar ini hanya berisi akun yang aksesnya dicabut. Pilih <b>Trial</b> untuk mengaktifkan lagi, atau <b>Akses penuh</b> (selamanya) setelah pembayaran kamu terima.</p><div class="tw"><table><tr><th>Peserta</th><th>Status</th><th>Daftar</th><th></th></tr>
@@ -301,6 +318,7 @@ async function users() {
   <div class="row"><button class="btn line" ${UP ? "" : "disabled"} onclick="window.A.uPage(-1)">‹ Sebelumnya</button><span class="small muted">Halaman ${UP + 1}</span><button class="btn line" ${(UP + 1) * 50 < (count || 0) ? "" : "disabled"} onclick="window.A.uPage(1)">Berikutnya ›</button></div>`);
   $("#uq").onkeydown = (e) => { if (e.key === "Enter") A.uSearch(); };
 }
+A.rekap = (n) => { window.REKAP_N = n; route(); };
 A.promoSave = async () => { const k = +$("#pk_k").value, m = +$("#pk_m").value || 0, b = $("#pk_b").value; if (!(k >= 0)) return flash("Kuota tidak valid", false); const { error } = await sb.rpc("admin_set_promo", { p_kuota: k, p_manual: m, p_berakhir: b ? b + "T23:59:59+07:00" : null }); flash(error ? "Gagal: " + error.message : "Promo disimpan", !error); if (!error) route(); };
 A.uSearch = () => { UQ = $("#uq").value.trim().replace(/[,()%]/g, ""); UF = $("#uf").value; UP = 0; route(); };
 A.uSetujui = async (id) => {

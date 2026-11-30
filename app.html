@@ -835,6 +835,7 @@ body:has(#modal .bg) #fbk{display:none}
 .subnote{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 12px;border-radius:12px;background:#eef4ff;color:#1e3f7a;font-size:13.5px;line-height:1.5}
 .subnote svg{flex:none;margin-top:1px}.subnote.nw{background:#e7f6ec;color:#14532d}.subnote.lr{background:#f4f4f5;color:#3f3f46}
 [data-theme=dark] .subnote{background:#1d2a40;color:#cfe0ff}[data-theme=dark] .subnote.nw{background:#173325;color:#c8f0d8}[data-theme=dark] .subnote.lr{background:#26272b;color:#d4d4d8}[data-theme=dark] .sbdg.lr{background:#2a2b30;color:#a1a1aa}[data-theme=dark] .sbdg.nw{background:#173325;color:#7fe0a8}
+.tlpr{margin:8px 0 0;font-size:13px;font-weight:600;color:#b42318}[data-theme=dark] .tlpr{color:#ff9b8f}
 </style>
 </head>
 <body>
@@ -5162,6 +5163,21 @@ function trialHari(){const a=window.JNIP_ACC;return a&&a.trialSisa!=null?a.trial
 function trialSalah(){const n=trialT().wr;return n>=3?`Kamu sudah salah <b>${n} soal</b> tanpa tahu alasannya.`:''}
 function trialTOLeft(){return Math.max(0,TRIAL_LIM.tryout-trialT().to)}
 function trialSimLeft(){return Math.max(0,TRIAL_LIM.sim-trialT().sim)}
+/* harga & pengingat trial yang hampir habis (data promo diisi versi hosting dari promo_status) */
+function trialHrgHTML(){return TRIAL_HARGA.habis?`<b>${TRIAL_HARGA.normal}</b> <span>sekali bayar</span>`:`<s>${TRIAL_HARGA.normal}</s> <b>${TRIAL_HARGA.promo}</b> <span>harga promo</span>`}
+function trialAkhirMs(){const a=window.JNIP_ACC;return a&&a.trialAkhir?Date.parse(a.trialAkhir):null}
+function trialMepet(){const t=trialAkhirMs();return isTrial()&&!!t&&t>Date.now()&&t-Date.now()<=2*864e5}
+function trialKapan(){const t=trialAkhirMs();if(!t)return'';const f=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Asia/Jakarta'}),jam=new Date(t).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}).replace(':','.');
+ if(f(t)===f(Date.now()))return 'hari ini pukul '+jam;if(f(t)===f(Date.now()+864e5))return 'besok pukul '+jam;return 'dalam '+Math.ceil((t-Date.now())/864e5)+' hari'}
+function trialPromoTeks(){const p=window.JNIP_PROMO;if(!p||!(p.sisa>0)||TRIAL_HARGA.habis)return'';const tg=new Date(p.berakhir).toLocaleDateString('id-ID',{day:'numeric',month:'long',timeZone:'Asia/Jakarta'});return `Harga promo ${TRIAL_HARGA.promo} tinggal <b>${p.sisa} kuota</b>, berlaku sampai ${tg}. Setelah itu ${TRIAL_HARGA.normal}.`}
+const JAM_I=`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='13' r='8'/><path d='M12 9v4l2.5 2.5M9 2.5h6'/></svg>`;
+function trialIngat(paksa){if(!trialMepet())return;const hr=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Jakarta'});if(!paksa&&S.trialIngat===hr)return;
+ let sibuk=false;try{sibuk=!!(EX||LS||FS||SKQ)}catch(e){}if(sibuk||($('#modal')&&$('#modal').innerHTML)){setTimeout(()=>trialIngat(paksa),5000);return}
+ S.trialIngat=hr;save();const T=trialT(),wa=trialWA(),pr=trialPromoTeks(),st=[T.tot?`<b>${T.tot} soal latihan</b>`:'',T.to?`<b>${T.to} tryout</b>`:''].filter(Boolean).join(' dan ');
+ modal(`<div class="tlk"><div class="tlki">${JAM_I}</div><h2>Trial kamu berakhir ${trialKapan()}</h2><p class="muted">${st?`Kamu sudah mengerjakan ${st}. `:''}Setelah trial berakhir, akunmu terkunci dan latihan berhenti. Progres dan riwayatmu tetap tersimpan, langsung bisa dilanjutkan begitu Akses Penuh aktif.</p>
+ <div class="tlkb"><b>Akses Penuh, sekali bayar selamanya</b>${['Semua paket tryout tanpa batas','Pembahasan guru di semua soal','Latihan per materi tanpa batas','Riwayat dan perkembangan skor'].map(x=>`<span>${ic('check',15,2.4)}${x}</span>`).join('')}
+ <div class="tlkp">${trialHrgHTML()}</div>${pr?`<p class="tlpr">${pr}</p>`:''}</div>
+ <div class="grid2"><button class="btn line" onclick="modal('')">Nanti saja</button>${wa?`<a class="btn gold" style="text-align:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener" onclick="modal('')">Amankan Akses Penuh</a>`:`<button class="btn gold" onclick="modal('');toast('Hubungi admin untuk membuka Akses Penuh.')">Amankan Akses Penuh</button>`}</div></div>`)}
 function trialWA(){const a=window.JNIP_ACC;return a&&a.wa||''}
 const LOCK_TXT={
  tryout:['Tryout trial sudah terpakai','Masa trial berisi 1 kali tryout. Dengan Akses Penuh kamu bisa mengerjakan semua paket tryout tanpa batas: SKD Lengkap, Mini, HOTS, dan per subtes.'],
@@ -5173,7 +5189,7 @@ const LOCK_TXT={
 function trialLock(k){const t=LOCK_TXT[k]||LOCK_TXT.tryout,wa=trialWA(),sl=trialSalah(),hr=trialHari();
  modal(`<div class="tlk"><div class="tlki">${LOCK_I}</div><h2>${t[0]}</h2><p class="muted">${t[1]}</p>${sl?`<div class="tlsal">${sl} Pembahasan guru menjelaskan langkah demi langkah kenapa jawabanmu salah.</div>`:''}${hr!=null?`<p class="small muted" style="margin:-4px 0 10px">Masa trial tersisa <b>${hr} hari</b>.</p>`:''}
  <div class="tlkb"><b>Akses Penuh, sekali bayar selamanya</b>${['Semua paket tryout tanpa batas','Pembahasan guru di semua soal','Latihan per materi tanpa batas','Simulasi formasi tanpa batas','Riwayat dan perkembangan skor'].map(x=>`<span>${ic('check',15,2.4)}${x}</span>`).join('')}
- <div class="tlkp"><s>${TRIAL_HARGA.normal}</s> <b>${TRIAL_HARGA.promo}</b> <span>harga promo</span></div></div>
+ <div class="tlkp">${trialHrgHTML()}</div></div>
  <div class="grid2"><button class="btn line" onclick="modal('')">Nanti saja</button>${wa?`<a class="btn gold" style="text-align:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Buka Akses Penuh</a>`:`<button class="btn gold" onclick="modal('');toast('Hubungi admin untuk membuka Akses Penuh.')">Buka Akses Penuh</button>`}</div></div>`)}
 function trialExp(qi,a,i){const q=Q[qi];if(isTrial()&&i>=TRIAL_LIM.guru)return `<div class="tlx"><span class="tlxi">${LOCK_I}</span><span class="grow"><b>Pembahasan terkunci di masa trial</b><br><span class="small muted">${a!=null&&!isGood(q,a)&&trialT().wr>=3?`Kamu sudah salah ${trialT().wr} soal tanpa tahu alasannya. `:''}Kunci jawaban sudah ditandai hijau. Pembahasan lengkap terbuka untuk ${TRIAL_LIM.guru} soal pertama.</span></span><button class="btn sm gold" onclick="trialLock('guru')">Buka</button></div>`;
  const w=bahasWait(qi);if(w)return w;
@@ -5188,7 +5204,7 @@ function trialOffer(h){if(!isTrial())return '';
  return `<div class="tup"><div class="tupL"><span class="tupk">LANGKAH BERIKUTNYA</span><h2>${judul}</h2><p>${isi}</p>
   ${(()=>{const n=h.qs.filter((qi,i)=>i>=TRIAL_LIM.guru&&h.ans[i]!=null&&!isGood(Q[qi],h.ans[i])).length;return n?`<p class="tupsal">Di tryout ini kamu salah <b>${n} soal</b> yang pembahasannya masih terkunci.</p>`:''})()}
   <div class="tupb"><span>${ic('check',15,2.4)}Pembahasan guru untuk semua ${h.qs.length} soal tryout ini (sekarang baru ${Math.min(TRIAL_LIM.guru,h.qs.length)} soal)</span><span>${ic('check',15,2.4)}Tryout tanpa batas untuk memantau kenaikan skor</span><span>${ic('check',15,2.4)}Latihan ${CAT[w.c].name} per materi tanpa batas</span></div></div>
-  <div class="tupR"><div class="tupp"><s>${TRIAL_HARGA.normal}</s><b>${TRIAL_HARGA.promo}</b><span>sekali bayar, berlaku selamanya</span></div>
+  <div class="tupR"><div class="tupp">${TRIAL_HARGA.habis?'':`<s>${TRIAL_HARGA.normal}</s>`}<b>${TRIAL_HARGA.habis?TRIAL_HARGA.normal:TRIAL_HARGA.promo}</b><span>sekali bayar, berlaku selamanya</span></div>
   ${wa?`<a class="btn gold" style="text-align:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Buka Akses Penuh</a>`:`<button class="btn gold" onclick="trialLock('tryout')">Buka Akses Penuh</button>`}
   <span class="small muted">Aktivasi lewat WhatsApp admin</span></div></div>`}
 
@@ -5367,10 +5383,19 @@ window.JNIP_ACC = {
   trial: !!(profile && profile.is_trial && !profile.is_admin),
   trialSisa: profile && profile.is_trial && !profile.is_admin && profile.akses_sampai && new Date(profile.akses_sampai).getFullYear() < 2099 ? Math.max(0, Math.ceil((new Date(profile.akses_sampai) - Date.now()) / 864e5)) : null,
   trialSampai: profile && profile.is_trial && profile.akses_sampai && new Date(profile.akses_sampai).getFullYear() < 2099 ? new Date(profile.akses_sampai).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' }) : '',
+  trialAkhir: profile && profile.is_trial && !profile.is_admin && profile.akses_sampai && new Date(profile.akses_sampai).getFullYear() < 2099 ? profile.akses_sampai : null,
   admin: !!(profile && profile.is_admin),
   wa: JNIP_CONFIG.waAdmin ? 'https://wa.me/' + String(JNIP_CONFIG.waAdmin).replace(/\D/g, '').replace(/^0/, '62') + '?text=' + encodeURIComponent('Halo admin Jalan NIP Academy, saya ingin membuka Akses Penuh untuk akun dengan username: ' + uname(user.email)) : '',
   out: () => { if (confirm('Keluar dari akun ini?')) jnip.signOut(); },
 };
+// --- status harga promo (kuota & batas tanggal) untuk layar trial ---
+window.JNIP_PROMO = null;
+if (Date.now() > Date.parse('2026-12-05T23:59:59+07:00')) TRIAL_HARGA.habis = true;
+jnip.sb.rpc('promo_status').then(({ data: d }) => {
+  if (!d || typeof d.sisa !== 'number') return;
+  const rpF = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
+  window.JNIP_PROMO = d; TRIAL_HARGA.promo = rpF(d.harga_promo); TRIAL_HARGA.normal = rpF(d.harga_normal); TRIAL_HARGA.habis = d.sisa <= 0;
+}).catch(() => {}).finally(() => { try { trialDraw(); } catch (e) {} setTimeout(() => { try { trialIngat(); } catch (e) {} }, 1500); });
 // --- pengumuman dari admin (tabel berita, hanya yang terbit) ---
 const fmtTgl = (d) => d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -5403,20 +5428,26 @@ annCss.textContent = `#ann{position:fixed;z-index:70;left:calc(250px + 24px);rig
 body.has-ann #toast{top:84px;bottom:auto}
 #trialbar{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#eef4ff;border:1px solid #cfdcf6;color:#1e3f7a;border-radius:12px;padding:9px 10px 9px 14px;margin:0 0 14px;font-size:13.5px}
 #trialbar a{color:#0b3f91;font-weight:700;margin-left:4px}
-#trialbar button{flex:none;background:none;border:0;color:#5f6b78;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}body.ann-min #toast{bottom:76px}`;
+#trialbar.mepet{background:#fff1f0;border-color:#fecdca;color:#912018}#trialbar.mepet a{color:#b42318}[data-theme=dark] #trialbar.mepet{background:#3a1d1b;border-color:#7a2e28;color:#ffd5d0}[data-theme=dark] #trialbar.mepet a{color:#ff9b8f}\n#trialbar button{flex:none;background:none;border:0;color:#5f6b78;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}body.ann-min #toast{bottom:76px}`;
 document.head.appendChild(annCss);
 const MEGA = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 function trialDraw() {
   const old = document.getElementById('trialbar'); if (old) old.remove();
   const acc = window.JNIP_ACC; if (!acc || !acc.trial) return;
+  const mepet = typeof trialMepet === 'function' && trialMepet();
   const hariIni = new Date().toISOString().slice(0, 10);
-  if (S.trialTutup === hariIni) return;
+  if (S.trialTutup === hariIni && !mepet) return;
   const main = document.querySelector('#shell main'); if (!main) return;
   const wa = JNIP_CONFIG.waAdmin ? 'https://wa.me/' + String(JNIP_CONFIG.waAdmin).replace(/\D/g, '').replace(/^0/, '62') + '?text=' + encodeURIComponent('Halo admin Jalan NIP Academy, saya ingin membuka akses penuh untuk akun dengan username: ' + acc.email.replace(/^@/, '')) : '';
   const el = document.createElement('div'); el.id = 'trialbar';
   const kuota = typeof trialTOLeft === 'function' ? `sisa <b>${trialTOLeft()} tryout</b>, <b>${trialTotLeft()} soal latihan</b>, dan ${trialSimLeft()} simulasi formasi` : 'kuota terbatas';
   const hari = acc.trialSisa != null ? ` Berakhir dalam <b>${acc.trialSisa} hari</b>${acc.trialSampai ? ` (${acc.trialSampai})` : ''}.` : '';
   const salah = typeof trialSalah === 'function' && trialSalah() ? ' ' + trialSalah() : '';
+  if (mepet) {
+    el.className = 'mepet'; const pr = trialPromoTeks();
+    el.innerHTML = `<span>Trial kamu berakhir <b>${trialKapan()}</b>. Setelah itu akun terkunci, progres tetap tersimpan. ${pr}${wa ? ` <a href="${wa}" target="_blank" rel="noopener">Amankan Akses Penuh</a>` : ' Hubungi admin untuk akses penuh.'}</span>`;
+    main.prepend(el); return;
+  }
   el.innerHTML = `<span>Kamu memakai akun <b>trial gratis</b>: ${kuota}.${hari}${salah}${wa ? ` <a href="${wa}" target="_blank" rel="noopener">Buka akses penuh</a>` : ' Hubungi admin untuk akses penuh.'}</span><button aria-label="Tutup" onclick="trialTutup()">×</button>`;
   main.prepend(el);
 }
