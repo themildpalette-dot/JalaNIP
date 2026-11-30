@@ -1102,7 +1102,7 @@ const DOK={
  'Kepolisian Negara RI (Polri)':[['Pengumuman Seleksi CPNS Polri 2026','Pengumuman resmi Polri','dok-2026-formasi-polri.pdf']],
  'Kementerian Kesehatan':[['SE Kualifikasi Pendidikan dan STR Jabatan Fungsional Kesehatan','HK.02.02/F/4023/2026 (bukan rincian kuota)','dok-2026-se-kemenkes-kualifikasi-jf-kesehatan.pdf']],
 };
-const DOK_UMUM=[['Jadwal Seleksi CPNS TA 2026 (Surat Kepala BKN)','7758/B-KS.04.01/SD/K/2026','dok-2026-jadwal-seleksi-cpns-bkn.pdf']];
+const DOK_UMUM=[['KepmenPANRB tentang Seleksi CPNS & Nilai Ambang Batas SKD 2026 (kisi-kisi SKD)','KepmenPANRB No. 674 Tahun 2026','dok-2026-kepmenpanrb-674-seleksi-cpns.pdf'],['Jadwal Seleksi CPNS TA 2026 (Surat Kepala BKN)','7758/B-KS.04.01/SD/K/2026','dok-2026-jadwal-seleksi-cpns-bkn.pdf']];
 const FORMASI=FRAW.map((r,i)=>{const x=r[8]||{};return {id:'f'+i,inst:r[0],jab:r[1],pend:r[2],jj:r[3],kuota:r[4],peserta:r[5],lvl:0,pri:!!r[7],est:true,res:!!x.res,bid:x.bid||'',off:!!x.off,pemda:!!x.pemda,kls:x.kls||null,tk:x.tk||1,kemenkeu:!!x.kemenkeu}});
 
 /* ---- Estimasi take home pay (THP) per bulan saat masih CPNS ----
@@ -3340,14 +3340,15 @@ bookAdd({
   ['tip','Pola jawaban terbaik: mau belajar + menjaga keamanan + tetap melayani semua warga. Menolak teknologi atau memakainya sembarangan bernilai rendah.']]}
 ],
 'Pilar Negara':[
- {t:'Empat konsensus dasar (istilah SKD 2026)',b:[
-  ['p','Kisi-kisi SKD 2026 memakai istilah empat konsensus dasar berbangsa dan bernegara sebagai pengganti pilar negara. Isinya tetap sama.'],
+ {t:'Empat konsensus kebangsaan (istilah SKD 2026)',b:[
+  ['p','KepmenPANRB 674/2026 memakai istilah empat konsensus kebangsaan: Pancasila sebagai dasar dan ideologi negara, UUD NRI 1945 sebagai hukum dasar tertulis, NKRI sebagai bentuk negara, dan Bhinneka Tunggal Ika sebagai semboyan negara. Soal menguji kemampuan memahami, menganalisis, dan menerapkan nilai-nilainya.'],
   ['tbl',['Konsensus','Kedudukan','Dasar hukum'],[['Pancasila','Dasar negara dan ideologi','Pembukaan UUD 1945 alinea keempat'],['UUD NRI 1945','Konstitusi negara','Hasil empat kali perubahan (1999–2002)'],['NKRI','Bentuk negara','Pasal 1 ayat (1) dan Pasal 37 ayat (5)'],['Bhinneka Tunggal Ika','Semboyan negara','Pasal 36A UUD NRI 1945']]],
   ['tip','Materi bab-bab sebelumnya di buku ini tetap berlaku. Yang berubah hanya nama kelompok materinya.']]}
 ],
 'Bahasa Negara':[
  {t:'Bahasa Indonesia di SKD 2026',b:[
-  ['p','Kisi-kisi SKD 2026 memakai nama Bahasa Indonesia untuk materi ini. Soal tetap berkisar pada kedudukan bahasa, ejaan, kata baku, kalimat efektif, dan gagasan utama paragraf.'],
+  ['p','Menurut KepmenPANRB 674/2026, materi Bahasa Indonesia menilai dua hal: pengetahuan tentang bahasa (kebahasaan: ejaan, kata baku, kalimat efektif) dan kemampuan berbahasa, yaitu memahami, menggunakan, mengevaluasi, dan merefleksi informasi dari teks.'],
+  ['tip','Untuk soal bacaan: baca pertanyaannya dulu, cari kalimat kunci di teks, lalu buang opsi yang tidak disebut atau melampaui isi teks.'],
   ['ul',['Pedoman ejaan yang berlaku adalah EYD Edisi V (2022), pengganti PUEBI.','Kedudukan bahasa negara: Pasal 36 UUD NRI 1945. Kedudukan bahasa persatuan: Sumpah Pemuda 1928.','Pengaturan lebih rinci ada di UU Nomor 24 Tahun 2009.']],
   ['tbl',['Sering salah','Bentuk baku'],[['analisa','analisis'],['ijasah','ijazah'],['himbau','imbau'],['seksama','saksama'],['kadaluarsa','kedaluwarsa'],['silahkan','silakan'],['mempengaruhi','memengaruhi']]]]}
 ]
@@ -3355,7 +3356,7 @@ bookAdd({
 /* ===================== HALAMAN RINGKASAN MATERI ===================== */
 const slugSub=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 /* Kisi-kisi SKD 2026 (KepmenPANRB 674/2026): label tampilan & status sub-materi. Kunci sub tetap sama agar soal lama terhubung. */
-const SUBL={'Pilar Negara':'Empat Konsensus Bangsa','Bahasa Negara':'Bahasa Indonesia','Teknologi Informasi':'Adaptasi TIK'};
+const SUBL={'Pilar Negara':'Empat Konsensus Kebangsaan','Bahasa Negara':'Bahasa Indonesia','Teknologi Informasi':'Adaptasi TIK'};
 const SUBST={'Verbal – Penalaran Induktif':'baru','Figural':'baru','Verbal – Analogi':'luar','Verbal – Sinonim':'luar','Verbal – Antonim':'luar','Verbal – Pola Kalimat':'luar'};
 function subNm(s){return SUBL[s]||s}
 function subBadge(s){const t=SUBST[s];return t==='baru'?`<span class="sbdg nw">${s==='Figural'?'Ada materi baru 2026':'Baru di SKD 2026'}</span>`:t==='luar'?'<span class="sbdg lr">Di luar kisi 2026</span>':''}
