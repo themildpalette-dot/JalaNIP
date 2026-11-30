@@ -359,9 +359,21 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;scroll-behavior:auto!important}
 }
+.promo-bar{background:linear-gradient(90deg,#b91c1c,#dc2626);color:#fff;font-size:14px;font-weight:600;position:relative;z-index:60}
+.promo-bar .wrap{display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 16px;flex-wrap:wrap;text-align:center}
+.promo-bar b{background:#fff;color:#b91c1c;border-radius:999px;padding:1px 9px;font-weight:800}
+.promo-bar a{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.promo-bar.habis{background:#1f2937}.promo-bar.habis b{color:#1f2937}
+.kuota{background:#fff5f5;border:1px solid #fecaca;border-radius:14px;padding:12px 14px;margin:0 0 14px;text-align:left}
+.kq-atas{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14px;color:#7f1d1d}
+.kq-atas b{font-size:15px}.kq-atas span{font-size:12.5px;color:#991b1b}
+.kq-bar{height:9px;background:#fee2e2;border-radius:99px;overflow:hidden;margin-top:8px}.kq-bar i{display:block;height:100%;background:#dc2626;border-radius:99px;transition:width .6s}
+.kuota.habis{background:#f3f4f6;border-color:#d1d5db}.kuota.habis .kq-atas{color:#1f2937}.kuota.habis .kq-atas span{color:#4b5563}.kuota.habis .kq-bar i{background:#6b7280}
+.bilah .hrg em{font-style:normal;font-size:12px;font-weight:700;color:#fca5a5;margin-left:8px;white-space:nowrap}
 </style>
 </head>
 <body>
+<div class="promo-bar" id="promoBar" hidden><div class="wrap"><span class="pb-api" aria-hidden="true">🔥</span><span id="promoTeks"></span><a href="#harga" id="promoLink">Lihat harga</a></div></div>
 
 <header class="top">
   <div class="wrap">
@@ -519,7 +531,7 @@ p{margin:0}
             <div class="langkah"><div class="no">1</div><h3>Buat akun</h3><p>Cukup nama, username, dan kata sandi. Akun langsung aktif.</p></div>
       <div class="langkah"><div class="no">2</div><h3>Kerjakan 1 tryout</h3><p>Gratis. Pilih paket mana saja, kerjakan seperti di hari tes.</p></div>
       <div class="langkah"><div class="no">3</div><h3>Lihat skor dan kekuranganmu</h3><p>Skor per subtes, passing grade, dan materi yang paling sering salah.</p></div>
-      <div class="langkah"><div class="no">4</div><h3>Buka akses penuh</h3><p>Rp59.000 sekali bayar untuk semua tryout, pembahasan, dan latihan tanpa batas.</p></div>
+      <div class="langkah"><div class="no">4</div><h3>Buka akses penuh</h3><p><span id="hrgLangkah">Rp59.000</span> sekali bayar untuk semua tryout, pembahasan, dan latihan tanpa batas.</p></div>
     </div>
   </div>
 </section>
@@ -574,9 +586,10 @@ p{margin:0}
         </ul>
       </div>
       <div class="tiket">
-        <s>Rp150.000</s>
-        <div class="rp">Rp59.000</div>
-        <p class="ket">Harga promo pembukaan CPNS 2026. Berlaku selamanya untuk satu akun.</p>
+        <div class="kuota" id="kuotaBox" hidden><div class="kq-atas"><b id="kuotaTeks"></b><span id="kuotaSub"></span></div><div class="kq-bar"><i id="kuotaIsi"></i></div></div>
+        <s id="hrgCoret">Rp150.000</s>
+        <div class="rp" id="hrgRp">Rp59.000</div>
+        <p class="ket" id="hrgKet">Harga promo pembukaan CPNS 2026 untuk 10 pembeli pertama, paling lambat sampai 5 Desember 2026. Setelah kuota habis atau lewat tanggal itu, harga normal Rp150.000. Berlaku selamanya untuk satu akun.</p>
         <a class="btn btn-emas" href="app.html?daftar" data-daftar>Coba gratis dulu</a>
         <a class="btn btn-wa" href="https://wa.me/6281776377908?text=Halo%20admin%20JalanNIP%20Academy%2C%20saya%20mau%20beli%20akses%20penuh%20Rp59.000.%20Saya%20belum%20punya%20akun%2C%20mohon%20dibantu%20cara%20daftar%20dan%20pembayarannya." target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>Beli langsung via WhatsApp</a>
         <p class="wa-ket">Belum punya akun? Tidak apa-apa. Admin akan memandu cara daftar, lalu mengaktifkan akses penuhmu setelah pembayaran.</p>
@@ -617,7 +630,7 @@ p{margin:0}
 
 <div class="bilah" id="bilah" aria-hidden="true">
   <div class="wrap">
-    <div class="hrg"><s>Rp150.000</s><b>Rp59.000</b></div>
+    <div class="hrg"><s id="bilahCoret">Rp150.000</s><b id="bilahRp">Rp59.000</b><em id="bilahSisa"></em></div>
     <a class="btn btn-emas" href="app.html?daftar" data-daftar tabindex="-1">Coba gratis sekarang</a>
   </div>
 </div>
@@ -711,6 +724,39 @@ p{margin:0}
     var io2=new IntersectionObserver(function(es){if(es[0].isIntersecting){jl.classList.add('go','jalan-gerak');posMobil(true);setTimeout(function(){jl.classList.remove('jalan-gerak');jl.classList.add('sampai')},3200);io2.disconnect()}},{threshold:.6});
     io2.observe(jl);
   }else{var jl0=document.querySelector('.jalan');jl0.classList.add('go','sampai');var m0=jl0.querySelector('.mobil');if(m0)m0.style.display='none';formasiOn();document.querySelector('.gr').classList.add('on')}
+})();
+</script>
+<script>
+(function(){
+  var URL_SB='https://ksdykoybpunvvnfewxmc.supabase.co',KEY='sb_publishable_g_DiYNQn7zwSAnyymtCzKQ_62a428YO',BATAS='2026-12-05T23:59:59+07:00';
+  function rp(n){return 'Rp'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+  var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  function tgl(iso){return (+iso.slice(8,10))+' '+BLN[+iso.slice(5,7)-1]}
+  function sisaHari(iso){var ms=new Date(iso)-new Date();if(ms<=0)return '';var j=Math.floor(ms/36e5);if(j<24)return 'tinggal '+Math.max(1,j)+' jam lagi';return 'tinggal '+Math.ceil(ms/864e5)+' hari lagi'}
+  function terap(d){
+    var habis=d.sisa<=0,hp=rp(d.harga_promo),hn=rp(d.harga_normal),tg=tgl(d.berakhir),sh=sisaHari(d.berakhir);
+    var bar=document.getElementById('promoBar'),t=document.getElementById('promoTeks');
+    if(habis){bar.classList.add('habis');t.innerHTML='Promo '+hp+' sudah berakhir'+(d.lewat?' ('+tg+')':' karena kuota habis')+'. Harga saat ini '+hn+'.';}
+    else{t.innerHTML='Harga promo '+hp+' tinggal <b>'+d.sisa+' dari '+d.kuota+'</b> kuota, berakhir '+tg+(sh?' ('+sh+')':'')+'. Setelah itu harga normal '+hn+'.';}
+    bar.hidden=false;
+    var kb=document.getElementById('kuotaBox');kb.hidden=false;if(habis)kb.classList.add('habis');
+    document.getElementById('kuotaTeks').textContent=habis?'Promo sudah berakhir':'Sisa '+d.sisa+' dari '+d.kuota+' kuota promo';
+    document.getElementById('kuotaSub').textContent=habis?(d.lewat?'Berakhir '+tg:'Kuota habis'):'Sampai '+tg+(sh?' · '+sh:'');
+    document.getElementById('kuotaIsi').style.width=(habis?100:Math.round((d.kuota-d.sisa)/Math.max(1,d.kuota)*100))+'%';
+    document.getElementById('bilahSisa').textContent=habis?'':'sisa '+d.sisa+' kuota';
+    if(habis){
+      ['hrgCoret','bilahCoret'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
+      document.getElementById('hrgRp').textContent=hn;document.getElementById('bilahRp').textContent=hn;var hl=document.getElementById('hrgLangkah');if(hl)hl.textContent=hn;
+      document.getElementById('hrgKet').textContent='Promo '+hp+' sudah berakhir. Harga normal '+hn+', sekali bayar dan berlaku selamanya untuk satu akun.';
+      [].forEach.call(document.querySelectorAll('a[href*="wa.me"]'),function(a){a.href=a.href.replace(/Rp59\.000/g,encodeURIComponent(hn)).replace(encodeURIComponent('Rp59.000'),encodeURIComponent(hn))});
+    }
+  }
+  function cadangan(){ if(new Date()>new Date(BATAS)) terap({sisa:0,kuota:10,lewat:true,berakhir:BATAS,harga_promo:59000,harga_normal:150000}); }
+  fetch(URL_SB+'/rest/v1/rpc/promo_status',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:'{}'})
+  .then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||typeof d.sisa!=='number'||!d.berakhir)return cadangan();
+    terap(d);
+  }).catch(cadangan);
 })();
 </script>
 </body>

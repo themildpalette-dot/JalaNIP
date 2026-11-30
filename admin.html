@@ -247,6 +247,10 @@ async function dash() {
   const srcKeys = SRC.concat(sk["Belum tercatat"] ? ["Belum tercatat"] : []), srcMax = Math.max(1, ...srcKeys.map((k) => (sk[k] || { n: 0 }).n));
   const srcCard = `<div class="card"><h2>Asal pendaftar</h2><p class="small muted" style="margin-top:0">Jawaban "Tahu JalanNIP dari mana?" saat daftar. Kolom kanan: berapa yang sudah membeli akses penuh. "Belum tercatat" = akun yang daftar sebelum pertanyaan ini ada.</p>
    <div class="tw"><table><tr><th>Sumber</th><th style="width:45%"></th><th>Pendaftar</th><th>Beli</th></tr>${srcKeys.map((k) => { const o = sk[k] || { n: 0, beli: 0 }; return `<tr><td><b>${h(k)}</b></td><td><div style="height:8px;border-radius:9px;background:#eef2f7;overflow:hidden"><div style="height:100%;width:${(o.n / srcMax) * 100}%;background:#f2b705"></div></div></td><td>${o.n}</td><td>${o.beli}${o.n ? ` <span class="small muted">(${Math.round((o.beli / o.n) * 100)}%)</span>` : ""}</td></tr>`; }).join("")}</table></div></div>`;
+  const { data: pr } = await sb.rpc("promo_status");
+  const promoCard = pr ? `<div class="card"><h2>Kuota harga promo</h2><p class="small muted" style="margin-top:0">Tampil di landing page. Terhitung otomatis setiap kali kamu memberi <b>Akses penuh</b> (selamanya) ke akun yang belum pernah membeli. Promo selesai saat kuota habis atau lewat tanggal berakhir, mana yang lebih dulu. Gunakan "Terjual di luar sistem" untuk penjualan yang tidak tercatat.</p>
+   <div class="row" style="gap:14px;flex-wrap:wrap;align-items:center"><div style="font-size:28px;font-weight:800">Sisa ${pr.sisa} / ${pr.kuota}</div><span class="pill ${pr.sisa ? "ok" : "no"}">${pr.sisa ? "Harga promo Rp" + Number(pr.harga_promo).toLocaleString("id-ID") : "Berakhir · harga normal Rp" + Number(pr.harga_normal).toLocaleString("id-ID")}</span><span class="small muted">Berakhir ${h(pr.berakhir.slice(0, 10))} 23:59 WIB · terjual ${pr.terjual}</span></div>
+   <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:12px;align-items:flex-end"><div><label class="f">Kuota promo</label><input type="number" id="pk_k" min="0" value="${pr.kuota}" style="width:110px"></div><div><label class="f">Terjual di luar sistem</label><input type="number" id="pk_m" min="0" value="${pr.manual || 0}" style="width:150px"></div><div><label class="f">Berakhir (tanggal)</label><input type="date" id="pk_b" value="${h(pr.berakhir.slice(0, 10))}"></div><button class="btn" onclick="window.A.promoSave()">Simpan</button></div></div>` : "";
   const { data: baru } = await sb.from("profiles").select("*").is("akses_sampai", null).eq("is_admin", false).order("created_at", { ascending: false }).limit(10);
   const { data: hampir } = await sb.from("profiles").select("*").lte("akses_sampai", s7).eq("is_admin", false).order("akses_sampai", { ascending: false }).limit(12);
   const row = (u, dCol) => { const st = ST(u); return `<tr><td><b>${h(u.nama || u.nick || "—")}</b><div class="small muted">@${h(UN(u.email))}</div></td><td><span class="pill ${st.c}">${st.t}</span></td><td class="small">${tgl(u[dCol])}</td><td class="row" style="gap:4px">${AKSI(u)}</td></tr>`; };
@@ -258,6 +262,7 @@ async function dash() {
    <div class="stat"><div class="ic">${ic("check")}</div><div><div class="k">Akses penuh</div><div class="v">${penuh}</div><div class="s">${segera} berakhir dalam 7 hari</div></div></div>
    <div class="stat"><div class="ic">${ic("card")}</div><div><div class="k">Trial/akses habis</div><div class="v">${habis}</div></div></div>
   </div>
+  ${promoCard}
   ${srcCard}
   <div class="card"><h2>Menunggu persetujuan</h2><p class="small muted" style="margin-top:0">Akun baru kini otomatis masuk sebagai <b>trial</b>. Daftar ini hanya berisi akun yang aksesnya dicabut. Pilih <b>Trial</b> untuk mengaktifkan lagi, atau <b>Akses penuh</b> (selamanya) setelah pembayaran kamu terima.</p><div class="tw"><table><tr><th>Peserta</th><th>Status</th><th>Daftar</th><th></th></tr>
   ${(baru || []).map((u) => row(u, "created_at")).join("") || `<tr><td colspan="4" class="muted">Tidak ada akun yang menunggu.</td></tr>`}</table></div>
@@ -291,6 +296,7 @@ async function users() {
   <div class="row"><button class="btn line" ${UP ? "" : "disabled"} onclick="window.A.uPage(-1)">‹ Sebelumnya</button><span class="small muted">Halaman ${UP + 1}</span><button class="btn line" ${(UP + 1) * 50 < (count || 0) ? "" : "disabled"} onclick="window.A.uPage(1)">Berikutnya ›</button></div>`);
   $("#uq").onkeydown = (e) => { if (e.key === "Enter") A.uSearch(); };
 }
+A.promoSave = async () => { const k = +$("#pk_k").value, m = +$("#pk_m").value || 0, b = $("#pk_b").value; if (!(k >= 0)) return flash("Kuota tidak valid", false); const { error } = await sb.rpc("admin_set_promo", { p_kuota: k, p_manual: m, p_berakhir: b ? b + "T23:59:59+07:00" : null }); flash(error ? "Gagal: " + error.message : "Promo disimpan", !error); if (!error) route(); };
 A.uSearch = () => { UQ = $("#uq").value.trim().replace(/[,()%]/g, ""); UF = $("#uf").value; UP = 0; route(); };
 A.uSetujui = async (id) => {
   if (!confirm("Beri akun ini akses penuh selamanya?")) return;
