@@ -830,6 +830,11 @@ body:has(#modal .bg) #fbk{display:none}
 .dokg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 10px}
 .dokd{margin-top:10px;border-top:1px solid var(--line,#e3e6ec);padding-top:8px}
 .dokd summary{cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;list-style:none}
+.sbdg{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle;white-space:nowrap}
+.sbdg.nw{background:#e7f6ec;color:#16794a}.sbdg.lr{background:#f1f2f4;color:#6b7280}
+.subnote{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 12px;border-radius:12px;background:#eef4ff;color:#1e3f7a;font-size:13.5px;line-height:1.5}
+.subnote svg{flex:none;margin-top:1px}.subnote.nw{background:#e7f6ec;color:#14532d}.subnote.lr{background:#f4f4f5;color:#3f3f46}
+[data-theme=dark] .subnote{background:#1d2a40;color:#cfe0ff}[data-theme=dark] .subnote.nw{background:#173325;color:#c8f0d8}[data-theme=dark] .subnote.lr{background:#26272b;color:#d4d4d8}[data-theme=dark] .sbdg.lr{background:#2a2b30;color:#a1a1aa}[data-theme=dark] .sbdg.nw{background:#173325;color:#7fe0a8}
 </style>
 </head>
 <body>
@@ -1198,7 +1203,7 @@ const MATERI={
  'Pelayanan Publik':{c:'tkp',p:['Poin 5: melayani tuntas, ramah, cepat, tanpa membeda-bedakan, dan sesuai prosedur.','Kelompok rentan (lansia, disabilitas) mendapat bantuan ekstra.','Saat ada gangguan: beri informasi transparan dan solusi alternatif.','Poin rendah: menolak, menunda tanpa alasan, menerima pelicin, atau mendahulukan kenalan.']},
  'Jejaring Kerja':{c:'tkp',p:['Poin 5: proaktif membangun relasi, berkoordinasi, dan berkolaborasi sejak awal.','Konflik tim diselesaikan dengan menjadi penengah yang mencari solusi bersama.','Hormati keputusan bersama walaupun pendapat Anda ditolak.','Poin rendah: menunggu, bekerja sendiri, atau menolak kerja sama.']},
  'Sosial Budaya':{c:'tkp',p:['Poin 5: beradaptasi, menghargai adat, dan aktif berbaur dengan lingkungan baru.','Toleransi aktif: hadir dan membantu sebatas tidak bertentangan dengan keyakinan sendiri.','Tegur ujaran SARA dengan santun dan jangan ikut menyebarkannya.','Poin rendah: menutup diri, minta pindah, mengejek, atau eksklusif dalam kelompok sendiri.']},
- 'Teknologi Informasi':{c:'tkp',p:['Poin 5: mau belajar teknologi baru, langsung menerapkannya, dan membantu rekan.','Keamanan informasi: jangan berbagi kata sandi, verifikasi email mencurigakan, laporkan phishing, dan jangan mencolokkan flashdisk asing.','Data warga dan dokumen rahasia hanya disimpan di sistem resmi.','Poin rendah: menolak teknologi, bertahan dengan cara manual, atau menyuruh orang lain mengerjakan.']},
+ 'Teknologi Informasi':{c:'tkp',p:['Di kisi-kisi SKD 2026 aspek ini bernama Adaptasi TIK: bukan sekadar bisa memakai teknologi, tapi mau beradaptasi, aman, dan beretika digital.','Poin 5: mau belajar teknologi baru, langsung menerapkannya, dan membantu rekan.','Keamanan informasi: jangan berbagi kata sandi, verifikasi email mencurigakan, laporkan phishing, dan jangan mencolokkan flashdisk asing.','Data warga dan dokumen rahasia hanya disimpan di sistem resmi.','Poin rendah: menolak teknologi, bertahan dengan cara manual, atau menyuruh orang lain mengerjakan.']},
  'Profesionalisme':{c:'tkp',p:['Poin 5: bertanggung jawab, mengatur prioritas, dan mengomunikasikan kendala.','Akui kesalahan sendiri dan segera perbaiki secara terbuka.','Terima kritik dan tugas baru sebagai kesempatan belajar.','Poin rendah: menolak tugas, menyalahkan orang lain, menunda, atau tidak memberi kabar.']},
  'Anti Radikalisme':{c:'tkp',p:['Poin 5: menolak paham anti-Pancasila, tidak menyebarkan konten, mengingatkan dengan santun, dan melapor lewat kanal resmi.','Pendekatan persuasif dan dialog untuk keluarga, rekan, dan anak muda.','Waspadai donasi untuk kelompok tidak jelas dan simbol organisasi terlarang.','Poin rendah: ikut menyebarkan, bergabung, atau membiarkan.']}
 };
@@ -1257,16 +1262,16 @@ function renderLearn(){
   const fb=p==null?'':(()=>{const good=isGood(q,p);const pts=q.cat==='tkp'?q.w[p]:(good?5:0);
     return `<div class="note" style="margin-top:4px;background:${good?'var(--ok-soft)':'var(--bad-soft)'};border-color:transparent;color:${good?'var(--ok-ink)':'var(--bad-ink)'}"><b>${q.cat==='tkp'?(pts===5?'Jawaban terbaik! ':pts>=4?'Cukup baik. ':'Kurang tepat. ')+pts+' poin':(good?'Benar! +5':'Kurang tepat. Jawaban benar: '+L[q.a])}</b></div>
     ${trialExp(qi,p,LS.i)}
-    ${MATERI[q.sub]?`<button class="btn line" style="margin-top:8px;padding:8px 12px" onclick="openMateri('${esc(q.sub)}')">📘 Materi ${esc(q.sub)}</button>`:''}`})();
+    ${MATERI[q.sub]?`<button class="btn line" style="margin-top:8px;padding:8px 12px" onclick="openMateri('${esc(q.sub)}')">📘 Materi ${esc(subNm(q.sub))}</button>`:''}`})();
   $('#shell').innerHTML=`<div class="exam-top"><div><div style="font-weight:800">${esc(L_.label)}</div><div class="small" style="opacity:.75">Soal ${L_.i+1} / ${L_.qs.length} · tanpa timer</div></div><div style="flex:1"></div><button class="gear" onclick="exitLearn()">Keluar</button></div>
-  <main><div class="card"><span class="qcat">${CAT[q.cat].name} · ${esc(q.sub)}</span><div class="qtext">${esc(q.q)}</div>${qFig(q)}
+  <main><div class="card"><span class="qcat">${CAT[q.cat].name} · ${esc(subNm(q.sub))}</span><div class="qtext">${esc(q.q)}</div>${qFig(q)}
   ${q.o.map((o,k)=>{let st='';if(p!=null){if(q.cat==='tkp'){st=q.w[k]===5?'border-color:var(--ok);background:var(--ok-soft)':k===p?'border-color:var(--bad);background:var(--bad-soft)':''}else{st=k===q.a?'border-color:var(--ok);background:var(--ok-soft)':k===p?'border-color:var(--bad);background:var(--bad-soft)':''}}
     return `<button class="opt" style="${st}" ${p!=null?'disabled':''} onclick="learnPick(${k})"><span class="l">${L[k]}</span><span class="grow">${optLabel(q,k)}</span>${p!=null&&q.cat==='tkp'?`<b>${q.w[k]}</b>`:''}</button>`}).join('')}
   ${fb}</div>
   ${p!=null?`<button class="btn gold block" onclick="learnNext()">${L_.i>=L_.qs.length-1?'Lihat ringkasan sesi':'Soal berikutnya ›'}</button>`:'<p class="small muted" style="text-align:center">Pilih jawaban untuk melihat pembahasan.</p>'}</main>`;
   window.scrollTo(0,0);
 }
-function materiBox(sub){const m=MATERI[sub];return `<span class="pill pri">${m?CAT[m.c].name:''}</span><h2 style="margin-top:6px">${esc(sub)}</h2>${m?`<ul style="padding-left:18px;margin:0 0 12px">${m.p.map(x=>`<li style="margin-bottom:8px">${esc(x)}</li>`).join('')}</ul>`:'<p class="muted">Belum ada ringkasan untuk sub-materi ini.</p>'}<div class="grid2"><button class="btn line" onclick="modal('')">Tutup</button><button class="btn" onclick="modal('');startLearn({sub:'${esc(sub)}',label:'Latihan ${esc(sub)}',n:10})">Latihan 10 soal</button></div>`}
+function materiBox(sub){const m=MATERI[sub];return `<span class="pill pri">${m?CAT[m.c].name:''}</span><h2 style="margin-top:6px">${esc(subNm(sub))}</h2>${m?`<ul style="padding-left:18px;margin:0 0 12px">${m.p.map(x=>`<li style="margin-bottom:8px">${esc(x)}</li>`).join('')}</ul>`:'<p class="muted">Belum ada ringkasan untuk sub-materi ini.</p>'}<div class="grid2"><button class="btn line" onclick="modal('')">Tutup</button><button class="btn" onclick="modal('');startLearn({sub:'${esc(sub)}',label:'Latihan ${esc(subNm(sub))}',n:10})">Latihan 10 soal</button></div>`}
 
 /* Flashcard sudah dihapus. FS tetap ada (selalu null) karena dicek di beberapa tempat. */
 let FS=null;
@@ -1719,8 +1724,8 @@ function bankModal(){const nw=wrongList().length;modal(`<h2>Bank Soal</h2><p cla
 function planModal(){modal(`<h2>Target & jadwal</h2><label class="f">Tanggal SKD (perkiraan)</label><input type="date" id="pmSkd" value="${(S.plan&&S.plan.skd)||''}"><p class="small muted" style="margin:6px 0 0">Media memperkirakan SKD CPNS 2026 berlangsung Januari–Maret 2027. Ganti begitu jadwal resmi keluar.</p>
   <label class="f">Target soal per hari</label><input type="number" id="pmDaily" min="5" max="200" value="${(S.plan&&S.plan.daily)||30}">
   <div class="grid2" style="margin-top:14px"><button class="btn line" onclick="modal('')">Batal</button><button class="btn" onclick="S.plan=Object.assign({},S.plan,{skd:$('#pmSkd').value||null,daily:Math.max(5,+$('#pmDaily').value||30)});save();modal('');render()">Simpan</button></div>`)}
-function ringkasModal(){modal(`<h2>Ringkasan materi</h2><p class="small muted">Inti singkat tiap sub-materi. Ketuk untuk membuka halaman materinya.</p>${['twk','tiu','tkp'].map(c=>`<h3 style="margin:14px 0 4px">${CAT[c].name}</h3>${subList().filter(x=>x.c===c).map(x=>`<a class="list-item" style="text-decoration:none;color:inherit" href="#materi-${slugSub(x.s)}" onclick="modal('')"><span class="grow"><b>${esc(x.s)}</b><br><span class="small muted">${MATERI[x.s]?MATERI[x.s].p.length+' poin inti':''}${(BAB[x.s]||[]).length?' · '+BAB[x.s].length+' bab':''}</span></span>›</a>`).join('')}`).join('')}<button class="btn line block" style="margin-top:10px" onclick="modal('')">Tutup</button>`,1)}
-function favMModal(){const L=S.favM||[];modal(`<h2>Materi favorit</h2>${L.length?L.map(s=>`<div class="list-item"><span style="color:#f2b632">${ic('star',18,2)}</span><a class="grow" style="color:inherit;text-decoration:none" href="#materi-${slugSub(s)}" onclick="modal('')"><b>${esc(s)}</b></a><button class="btn ghost" style="padding:6px 10px" onclick="modal('');startLearn({sub:'${esc(s)}',label:'Latihan ${esc(s)}',n:10})">Latihan</button></div>`).join(''):'<p class="muted">Belum ada. Ketuk ikon bintang di daftar materi atau di halaman materi untuk menandainya.</p>'}<button class="btn line block" style="margin-top:10px" onclick="modal('')">Tutup</button>`)}
+function ringkasModal(){modal(`<h2>Ringkasan materi</h2><p class="small muted">Inti singkat tiap sub-materi. Ketuk untuk membuka halaman materinya.</p>${['twk','tiu','tkp'].map(c=>`<h3 style="margin:14px 0 4px">${CAT[c].name}</h3>${subList().filter(x=>x.c===c).map(x=>`<a class="list-item" style="text-decoration:none;color:inherit" href="#materi-${slugSub(x.s)}" onclick="modal('')"><span class="grow"><b>${esc(subNm(x.s))}</b>${subBadge(x.s)}<br><span class="small muted">${MATERI[x.s]?MATERI[x.s].p.length+' poin inti':''}${(BAB[x.s]||[]).length?' · '+BAB[x.s].length+' bab':''}</span></span>›</a>`).join('')}`).join('')}<button class="btn line block" style="margin-top:10px" onclick="modal('')">Tutup</button>`,1)}
+function favMModal(){const L=S.favM||[];modal(`<h2>Materi favorit</h2>${L.length?L.map(s=>`<div class="list-item"><span style="color:#f2b632">${ic('star',18,2)}</span><a class="grow" style="color:inherit;text-decoration:none" href="#materi-${slugSub(s)}" onclick="modal('')"><b>${esc(subNm(s))}</b>${subBadge(s)}</a><button class="btn ghost" style="padding:6px 10px" onclick="modal('');startLearn({sub:'${esc(s)}',label:'Latihan ${esc(subNm(s))}',n:10})">Latihan</button></div>`).join(''):'<p class="muted">Belum ada. Ketuk ikon bintang di daftar materi atau di halaman materi untuk menandainya.</p>'}<button class="btn line block" style="margin-top:10px" onclick="modal('')">Tutup</button>`)}
 const pdfTx=t=>String(t).replace(/→/g,'->').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/√/g,'akar ').replace(/−/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[^\x00-\xFF–—]/g,'');
 function pdfMateriModal(){modal(`<h2>Unduh materi (PDF)</h2><p class="small muted">Berisi inti singkat dan seluruh bab, cocok untuk dibaca offline atau dicetak.</p>${[['all','Semua materi'],['twk','TWK saja'],['tiu','TIU saja'],['tkp','TKP saja']].map(([k,t])=>`<button class="task" onclick="pdfMateri('${k}',this)"><span class="grow"><b>${t}</b><br><span class="small muted">${(k==='all'?subList():subList().filter(x=>x.c===k)).length} sub-materi</span></span>${ic('dl',18,2)}</button>`).join('')}<button class="btn line block" style="margin-top:8px" onclick="modal('')">Tutup</button>`)}
 async function pdfMateri(k,btn){if(btn){btn.disabled=true;btn.querySelector('.grow b').textContent='Menyiapkan PDF…'}
@@ -1792,8 +1797,8 @@ function vLatihan(){
   let L=LV.tab==='all'?subs:subs.filter(x=>x.c===LV.tab);
   if(LV.sort==='low')L=L.slice().sort((a,b)=>(subAcc(a.s)??-1)-(subAcc(b.s)??-1));else if(LV.sort==='few')L=L.slice().sort((a,b)=>doneSub(a.s)-doneSub(b.s));else if(LV.sort==='az')L=L.slice().sort((a,b)=>a.s.localeCompare(b.s,'id'));else{const rk={};recos(99).forEach((r,i)=>rk[r.s]=i);L=L.slice().sort((a,b)=>rk[a.s]-rk[b.s])}
   const list=L.map(({s,c})=>{const n=subTotal(s),d=doneSub(s),ac=subAcc(s),w=wrongList(c).filter(i=>Q[i].sub===s).length,pc=n?d/n:0;
-    return `<div class="srow"><span class="lt" style="background:${CATI[c][1]};color:${CATI[c][2]}">${CAT[c].name}</span><div class="bd"><b>${esc(s)}</b><div class="ds">${d} soal sudah dikerjakan${ac!=null?` · akurasi <b style="color:${ac>=.75?'#22a05b':ac>=.5?'#e09b12':'#d64545'}">${pct(ac)}</b>`:''}${w?` · <span style="color:#d64545">${w} salah</span>`:''}</div></div>
-     <div class="pg"><span>${Math.round(pc*100)}%</span><div class="bar"><i style="width:${Math.round(pc*100)}%;background:${pc>=.8?'#22a05b':'#e5484d'}"></i></div></div>${w?`<button class="b2" onclick="startLearnWrongSub('${esc(s)}')">Ulangi salah</button>`:''}<button class="b2 p r" onclick="startLearn({sub:'${esc(s)}',label:'Latihan ${esc(s)}',n:10})">Latihan</button></div>`}).join('');
+    return `<div class="srow"><span class="lt" style="background:${CATI[c][1]};color:${CATI[c][2]}">${CAT[c].name}</span><div class="bd"><b>${esc(subNm(s))}</b>${subBadge(s)}<div class="ds">${d} soal sudah dikerjakan${ac!=null?` · akurasi <b style="color:${ac>=.75?'#22a05b':ac>=.5?'#e09b12':'#d64545'}">${pct(ac)}</b>`:''}${w?` · <span style="color:#d64545">${w} salah</span>`:''}</div></div>
+     <div class="pg"><span>${Math.round(pc*100)}%</span><div class="bar"><i style="width:${Math.round(pc*100)}%;background:${pc>=.8?'#22a05b':'#e5484d'}"></i></div></div>${w?`<button class="b2" onclick="startLearnWrongSub('${esc(s)}')">Ulangi salah</button>`:''}<button class="b2 p r" onclick="startLearn({sub:'${esc(s)}',label:'Latihan ${esc(subNm(s))}',n:10})">Latihan</button></div>`}).join('');
   const quick=[['shuffle','Campuran 10 soal','TWK, TIU, TKP acak',`startLearn({n:10,label:'Latihan campuran'})`,'#e5484d','#fff'],
     ...['twk','tiu','tkp'].map(c=>[CATI[c][0],CAT[c].name+' 10 soal',CAT[c].full,`startLearn({cat:'${c}',n:10,label:'Latihan ${CAT[c].name}'})`,CATI[c][1],CATI[c][2]]),
     ['resume','Ulangi soal salah',nw?nw+' soal di bank salah':'Belum ada soal salah',nw?`startLearn({wrong:true,label:'Bank soal salah',n:10})`:'',nw?'#fff3d6':'#eef1f5',nw?'#e09b12':'#9aa6b5']];
@@ -1829,7 +1834,7 @@ function vBelajar(){
   else{let L=BV.tab==='fav'?subs.filter(x=>(S.favM||[]).includes(x.s)):subs.filter(x=>x.c===BV.tab);
     if(BV.sort==='low')L=L.slice().sort((a,b)=>subProg(a.s)-subProg(b.s));else if(BV.sort==='az')L=L.slice().sort((a,b)=>a.s.localeCompare(b.s,'id'));else{const rk={};recos(99).forEach((r,i)=>rk[r.s]=i);L=L.slice().sort((a,b)=>rk[a.s]-rk[b.s])}
     list=L.length?L.map(({s,c})=>{const slug=slugSub(s),nb=(BAB[s]||[]).length,rd=nb?readCount(slug,nb):0,ac=subAcc(s),w=wrongList(c).filter(i=>Q[i].sub===s).length,pc=subProg(s),fv=(S.favM||[]).includes(s);
-      return `<div class="srow"><button class="st ${fv?'on':''}" title="Tandai favorit" onclick="togFavM('${esc(s)}')">${ic('star',19,2)}</button><div class="bd"><b>${esc(s)}</b>${BV.tab==='fav'?` <span class="pill pri" style="font-size:10.5px">${CAT[c].name}</span>`:''}<div class="ds">${nb?`${rd}/${nb} bab dibaca`:'Ringkasan inti'}${MATERI[s]?' · '+MATERI[s].p.length+' poin inti':''}</div></div>
+      return `<div class="srow"><button class="st ${fv?'on':''}" title="Tandai favorit" onclick="togFavM('${esc(s)}')">${ic('star',19,2)}</button><div class="bd"><b>${esc(subNm(s))}</b>${subBadge(s)}${BV.tab==='fav'?` <span class="pill pri" style="font-size:10.5px">${CAT[c].name}</span>`:''}<div class="ds">${nb?`${rd}/${nb} bab dibaca`:'Ringkasan inti'}${MATERI[s]?' · '+MATERI[s].p.length+' poin inti':''}</div></div>
        <div class="pg"><span>${nb?Math.round(rd/nb*100):0}%</span><div class="bar"><i style="width:${nb?Math.round(rd/nb*100):0}%;background:${nb&&rd>=nb?'#22a05b':'#1e6fd9'}"></i></div></div><button class="b2 p" onclick="openMateri('${esc(s)}')">${nb&&rd>=nb?'Baca ulang':rd?'Lanjut baca':'Baca'}</button></div>`}).join(''):`<p class="muted" style="margin:10px 6px">${BV.tab==='fav'?'Belum ada materi favorit. Ketuk ikon bintang di daftar materi untuk menandainya.':'Belum ada materi.'}</p>`}
   return `<div class="bl"><div>
   <section class="bhero"><div class="tx"><span class="arbadge">${ic('book',17,2)}Baca Materi</span><h1>Pahami Konsepnya Dulu, Bab demi Bab</h1><p>Materi TWK, TIU, dan TKP sesuai kisi-kisi terbaru, lengkap dengan ringkasan inti tiap topik.</p></div>${ART_STUDY}</section>
@@ -2447,18 +2452,18 @@ function vHal(slug,h){
   const dir=BKDIR;BKDIR=0;const nxp=pages[h],pvp=pages[h-2];
   setTimeout(()=>{document.onkeydown=e=>{if(!cur().startsWith('materi-'+slug+'--h')||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;if(e.key==='ArrowRight'&&h<P)bkGo('materi-'+slug+'--h'+(h+1),1);if(e.key==='ArrowLeft'&&h>1)bkGo('materi-'+slug+'--h'+(h-1),-1)}},0);
   return `<div class="bkwrap" data-tone="${S.bktone||'kertas'}">
-  <div class="bktool"><a href="#materi-${slug}" class="bkbtn">${ic('book',16,2)}<span>Daftar isi</span></a><span class="grow bkttl">${esc(it.s)}</span>
+  <div class="bktool"><a href="#materi-${slug}" class="bkbtn">${ic('book',16,2)}<span>Daftar isi</span></a><span class="grow bkttl">${esc(subNm(it.s))}</span>
    <button class="bkbtn" title="Perkecil huruf" onclick="bkFs(-1)">A−</button><button class="bkbtn" title="Perbesar huruf" onclick="bkFs(1)" style="font-size:16px">A+</button><button class="bkbtn" title="Ganti warna halaman" onclick="bkTone()">${ic('moon',16,2)}</button></div>
   <div class="bkprog"><i style="width:${Math.round(h/P*100)}%"></i></div>
   <article class="bkpage ${dir>0?'tnext':dir<0?'tprev':''}" style="--bkfs:${S.bkfs||18}px">
-   <div class="bkrun"><span>${CAT[it.c].name} · ${esc(it.s)}</span><span>${pg.first?'Bab '+ROMAN(n):esc(b.t)}</span></div>
+   <div class="bkrun"><span>${CAT[it.c].name} · ${esc(subNm(it.s))}</span><span>${pg.first?'Bab '+ROMAN(n):esc(b.t)}</span></div>
    ${pg.first?`<div class="bkch">Bab ${ROMAN(n)}</div><h1 class="bkt">${esc(b.t)}</h1><div class="bkorn"><i></i>✦<i></i></div><div class="bkmeta">± ${babMin(b)} menit membaca · halaman ${start[pg.bi]}–${(start[pg.bi+1]||P+1)-1}</div>`:''}
    <div class="bkbody ${pg.first?'':'cont'}">${pg.blocks.map(blk).join('')}</div>
    <div class="bkfoot">— ${h} —</div>
   </article>
   <div class="bkpgbar"><span>Halaman <b>${h}</b> dari ${P}</span><input type="range" min="1" max="${P}" value="${h}" oninput="this.previousElementSibling.querySelector('b').textContent=this.value" onchange="bkGo('materi-${slug}--h'+this.value,+this.value>${h}?1:-1)"></div>
   <div class="bknav">${h>1?`<button class="bkn" onclick="bkGo('materi-${slug}--h${h-1}',-1)"><small>‹ Halaman ${h-1}</small><b>${pvp.bi!==pg.bi?'Bab '+ROMAN(pvp.bi+1)+': '+esc(babs[pvp.bi].t):'Halaman sebelumnya'}</b></button>`:`<a class="bkn" href="#materi-${slug}"><small>‹ Kembali</small><b>Daftar isi</b></a>`}
-  ${h<P?`<button class="bkn r p" onclick="bkGo('materi-${slug}--h${h+1}',1)"><small>Halaman ${h+1} ›</small><b>${nxp.bi!==pg.bi?'Bab '+ROMAN(nxp.bi+1)+': '+esc(babs[nxp.bi].t):'Lanjut membaca'}</b></button>`:`<button class="bkn r g" onclick="if(LS)LS=null;startLearn({sub:'${esc(it.s)}',label:'Latihan ${esc(it.s)}',n:10})"><small>Buku selesai ›</small><b>Uji dengan 10 soal latihan</b></button>`}</div>
+  ${h<P?`<button class="bkn r p" onclick="bkGo('materi-${slug}--h${h+1}',1)"><small>Halaman ${h+1} ›</small><b>${nxp.bi!==pg.bi?'Bab '+ROMAN(nxp.bi+1)+': '+esc(babs[nxp.bi].t):'Lanjut membaca'}</b></button>`:`<button class="bkn r g" onclick="if(LS)LS=null;startLearn({sub:'${esc(it.s)}',label:'Latihan ${esc(subNm(it.s))}',n:10})"><small>Buku selesai ›</small><b>Uji dengan 10 soal latihan</b></button>`}</div>
   <p class="small muted bkhint">Tips: gunakan tombol panah ← → pada keyboard untuk membalik halaman.</p></div>`;
 }
 Object.assign(MATERI,{
@@ -2487,11 +2492,11 @@ Object.assign(BAB,{
  {t:'Membedakan objek dan pelengkap',b:[['p','Cara paling cepat: coba ubah kalimat menjadi pasif. Bila unsur itu bisa menjadi subjek kalimat pasif, berarti objek. Bila tidak bisa, berarti pelengkap.'],['ex','Contoh','Rina menulis surat → Surat ditulis Rina (surat = objek)\nPamannya menjadi kepala desa → *Kepala desa dijadikan pamannya (tidak wajar), sehingga kepala desa = pelengkap'],['tip','Keterangan bisa dipindah ke awal kalimat: "Setiap pagi, ayah membaca koran" berpola K-S-P-O.']]}]
 });
 SUBS.twk.push('Implementasi Pancasila','Gagasan Utama');SUBS.tiu.push('Numerik – Perbandingan Kuantitas','Numerik – Tabel','Verbal – Pola Kalimat');
-Object.assign(MATERI,{'Figural':{c:'tiu',p:['Soal figural menguji kemampuan melihat pola visual: rotasi, jumlah, warna, posisi, dan pencerminan.','Untuk deret gambar, cek satu atribut per langkah: arah putar, jumlah bentuk, warna, lalu posisi.','Untuk matriks 3×3, cek pola per baris dan per kolom. Sering kali tiap bentuk atau warna muncul tepat sekali di setiap baris dan kolom.','Untuk soal "gambar yang berbeda", cari aturan yang dipatuhi empat gambar, bukan sekadar perbedaan tampilan.','Cerminan tidak bisa diperoleh dengan memutar. Ini jebakan paling sering di soal rotasi.']}});
+Object.assign(MATERI,{'Figural':{c:'tiu',p:['Soal figural menguji kemampuan melihat pola visual: rotasi, jumlah, warna, posisi, dan pencerminan.','Untuk deret gambar, cek satu atribut per langkah: arah putar, jumlah bentuk, warna, lalu posisi.','Untuk matriks 3×3, cek pola per baris dan per kolom. Sering kali tiap bentuk atau warna muncul tepat sekali di setiap baris dan kolom.','Untuk soal "gambar yang berbeda", cari aturan yang dipatuhi empat gambar, bukan sekadar perbedaan tampilan.','Cerminan tidak bisa diperoleh dengan memutar. Ini jebakan paling sering di soal rotasi.','Kisi-kisi SKD 2026: figural menguji analogi, serial, dan penalaran matriks (baru). Ketidaksamaan gambar sudah tidak diujikan.']}});
 BAB['Figural']=[
  {t:'Deret gambar (rotasi dan jumlah)',b:[['p','Pada deret gambar, satu atau dua atribut berubah dengan pola tetap. Atribut yang paling sering dipakai: arah putar, jumlah bentuk, dan warna.'],['ol',['Bandingkan gambar 1 dan 2: apa yang berubah?','Cek apakah perubahan yang sama terjadi pada gambar 2 ke 3 dan 3 ke 4.','Terapkan perubahan itu pada gambar terakhir.']],['tbl',['Pola','Ciri'],[['Rotasi 45°/90°/135°','Arah ujung bentuk bergeser tetap tiap langkah'],['Jumlah bertambah','Banyak bentuk naik 1 (atau pola lain) tiap langkah'],['Warna berselang','Hitam, putih, hitam, putih…']]],['warn','Pengecoh rotasi yang paling sering adalah bentuk yang dicerminkan. Bentuk cerminan tidak bisa didapat dengan memutar.']]},
  {t:'Matriks 3×3 (9 kotak)',b:[['p','Setiap baris dan kolom biasanya mengikuti aturan tertentu.'],['tbl',['Aturan','Cara mengenali'],[['Baris = bentuk, kolom = jumlah','Satu baris berisi bentuk yang sama, jumlahnya 1, 2, 3'],['Latin square','Setiap bentuk atau warna muncul tepat sekali di tiap baris dan kolom'],['Kolom = warna','Semua gambar dalam satu kolom berwarna sama']]],['tip','Untuk latin square, cukup cari bentuk atau warna yang belum muncul di baris ketiga dan kolom ketiga.']]},
- {t:'Ketidaksamaan dan analogi gambar',b:[['p','Pada soal "mana yang berbeda", temukan aturan yang dipatuhi empat gambar. Gambar kelima melanggar aturan itu.'],['ul',['Rotasi vs cerminan: empat gambar hanya diputar, satu dicerminkan.','Hubungan jumlah: jumlah titik sama dengan jumlah sisi bentuk.','Konsistensi: bentuk luar dan dalam sama, atau warna mengikuti jenis bentuk.','Genap/ganjil: banyaknya bentuk.']],['p','Pada analogi gambar (A → B :: C → ?), tentukan perubahan dari A ke B (putar, balik warna, cermin), lalu terapkan perubahan yang sama pada C.'],['warn','Perubahan bisa ganda, misalnya diputar 180° sekaligus warnanya dibalik. Opsi yang hanya memenuhi salah satunya adalah pengecoh.']]}];
+ {t:'Ketidaksamaan dan analogi gambar',b:[['warn','Catatan SKD 2026: soal ketidaksamaan ("mana yang berbeda") sudah tidak ada di kisi-kisi KepmenPANRB 674/2026. Bagian analogi gambar di bab ini tetap diujikan.'],['p','Pada soal "mana yang berbeda", temukan aturan yang dipatuhi empat gambar. Gambar kelima melanggar aturan itu.'],['ul',['Rotasi vs cerminan: empat gambar hanya diputar, satu dicerminkan.','Hubungan jumlah: jumlah titik sama dengan jumlah sisi bentuk.','Konsistensi: bentuk luar dan dalam sama, atau warna mengikuti jenis bentuk.','Genap/ganjil: banyaknya bentuk.']],['p','Pada analogi gambar (A → B :: C → ?), tentukan perubahan dari A ke B (putar, balik warna, cermin), lalu terapkan perubahan yang sama pada C.'],['warn','Perubahan bisa ganda, misalnya diputar 180° sekaligus warnanya dibalik. Opsi yang hanya memenuhi salah satunya adalah pengecoh.']]}];
 SUBS.tiu.push('Figural');
 /* ===== Materi tambahan (ditulis sendiri, mengikuti kisi-kisi SKD) ===== */
 Object.assign(MATERI,{
@@ -3302,9 +3307,60 @@ bookAdd({
 ]
 });
 
+/* ===== Pembaruan kisi-kisi SKD 2026 (KepmenPANRB 674/2026) ===== */
+bookAdd({
+'Verbal – Penalaran Induktif':[
+ {t:'Pengecoh khas soal induktif',b:[
+  ['p','Pembuat soal biasanya menyiapkan empat pengecoh dengan pola yang mirip. Kalau kamu hafal polanya, opsi yang salah bisa dibuang dengan cepat.'],
+  ['tbl',['Jenis pengecoh','Ciri','Contoh'],[['Terlalu mutlak','Memakai kata pasti, semua, selalu, tidak pernah','"Imunisasi menjamin balita tidak pernah sakit"'],['Melampaui data','Menyimpulkan tentang kelompok yang tidak diamati','Data 3 kelas → "semua siswa di Indonesia"'],['Sebab-akibat terbalik','Akibat dijadikan sebab','"Penjualan naik menyebabkan trotoar dilebarkan"'],['Tidak relevan','Benar tapi tidak berhubungan dengan klaim','"Lampu LED lebih mahal"'],['Bertentangan dengan data','Berlawanan dengan fakta di soal','Data naik, opsi bilang turun']]],
+  ['tip','Jawaban yang benar biasanya memakai kata hati-hati: cenderung, kemungkinan, tampaknya, berkaitan.'],
+  ['ex','Contoh','Data: 27 dari 30 sampel air sumur dekat TPA tercemar.\nBenar: sumur di sekitar TPA itu berisiko tinggi tercemar.\nPengecoh: "Semua sumur di Indonesia tercemar" (melampaui data) dan "3 sampel bersih membuktikan airnya aman" (mengabaikan mayoritas).']]},
+ {t:'Sebab-akibat: cara memastikan',b:[
+  ['p','Dua hal yang terjadi bersamaan belum tentu sebab dan akibat. Sebelum memilih kesimpulan sebab-akibat, cek tiga hal berikut.'],
+  ['ol',['Urutan waktu: sebab harus terjadi lebih dulu daripada akibat.','Faktor lain: apakah soal menyebut hal lain tetap (misalnya "jumlah pegawai tidak berubah")? Kalau ya, kesimpulan sebab-akibat makin kuat.','Pembanding: ada kelompok yang tidak mendapat perlakuan dan hasilnya tidak berubah? Itu bukti paling kuat.']],
+  ['warn','Waspadai faktor ketiga. Contoh: kota dengan banyak kafe juga punya banyak usaha rintisan. Bisa jadi keduanya disebabkan banyaknya universitas, bukan kafe yang memicu usaha rintisan.']]},
+ {t:'Kesimpulan dari data dan angka',b:[
+  ['p','Sebagian soal induktif menyajikan tabel atau angka. Kuncinya: hitung dulu, baru simpulkan.'],
+  ['tbl',['Yang ditanya','Cara cepat'],[['Tren','Bandingkan angka dari waktu ke waktu: naik, turun, atau tetap'],['Keketatan formasi','Pelamar : kuota. Rasio terbesar paling ketat'],['Rata-rata per unit','Total : jumlah unit. Total naik belum tentu rata-ratanya naik'],['Kelulusan SKD','Cek setiap subtes terhadap ambang batasnya, bukan total nilai']]],
+  ['ex','Contoh','2023: 960.000 penumpang / 8.000 penerbangan = 120 per penerbangan.\n2024: 990.000 / 9.000 = 110 per penerbangan.\nTotal penumpang naik, tetapi rata-rata per penerbangan turun.'],
+  ['sum',['Pilih kesimpulan yang paling sesuai data, bukan yang paling luas.','Buang opsi mutlak dan opsi yang melampaui data.','Memperkuat = singkirkan penyebab lain; memperlemah = munculkan penyebab lain.']]]}
+],
+'Figural':[
+ {t:'Penalaran matriks (baru di SKD 2026)',b:[
+  ['p','Soal matriks menampilkan kotak 3 × 3 dengan satu kotak kosong. Setiap baris dan kolom mengikuti aturan, dan jawaban harus memenuhi aturan baris sekaligus kolom.'],
+  ['ol',['Lihat baris pertama: unsur apa yang tetap dan apa yang berubah (bentuk, jumlah, warna, arah)?','Cek apakah aturan yang sama berlaku di baris kedua.','Lakukan hal yang sama untuk kolom.','Tentukan isi kotak kosong yang memenuhi kedua aturan.']],
+  ['tbl',['Pola umum','Contoh'],[['Baris = bentuk, kolom = jumlah','Baris 3 berisi segitiga; kolom 3 berisi 3 benda → 3 segitiga'],['Baris = warna, kolom = arah putar','Baris 3 hitam; kolom 3 diputar 180° → bentuk hitam diputar 180°'],['Latin square','Setiap bentuk muncul tepat sekali di tiap baris dan kolom → isi dengan bentuk yang belum muncul']]],
+  ['warn','Pengecoh matriks biasanya hanya memenuhi salah satu aturan, misalnya bentuknya benar tetapi warnanya salah. Selalu cek dua arah.']]}
+],
+'Teknologi Informasi':[
+ {t:'Adaptasi TIK: yang sering muncul di SKD 2026',b:[
+  ['p','Di kisi-kisi SKD 2026, aspek TKP ini bernama Adaptasi Teknologi Informasi dan Komunikasi. Yang dinilai: kemauan belajar teknologi baru, keamanan digital, dan etika menggunakan teknologi di pekerjaan.'],
+  ['tbl',['Situasi','Respons bernilai tertinggi'],[['Aplikasi kerja baru','Mempelajari panduan, ikut pelatihan, bertanya, lalu membantu rekan'],['Surel atau telepon minta kata sandi/OTP','Tidak memberikan, verifikasi lewat kanal resmi, laporkan sebagai phishing'],['Data pribadi warga','Simpan di sistem resmi, jangan di perangkat atau aplikasi pribadi'],['Kesalahan kirim dokumen','Segera hapus, beri tahu atasan, minta penerima tidak menyebarkan'],['Aplikasi baru dari pihak luar','Kaji keamanannya dan minta persetujuan bagian TI dulu'],['Warga tidak melek digital','Tetap layani dengan pendampingan atau kanal nondigital']]],
+  ['ul',['SPBE (Sistem Pemerintahan Berbasis Elektronik) berhasil kalau dipakai konsisten oleh pegawai.','Tanda tangan elektronik tersertifikasi sah secara hukum dan mempercepat layanan.','Perlindungan data pribadi diatur UU Nomor 27 Tahun 2022.','Cadangkan data secara berkala ke penyimpanan resmi.']],
+  ['tip','Pola jawaban terbaik: mau belajar + menjaga keamanan + tetap melayani semua warga. Menolak teknologi atau memakainya sembarangan bernilai rendah.']]}
+],
+'Pilar Negara':[
+ {t:'Empat konsensus dasar (istilah SKD 2026)',b:[
+  ['p','Kisi-kisi SKD 2026 memakai istilah empat konsensus dasar berbangsa dan bernegara sebagai pengganti pilar negara. Isinya tetap sama.'],
+  ['tbl',['Konsensus','Kedudukan','Dasar hukum'],[['Pancasila','Dasar negara dan ideologi','Pembukaan UUD 1945 alinea keempat'],['UUD NRI 1945','Konstitusi negara','Hasil empat kali perubahan (1999–2002)'],['NKRI','Bentuk negara','Pasal 1 ayat (1) dan Pasal 37 ayat (5)'],['Bhinneka Tunggal Ika','Semboyan negara','Pasal 36A UUD NRI 1945']]],
+  ['tip','Materi bab-bab sebelumnya di buku ini tetap berlaku. Yang berubah hanya nama kelompok materinya.']]}
+],
+'Bahasa Negara':[
+ {t:'Bahasa Indonesia di SKD 2026',b:[
+  ['p','Kisi-kisi SKD 2026 memakai nama Bahasa Indonesia untuk materi ini. Soal tetap berkisar pada kedudukan bahasa, ejaan, kata baku, kalimat efektif, dan gagasan utama paragraf.'],
+  ['ul',['Pedoman ejaan yang berlaku adalah EYD Edisi V (2022), pengganti PUEBI.','Kedudukan bahasa negara: Pasal 36 UUD NRI 1945. Kedudukan bahasa persatuan: Sumpah Pemuda 1928.','Pengaturan lebih rinci ada di UU Nomor 24 Tahun 2009.']],
+  ['tbl',['Sering salah','Bentuk baku'],[['analisa','analisis'],['ijasah','ijazah'],['himbau','imbau'],['seksama','saksama'],['kadaluarsa','kedaluwarsa'],['silahkan','silakan'],['mempengaruhi','memengaruhi']]]]}
+]
+});
 /* ===================== HALAMAN RINGKASAN MATERI ===================== */
 const slugSub=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function subList(){const out=[],seen={};['twk','tiu','tkp'].forEach(c=>{Object.keys(MATERI).filter(k=>MATERI[k].c===c).forEach(k=>{if(!seen[k]){seen[k]=1;out.push({s:k,c})}});Q.forEach(q=>{if(!q.hidden&&q.cat===c&&!seen[q.sub]){seen[q.sub]=1;out.push({s:q.sub,c})}})});return out}
+/* Kisi-kisi SKD 2026 (KepmenPANRB 674/2026): label tampilan & status sub-materi. Kunci sub tetap sama agar soal lama terhubung. */
+const SUBL={'Pilar Negara':'Empat Konsensus Bangsa','Bahasa Negara':'Bahasa Indonesia','Teknologi Informasi':'Adaptasi TIK'};
+const SUBST={'Verbal – Penalaran Induktif':'baru','Figural':'baru','Verbal – Analogi':'luar','Verbal – Sinonim':'luar','Verbal – Antonim':'luar','Verbal – Pola Kalimat':'luar'};
+function subNm(s){return SUBL[s]||s}
+function subBadge(s){const t=SUBST[s];return t==='baru'?`<span class="sbdg nw">${s==='Figural'?'Ada materi baru 2026':'Baru di SKD 2026'}</span>`:t==='luar'?'<span class="sbdg lr">Di luar kisi 2026</span>':''}
+function subNote(s){const t=SUBST[s];if(t==='luar')return `<div class="subnote lr">${ic('info',18,2)}<span><b>Tidak ada di kisi-kisi SKD 2026.</b> Sesuai KepmenPANRB 674/2026, TIU verbal hanya menguji silogisme, analitis, dan penalaran induktif. Materi ini tetap berguna sebagai latihan bernalar, tapi prioritaskan materi yang diujikan.</span></div>`;if(t==='baru')return `<div class="subnote nw">${ic('star',18,2)}<span><b>${s==='Figural'?'Penalaran matriks baru masuk kisi-kisi SKD 2026.':'Materi baru di kisi-kisi SKD 2026.'}</b> ${s==='Figural'?'Ketidaksamaan gambar sudah tidak diujikan; fokus pada analogi, serial, dan matriks 3 × 3.':'Menggantikan analogi verbal. Pelajari pola generalisasi, sebab-akibat, analogi, serta memperkuat dan memperlemah argumen.'}</span></div>`;if(SUBL[s])return `<div class="subnote">${ic('info',18,2)}<span>Di kisi-kisi SKD 2026 materi ini bernama <b>${esc(SUBL[s])}</b>.</span></div>`;return ''}
+function subList(){const out=[],seen={};['twk','tiu','tkp'].forEach(c=>{Object.keys(MATERI).filter(k=>MATERI[k].c===c).forEach(k=>{if(!seen[k]){seen[k]=1;out.push({s:k,c})}});Q.forEach(q=>{if(!q.hidden&&q.cat===c&&!seen[q.sub]){seen[q.sub]=1;out.push({s:q.sub,c})}})});const cs=['twk','tiu','tkp'];return out.map((x,i)=>[x,i]).sort((a,b)=>cs.indexOf(a[0].c)-cs.indexOf(b[0].c)||((SUBST[a[0].s]==='luar')-(SUBST[b[0].s]==='luar'))||a[1]-b[1]).map(x=>x[0])}
 function openMateri(sub){if(LS)LS.paused=true;go('materi-'+slugSub(sub))}
 function vMateri(slug){
   const all=subList();const idx=all.findIndex(x=>slugSub(x.s)===slug);
@@ -3317,9 +3373,9 @@ function vMateri(slug){
   const babs=BAB[s]||[];const BP=bookPages(s);const rdn=readCount(slug,babs.length);const mins=babs.reduce((t,b)=>t+babMin(b),0);const fav=(S.favM||[]).includes(s);const nextB=Math.min(babs.length,rdn+1);
   return `${LS&&LS.paused?`<button class="btn gold block" style="margin-bottom:12px" onclick="LS.paused=false;render()">‹ Kembali ke sesi latihan (soal ${LS.i+1}/${LS.qs.length})</button>`:`<a href="#belajar" class="back">‹ Materi</a>`}
   <div class="bkspread">
-   <div class="bkcover cv-${c}"><div class="cvspine"></div><div class="cvin"><span class="cvser">Seri Materi SKD · ${CAT[c].name}</span><div class="cvorn">✦ ✦ ✦</div><h1>${esc(s)}</h1><span class="cvsub">${CAT[c].full}</span><div class="cvart">${c==='twk'?garuda(84):c==='tiu'?ic('brain',64,1.6):ic('users',64,1.6)}</div><span class="cvpub">Jalan NIP Academy</span></div>
+   <div class="bkcover cv-${c}"><div class="cvspine"></div><div class="cvin"><span class="cvser">Seri Materi SKD · ${CAT[c].name}</span><div class="cvorn">✦ ✦ ✦</div><h1>${esc(subNm(s))}</h1><span class="cvsub">${CAT[c].full}</span><div class="cvart">${c==='twk'?garuda(84):c==='tiu'?ic('brain',64,1.6):ic('users',64,1.6)}</div><span class="cvpub">Jalan NIP Academy</span></div>
     <button class="cvfav" title="Tandai materi" onclick="togFavM('${esc(s)}')" style="color:${fav?'#f2b632':'#fff'}">${ic('star',18,2)}</button></div>
-   <div class="bktoc"><div class="row" style="align-items:baseline"><h2 class="grow">Daftar Isi</h2><span class="small muted">${babs.length} bab · ${BP.pages.length} halaman</span></div>
+   <div class="bktoc">${subNote(s)}<div class="row" style="align-items:baseline"><h2 class="grow">Daftar Isi</h2><span class="small muted">${babs.length} bab · ${BP.pages.length} halaman</span></div>
     ${babs.map((b,k)=>{const r=(S.read||{})[slug+'|'+(k+1)];return `<a class="tocrow ${r?'rd':''}" href="#materi-${slug}--b${k+1}"><span class="tn">${ROMAN(k+1)}</span><span class="tt">${esc(b.t)}</span><span class="td"></span><span class="tp">${r?'<i class="ok">✓</i> ':''}${BP.start[k]}</span></a>`}).join('')}
     ${babs.length?`<div class="tocbar"><i style="width:${Math.round(rdn/babs.length*100)}%"></i></div><div class="small muted" style="margin:6px 0 12px">${rdn} dari ${babs.length} bab sudah dibaca</div>
     <a class="btn block" style="text-decoration:none" href="#materi-${slug}--h${S.last&&S.last.slug===slug&&S.last.h&&rdn<babs.length?S.last.h:BP.start[nextB-1]||1}">${ic('book',17,2)} ${rdn===babs.length?'Baca ulang dari halaman 1':S.last&&S.last.slug===slug&&S.last.h&&rdn?'Lanjut membaca halaman '+S.last.h:rdn?'Lanjut membaca Bab '+ROMAN(nextB):'Mulai membaca'}</a>`:''}
@@ -3330,7 +3386,7 @@ function vMateri(slug){
   ${ex?`<div class="card"><h2>Contoh soal</h2><div class="qtext" style="font-size:15px">${esc(ex.q)}</div>${qFig(ex)}
    ${ex.o.map((o,k)=>`<div class="o ${ex.cat==='tkp'?(ex.w[k]===5?'right':''):(k===ex.a?'right':'')}" style="font-size:14px;padding:8px 10px;border-radius:8px;margin:4px 0;background:${(ex.cat==='tkp'?ex.w[k]===5:k===ex.a)?'var(--ok-soft)':'var(--bg)'}">${L[k]}. ${optLabel(ex,k)}${ex.cat==='tkp'?` <b style="float:right">${ex.w[k]}</b>`:''}</div>`).join('')}
    ${bahasWait(qs[0])||`<div class="exp">${esc(ex.e)}</div>`}</div>`:''}
-  <div class="grid2"><button class="btn gold" onclick="if(LS)LS=null;startLearn({sub:'${esc(s)}',label:'Latihan ${esc(s)}',n:10})">Latihan 10 soal</button><button class="btn line" ${nw?'':'disabled'} onclick="if(LS)LS=null;startLearnWrongSub('${esc(s)}')">Ulangi ${nw} soal salah</button></div>
+  <div class="grid2"><button class="btn gold" onclick="if(LS)LS=null;startLearn({sub:'${esc(s)}',label:'Latihan ${esc(subNm(s))}',n:10})">Latihan 10 soal</button><button class="btn line" ${nw?'':'disabled'} onclick="if(LS)LS=null;startLearnWrongSub('${esc(s)}')">Ulangi ${nw} soal salah</button></div>
   <div class="grid2" style="margin-top:14px">${prev?`<a class="btn line" style="text-decoration:none" href="#materi-${slugSub(prev.s)}">‹ ${esc(prev.s)}</a>`:'<span></span>'}${next?`<a class="btn line" style="text-decoration:none" href="#materi-${slugSub(next.s)}">${esc(next.s)} ›</a>`:'<span></span>'}</div>`;
 }
 function startLearnWrongSub(s){const pool=shuffle(wrongList().filter(i=>Q[i].sub===s));if(!pool.length)return;LS={qs:pool.slice(0,10),i:0,pick:null,res:[],wrong:true,label:'Soal salah: '+s,done:false,cleared:0};renderLearn()}
@@ -3704,6 +3760,15 @@ const VT={
  cepat:['Gambar lingkaran (diagram) untuk soal "semua" dan "sebagian".','Pada "jika p maka q", mengetahui q terjadi TIDAK membuktikan p terjadi.','Ingkaran "dan" menjadi "atau": tidak (p dan q) = tidak p atau tidak q.'],
  salah:[['Memilih kesimpulan yang "mungkin" benar.','Terdengar masuk akal di dunia nyata.','Pilih yang pasti benar berdasarkan premis saja.'],['Membalik "jika p maka q" menjadi "jika q maka p".','Kalimatnya terdengar mirip.','Ingat: q terjadi belum tentu karena p.']],
  rk:{inti:'Simpulkan hanya yang pasti dari premis.',ingat:['Semua, sebagian, tidak ada adalah kata kunci.','Ingkaran "semua" = "ada yang tidak".'],rumus:'Jika p maka q; p → q',kenali:'Soal memuat beberapa pernyataan lalu bertanya kesimpulan atau ingkaran.',strategi:'Sederhanakan premis → cocokkan pola → pilih yang pasti.'}},
+'Verbal – Penalaran Induktif':{
+ kenal:'Penalaran induktif adalah soal menarik kesimpulan umum dari beberapa fakta atau data khusus. Materi ini baru masuk kisi-kisi SKD 2026, menggantikan analogi verbal.',
+ uji:'Kemampuan menyimpulkan secara hati-hati: tidak melampaui data dan tidak terlalu mutlak.',
+ dasar:['Kesimpulan induktif bersifat kemungkinan, bukan kepastian. Makin banyak dan beragam datanya, makin kuat kesimpulannya.','Ada empat bentuk soal yang sering keluar: generalisasi, sebab-akibat, analogi, serta memperkuat atau memperlemah argumen.','Kata hati-hati seperti cenderung, kemungkinan, dan tampaknya biasanya menandai jawaban yang benar.'],
+ hub:'Jadi, seperti dokter yang menyimpulkan dari gejala: semakin lengkap datanya, semakin yakin diagnosisnya, tapi tetap tidak boleh asal menyimpulkan.',
+ rumus:{judul:'Pola yang sering keluar',r:['Generalisasi: beberapa kasus → kecenderungan umum','Sebab-akibat: A terjadi lalu B, faktor lain tetap → A kemungkinan menyebabkan B','Analogi: X mirip Y dalam hal penting → yang berlaku di X mungkin berlaku di Y','Memperkuat: singkirkan penyebab lain / tambah pembanding','Memperlemah: munculkan penyebab lain / sampel bias / alat ukur berubah'],arti:[['Faktor ketiga','hal lain yang menyebabkan dua kejadian sekaligus'],['Sampel bias','sampel yang tidak mewakili kelompok yang disimpulkan']],kapan:'Tentukan dulu jenis soalnya, lalu pakai pola yang sesuai.'},
+ cepat:['Buang opsi dengan kata mutlak: pasti, semua, selalu, tidak pernah.','Buang opsi yang membahas kelompok di luar data.','Untuk memperkuat/memperlemah, cari opsi yang mengubah hubungan sebab-akibat, bukan sekadar menyebut topik yang sama.'],
+ salah:[['Memilih kesimpulan paling luas.','Terdengar meyakinkan.','Pilih yang paling sesuai batas data.'],['Mengira dua hal yang terjadi bersamaan pasti sebab-akibat.','Urutan waktunya cocok.','Cek apakah ada faktor lain yang ikut berubah.']],
+ rk:{inti:'Simpulkan secukupnya dari data: tidak mutlak, tidak melampaui.',ingat:['Kesimpulan induktif = kemungkinan.','Memperkuat menyingkirkan penyebab lain; memperlemah memunculkan penyebab lain.'],rumus:'Data khusus → kecenderungan umum',kenali:'Soal berupa paragraf data/pengamatan lalu bertanya kesimpulan, atau pernyataan yang memperkuat/memperlemah.',strategi:'Tentukan jenis soal → buang opsi mutlak dan melampaui data → pilih yang paling sesuai.'}},
 'Verbal – Pola Kalimat':{
  kenal:'Soal pola kalimat menanyakan unsur-unsur kalimat: subjek, predikat, objek, pelengkap, dan keterangan.',
  uji:'Kemampuan memahami susunan kalimat bahasa Indonesia.',
@@ -3846,6 +3911,14 @@ const VG={
   why:['Makna kata soal harus jelas dulu.','Kebalikannya yang kita cari di pilihan.'],
   ck:'Pastikan jawaban benar-benar berlawanan, bukan justru bersinonim dengan kata soal.',
   tips:['Coret dulu pilihan yang justru bersinonim; itu pengecoh paling umum.','Awalan seperti de-, non-, atau tidak sering membentuk lawan kata.'], si:'Antonim: pahami maknanya, lalu ambil kebalikannya.', el:'bukan lawan kata'},
+ 'Verbal – Penalaran Induktif':{ko:'Menarik kesimpulan umum dari data khusus',
+  an:[['🩺','Seperti dokter membaca gejala: kesimpulannya dari data yang ada, dan tetap berhati-hati.']],
+  pt:'Tentukan jenis soalnya (generalisasi, sebab-akibat, analogi, memperkuat, memperlemah), lalu perhatikan batas datanya.',
+  kw:['batas data','kata mutlak','penyebab lain'],
+  sj:'Simpulkan sesuai batas data', sa:'Kesimpulan induktif yang baik tidak terlalu mutlak dan tidak melampaui data yang diamati.',
+  why:['Jawaban ini sesuai dengan pola data di soal.','Jawaban ini tidak melampaui batas data dan tidak memakai klaim mutlak.'],
+  ck:'Uji jawaban: apakah ada kata pasti/semua? Apakah membahas kelompok di luar data? Kalau tidak, jawabannya aman.',
+  tips:['Opsi dengan kata pasti, semua, atau tidak pernah hampir selalu pengecoh.','Memperkuat = menyingkirkan penyebab lain; memperlemah = memunculkan penyebab lain.'], si:'Induktif: simpulkan secukupnya, jangan melampaui data.', el:'melampaui data atau terlalu mutlak'},
  'Verbal – Silogisme':{ko:'Menarik kesimpulan logis dari premis',
   an:[['🧭','Seperti detektif: kita hanya boleh menyimpulkan dari bukti yang ada, bukan dari dugaan.']],
   pt:'Perhatikan kata kuncinya: semua, sebagian, tidak ada, jika-maka. Kata-kata inilah yang menentukan kesimpulan.',
@@ -3974,23 +4047,23 @@ const VTK={
 const VTK_UMUM=['Bobot 5 biasanya: menyelesaikan masalah + sesuai aturan + peduli orang lain + memperbaiki sistem.','Bobot 4 biasanya: sudah benar, tetapi kurang lengkap atau kurang proaktif.','Bobot 1–2 biasanya: melanggar aturan, menyakiti orang lain, atau lepas tanggung jawab.'];
 function tkpHTML(q,d){const L='ABCDE',T=VTK[q.sub]||{d:'',i:[],jb:[]};const sec=(n,t,b)=>`<section class="gsec"><h2><span>${n}</span>${t}</h2>${b}</section>`;
   const ord=[0,1,2,3,4].sort((a,b)=>q.w[b]-q.w[a]);
-  let h=`<header class="ghead"><div class="gkick">TKP · ${esc(q.sub)}</div><h1>${esc(d.u)}</h1><div class="gchips"><span>Tidak ada jawaban salah</span><span>Bobot 1–5</span></div><p class="gnote">Di TKP semua pilihan punya nilai. Tugasmu memilih sikap yang paling ideal untuk seorang ASN. Pelajari alasan urutannya, bukan hanya jawaban terbaiknya.</p></header>`;
-  h+=sec(1,'Kompetensi yang diuji',`<p>${esc(T.d)}</p><div class="gbox b"><b>Ciri jawaban ideal untuk ${esc(q.sub)}</b><ul>${T.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
+  let h=`<header class="ghead"><div class="gkick">TKP · ${esc(subNm(q.sub))}</div><h1>${esc(d.u)}</h1><div class="gchips"><span>Tidak ada jawaban salah</span><span>Bobot 1–5</span></div><p class="gnote">Di TKP semua pilihan punya nilai. Tugasmu memilih sikap yang paling ideal untuk seorang ASN. Pelajari alasan urutannya, bukan hanya jawaban terbaiknya.</p></header>`;
+  h+=sec(1,'Kompetensi yang diuji',`<p>${esc(T.d)}</p><div class="gbox b"><b>Ciri jawaban ideal untuk ${esc(subNm(q.sub))}</b><ul>${T.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
   h+=sec(2,'Situasinya',`<div class="gsoal"><div class="glab">Soal</div><div class="gq">${esc(q.q).replace(/\n/g,'<br>')}</div><div class="gopts">${q.o.map((o,i)=>`<div><b>${L[i]}</b><span>${esc(o)}</span></div>`).join('')}</div></div><div class="gbox y"><b>Intinya</b><p>${esc(d.s)}</p></div><div class="gbox"><b>Yang sebenarnya dinilai</b><p>${esc(d.u)}</p></div>`);
   h+=sec(3,'Urutan pilihan dari yang terbaik',`<p class="gsm">Bobot 5 = sikap paling ideal, bobot 1 = paling tidak tepat.</p><div class="tkrank">${ord.map(i=>`<div class="tkr w${q.w[i]}"><div class="tkb">${q.w[i]}</div><div class="tkt"><b>${L[i]}. ${esc(q.o[i])}</b><span>${esc((d.r||{})[L[i]]||'')}</span></div></div>`).join('')}</div>`);
-  h+=sec(4,'Jebakan yang perlu diwaspadai',`<div class="gbox y"><b>Di soal ini</b><p>${esc(d.j)}</p></div><p class="gsub">Jebakan umum ${esc(q.sub)}:</p><ul class="gtips">${T.jb.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+  h+=sec(4,'Jebakan yang perlu diwaspadai',`<div class="gbox y"><b>Di soal ini</b><p>${esc(d.j)}</p></div><p class="gsub">Jebakan umum ${esc(subNm(q.sub))}:</p><ul class="gtips">${T.jb.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
   h+=sec(5,'Prinsip cepat',`<div class="ganal"><span>💡</span><p>${esc(d.p)}</p></div><ul class="gtips">${VTK_UMUM.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
   h+=`<div class="gend"><button class="btn" onclick="guruClose()">Selesai, kembali ke soal</button></div>`;return h}
 const GW={};
 /* ===== PEMBAHASAN GURU TWK ===== */
 function twkHTML(q,d){const L='ABCDE';const sec=(n,t,b)=>`<section class="gsec"><h2><span>${n}</span>${t}</h2>${b}</section>`;const key=q.o[q.a];
   const hasBook=typeof BAB!=='undefined'&&(BAB[q.sub]||[]).length;
-  let h=`<header class="ghead"><div class="gkick">TWK · ${esc(q.sub)}</div><h1>Jawaban: ${L[q.a]}. ${esc(String(key).replace(/[.\s]+$/,''))}</h1><div class="gchips"><span>${q.h?'HOTS':'Standar'}</span><span>Pembahasan ringkas</span></div><p class="gnote">Pahami konteksnya, lalu lihat kenapa pilihan lain keliru. Pengecoh TWK sering berupa pasal, tanggal, atau istilah yang mirip.</p></header>`;
+  let h=`<header class="ghead"><div class="gkick">TWK · ${esc(subNm(q.sub))}</div><h1>Jawaban: ${L[q.a]}. ${esc(String(key).replace(/[.\s]+$/,''))}</h1><div class="gchips"><span>${q.h?'HOTS':'Standar'}</span><span>Pembahasan ringkas</span></div><p class="gnote">Pahami konteksnya, lalu lihat kenapa pilihan lain keliru. Pengecoh TWK sering berupa pasal, tanggal, atau istilah yang mirip.</p></header>`;
   h+=sec(1,'Soalnya',`<div class="gsoal"><div class="glab">Soal</div><div class="gq">${esc(q.q).replace(/\n/g,'<br>')}</div><div class="gopts">${q.o.map((o,i)=>`<div><b>${L[i]}</b><span>${esc(o)}</span></div>`).join('')}</div></div>`);
   h+=sec(2,'Konteks singkat',`<p>${esc(d.k)}</p>`);
   h+=sec(3,'Kenapa jawabannya benar',`<div class="gans"><span>Jawaban</span><b>${L[q.a]}</b><div>${esc(String(key).replace(/[.\s]+$/,''))}</div></div><p>${esc(d.b)}</p>`);
   h+=sec(4,'Kenapa pilihan lain keliru',`<div class="gelim">${q.o.map((o,i)=>`<div class="${i===q.a?'ok':'x'}"><b>${L[i]}</b><span class="go">${esc(o)}</span><em>${i===q.a?'✓ Benar':'✗ '+esc((d.x||{})[L[i]]||'tidak sesuai')}</em></div>`).join('')}</div>`);
-  h+=sec(5,'Cara mengingat',`<div class="ganal"><span>🧠</span><p>${esc(d.m)}</p></div>${hasBook?`<button class="btn line" onclick="guruClose();go('materi-${slugSub(q.sub)}')">${ic('book',15,2)} Baca materi ${esc(q.sub)}</button>`:''}`);
+  h+=sec(5,'Cara mengingat',`<div class="ganal"><span>🧠</span><p>${esc(d.m)}</p></div>${hasBook?`<button class="btn line" onclick="guruClose();go('materi-${slugSub(q.sub)}')">${ic('book',15,2)} Baca materi ${esc(subNm(q.sub))}</button>`:''}`);
   h+=`<div class="gend"><button class="btn" onclick="guruClose()">Selesai, kembali ke soal</button></div>`;return h}
 /* ===== PEMBAHASAN GURU (teks, belajar dari nol) ===== */
 function guruBtn(qi){const q=Q[qi];return q&&((q.cat==='tiu'&&VT[q.sub]&&q.a!=null&&q.a>=0)||(q.cat==='tkp'&&q.w&&GT[q.sid])||(q.cat==='twk'&&q.a!=null&&q.a>=0&&GW[q.sid]))?`<button class="gbtn" onclick="guruOpen(${qi})">${ic('book',15,2)} Pembahasan guru</button>`:''}
@@ -4003,7 +4076,7 @@ function guruOpen(qi){const q=Q[qi];if(!q)return;
   guruShow(q,guruHTML(q,k))}
 function guruShow(q,html){
   guruClose();GU={q};const el=document.createElement('div');el.id='guru';
-  el.innerHTML=`<div class="gtop"><button class="gx" onclick="guruClose()" aria-label="Tutup">${ic('left',20,2)}</button><div class="grow"><b>Pembahasan guru</b><span>${esc(q.sub)}</span></div></div><div class="gscroll" id="gscroll"><article class="gdoc">${html}</article></div>`;
+  el.innerHTML=`<div class="gtop"><button class="gx" onclick="guruClose()" aria-label="Tutup">${ic('left',20,2)}</button><div class="grow"><b>Pembahasan guru</b><span>${esc(subNm(q.sub))}</span></div></div><div class="gscroll" id="gscroll"><article class="gdoc">${html}</article></div>`;
   document.body.appendChild(el);document.body.style.overflow='hidden';document.addEventListener('keydown',guruKey)}
 function guruKey(e){if(e.key==='Escape')guruClose()}
 function guruClose(){const el=document.getElementById('guru');if(el)el.remove();if(GU){document.body.style.overflow=''}GU=null;document.removeEventListener('keydown',guruKey)}
@@ -4013,7 +4086,7 @@ function guruHTML(q,k){const L='ABCDE',T=VT[q.sub],G=VG[q.sub]||{};const sc=k.sc
   const lc=s=>/^[A-Z][a-z]/.test(s)?s[0].toLowerCase()+s.slice(1):s;
   const sec=(n,t,body)=>`<section class="gsec"><h2><span>${n}</span>${t}</h2>${body}</section>`;
   const optCell=i=>q.of?cellSVG(q.of[i],44):esc(q.o[i]);
-  let h=`<header class="ghead"><div class="gkick">TIU · ${esc(q.sub)}</div><h1>${esc(k.konsep||T.rk.inti)}</h1><div class="gchips"><span>${esc(k.lvl||(q.h?'HOTS':'Standar'))}</span><span>Belajar dari nol</span></div><p class="gnote">Tenang, kita mulai dari dasar. Baca pelan-pelan dari atas ke bawah. Kalau sudah paham konsepnya, kamu bisa langsung lompat ke bagian 5.</p><nav class="gtoc">${['Kenalan','Dari nol','Analogi','Rumus','Pembahasan soal','Kenapa jawabannya','Cara cepat','Kesalahan umum','Rangkuman'].map((x,i)=>`<a onclick="document.getElementById('gs${i+1}').scrollIntoView({behavior:'smooth'})">${i+1}. ${x}</a>`).join('')}</nav></header>`;
+  let h=`<header class="ghead"><div class="gkick">TIU · ${esc(subNm(q.sub))}</div><h1>${esc(k.konsep||T.rk.inti)}</h1><div class="gchips"><span>${esc(k.lvl||(q.h?'HOTS':'Standar'))}</span><span>Belajar dari nol</span></div><p class="gnote">Tenang, kita mulai dari dasar. Baca pelan-pelan dari atas ke bawah. Kalau sudah paham konsepnya, kamu bisa langsung lompat ke bagian 5.</p><nav class="gtoc">${['Kenalan','Dari nol','Analogi','Rumus','Pembahasan soal','Kenapa jawabannya','Cara cepat','Kesalahan umum','Rangkuman'].map((x,i)=>`<a onclick="document.getElementById('gs${i+1}').scrollIntoView({behavior:'smooth'})">${i+1}. ${x}</a>`).join('')}</nav></header>`;
   const S=(i,body)=>body.replace('<section class="gsec">',`<section class="gsec" id="gs${i}">`);
   h+=S(1,sec(1,'Kenalan dengan materi',`<p>${esc(T.kenal)}</p><div class="gbox b"><b>Kemampuan yang diuji</b><p>${esc(T.uji)}</p></div>`));
   h+=S(2,sec(2,'Pahami dulu dari nol',T.dasar.map(x=>`<p>${M(x)}</p>`).join('')));
@@ -4068,7 +4141,7 @@ Pembahasan dari aplikasi: ${q.e}`}
 function openAI(qi,a){AI={qi,a,turns:[],busy:false,ctl:null,err:''};renderAI()}
 const AI_QUICK=['Kenapa jawabanku kurang tepat?','Jelaskan lebih sederhana','Apa trik cepat untuk soal seperti ini?','Beri 1 soal mirip untuk latihan'];
 function renderAI(){if(!AI)return;const q=Q[AI.qi];
-  modal(`<div class="aihead"><span class="aiico">${ic('brain',20,2)}</span><div class="grow"><b>Tanya AI</b><div class="small muted">${CAT[q.cat].name} · ${esc(q.sub)}</div></div><button class="iconbtn" onclick="closeAI()" aria-label="Tutup">✕</button></div>
+  modal(`<div class="aihead"><span class="aiico">${ic('brain',20,2)}</span><div class="grow"><b>Tanya AI</b><div class="small muted">${CAT[q.cat].name} · ${esc(subNm(q.sub))}</div></div><button class="iconbtn" onclick="closeAI()" aria-label="Tutup">✕</button></div>
   <div class="aiq small">${esc(q.q.split('\n').slice(-1)[0]).slice(0,160)}</div>
   <div id="aichat" class="aichat">${AI.turns.length?AI.turns.map((t,i)=>`<div class="bub ${t.role==='user'?'me':'ai'}" ${i===AI.turns.length-1&&t.role==='assistant'?'id="aiLast"':''}>${t.role==='assistant'?mdLite(t.content):esc(t.content)}</div>`).join(''):`<div class="small muted" style="text-align:center;padding:10px">Pilih pertanyaan cepat atau ketik pertanyaanmu sendiri.</div>`}${AI.busy&&(!AI.turns.length||AI.turns[AI.turns.length-1].role==='user')?'<div class="bub ai" id="aiLast"><span class="typing"><i></i><i></i><i></i></span></div>':''}</div>
   ${AI.err?`<div class="note" style="margin-top:8px">${esc(AI.err)}</div>`:''}
@@ -4451,7 +4524,7 @@ function vHome(){
   </div>`;
 }
 function weakRow(x){const r=x.r;const col=r<.5?'bad':r<.75?'':'ok';
-  return `<div class="weak"><div class="row"><span class="pill pri">${CAT[x.c].name}</span><span class="grow">${esc(x.s)}</span><b>${pct(r)}</b></div>
+  return `<div class="weak"><div class="row"><span class="pill pri">${CAT[x.c].name}</span><span class="grow">${esc(subNm(x.s))}</span><b>${pct(r)}</b></div>
   <div class="bar"><div class="f ${col}" style="width:${r*100}%"></div></div></div>`}
 
 const PKG={
@@ -4550,7 +4623,7 @@ function vHasil(h){
     <div class="small muted" style="margin-top:8px">Nilai mentah ${h.raw[c]}/${h.n[c]*5}${h.n[c]?'':' · tidak ada soal'}</div></div>`}).join('')}</div>
   ${trialOffer(h)}
   <div class="card"><h2>Peta jawaban</h2><p class="small muted" style="margin-top:0">Ketuk nomor untuk membuka pembahasannya.</p>
-   <div class="qmap">${h.qs.map((qi,i)=>{const q=Q[qi];if(!q)return'';const a=h.ans[i];const p=a==null?-1:q.cat==='tkp'?q.w[a]:(a===q.a?5:0);const cl=a==null?'e':p===5?'g':q.cat==='tkp'&&p>=3?'m':'b';return `<button class="${cl} ${h.ragu[i]?'rg':''}" title="${CAT[q.cat].name} · ${esc(q.sub)}" onclick="openRv(${i})">${i+1}</button>`}).join('')}</div>
+   <div class="qmap">${h.qs.map((qi,i)=>{const q=Q[qi];if(!q)return'';const a=h.ans[i];const p=a==null?-1:q.cat==='tkp'?q.w[a]:(a===q.a?5:0);const cl=a==null?'e':p===5?'g':q.cat==='tkp'&&p>=3?'m':'b';return `<button class="${cl} ${h.ragu[i]?'rg':''}" title="${CAT[q.cat].name} · ${esc(subNm(q.sub))}" onclick="openRv(${i})">${i+1}</button>`}).join('')}</div>
    <div class="qleg"><span><i style="background:#22a05b"></i>Benar / poin 5</span><span><i style="background:#f2a417"></i>TKP poin 3–4</span><span><i style="background:#e5484d"></i>Salah / poin rendah</span><span><i style="background:#c9d3df"></i>Kosong</span><span><i style="background:#fff;box-shadow:inset 0 0 0 3px #ffd84d"></i>Ditandai ragu</span></div></div>
   <div class="card"><h2>Analisis sub-materi</h2><p class="small muted" style="margin-top:0">Diurutkan dari yang paling lemah.</p>${subs.slice(0,8).map(weakRow).join('')}${subs.length>8?`<details style="margin-top:6px"><summary class="small" style="cursor:pointer;font-weight:700;color:var(--navy2)">Lihat ${subs.length-8} sub-materi lainnya</summary>${subs.slice(8).map(weakRow).join('')}</details>`:''}
    ${subs[0]&&subs[0].r<.75?`<div class="note" style="margin-top:10px">Prioritas belajar: <b>${esc(subs[0].s)}</b>${subs[1]&&subs[1].r<.75?` lalu <b>${esc(subs[1].s)}</b>`:''}.</div>`:''}</div>
@@ -4568,7 +4641,7 @@ function reviewItem(h,qi,i){
   if(q.cat==='tkp'){pts=a!=null?q.w[a]:0;good=pts===5}else{good=a===q.a;pts=good?5:0}
   if(rvFilter==='wrong'&&good)return'';if(rvFilter==='ragu'&&!h.ragu[i])return'';if(rvFilter==='empty'&&a!=null)return'';if(rvCat!=='all'&&q.cat!==rvCat)return'';
   const col=good?'var(--ok)':(q.cat==='tkp'&&pts>=3)?'var(--warn)':'var(--bad)';
-  return `<details class="rv" id="rv${i}"><summary><span class="num" style="background:${col};color:#fff">${i+1}</span><span class="grow"><span class="small muted">${CAT[q.cat].name} · ${esc(q.sub)} · ${pts} poin${h.ragu[i]?' · ragu':''}${a==null?' · kosong':''}</span><br>${esc(q.q.split('\n')[0]).slice(0,110)}${q.q.length>110?'…':''}</span></summary>
+  return `<details class="rv" id="rv${i}"><summary><span class="num" style="background:${col};color:#fff">${i+1}</span><span class="grow"><span class="small muted">${CAT[q.cat].name} · ${esc(subNm(q.sub))} · ${pts} poin${h.ragu[i]?' · ragu':''}${a==null?' · kosong':''}</span><br>${esc(q.q.split('\n')[0]).slice(0,110)}${q.q.length>110?'…':''}</span></summary>
    <div style="padding-left:36px;margin-top:8px"><div class="qtext" style="font-size:14px;margin:0 0 8px">${esc(q.q)}</div>${qFig(q)}
    ${q.o.map((o,k)=>{let cls='';if(q.cat==='tkp'){cls=q.w[k]===5?'right':(k===a&&q.w[k]<5?'wrong':'')}else{cls=k===q.a?'right':(k===a?'wrong':'')}
      return `<div class="o ${cls}">${L[k]}. ${optLabel(q,k)}${q.cat==='tkp'?` <b style="float:right">${q.w[k]}</b>`:''}${k===a?' ← jawabanmu':''}</div>`}).join('')}
@@ -4596,7 +4669,7 @@ const ART_RW=`<svg class="art" viewBox="0 0 300 140" aria-hidden="true"><ellipse
 function latDetail(id){const e=(S.act||[]).find(x=>x.id===id);if(!e)return;BH.after=()=>latDetail(id);
   modal(`<div class="row" style="align-items:flex-start"><div class="grow"><span class="pill pri">Latihan</span><h2 style="margin:6px 0 2px">${esc(e.label)}</h2><div class="small muted">${dstr(e.t)} · ${e.ok}/${e.n} tepat · ${e.pts} poin</div></div><button class="lnk" onclick="modal('')">Tutup</button></div>
    <div class="qmap" style="margin:12px 0">${e.items.map((r,i)=>`<button class="${r.good?'g':Q[r.qi]&&Q[r.qi].cat==='tkp'&&r.pts>=3?'m':'b'}" onclick="document.getElementById('lq${i}').open=true;document.getElementById('lq${i}').scrollIntoView({behavior:'smooth',block:'center'})">${i+1}</button>`).join('')}</div>
-   ${e.items.map((r,i)=>{const q=Q[r.qi];if(!q)return'';return `<details class="rv" id="lq${i}"><summary><span class="num" style="background:${r.good?'var(--ok)':q.cat==='tkp'&&r.pts>=3?'var(--warn)':'var(--bad)'};color:#fff">${i+1}</span><span class="grow"><span class="small muted">${CAT[q.cat].name} · ${esc(q.sub)} · ${r.pts} poin</span><br>${esc(q.q.split('\n')[0]).slice(0,110)}${q.q.length>110?'…':''}</span></summary>
+   ${e.items.map((r,i)=>{const q=Q[r.qi];if(!q)return'';return `<details class="rv" id="lq${i}"><summary><span class="num" style="background:${r.good?'var(--ok)':q.cat==='tkp'&&r.pts>=3?'var(--warn)':'var(--bad)'};color:#fff">${i+1}</span><span class="grow"><span class="small muted">${CAT[q.cat].name} · ${esc(subNm(q.sub))} · ${r.pts} poin</span><br>${esc(q.q.split('\n')[0]).slice(0,110)}${q.q.length>110?'…':''}</span></summary>
     <div style="padding-left:36px;margin-top:8px"><div class="qtext" style="font-size:14px;margin:0 0 8px">${esc(q.q)}</div>${qFig(q)}${q.o.map((o,k)=>{const cls=q.cat==='tkp'?(q.w[k]===5?'right':k===r.a&&q.w[k]<5?'wrong':''):(k===q.a?'right':k===r.a?'wrong':'');return `<div class="o ${cls}">${L[k]}. ${optLabel(q,k)}${q.cat==='tkp'?` <b style="float:right">${q.w[k]}</b>`:''}${k===r.a?' ← jawabanmu':''}</div>`}).join('')}${bahasWait(r.qi)||`<div class="exp">${esc(q.e)}</div>`}</div></details>`}).join('')}
    <div class="grid2" style="margin-top:12px"><button class="btn line" onclick="modal('')">Tutup</button>${e.sub?`<button class="btn" onclick="modal('');startLearn({sub:'${esc(e.sub)}',label:'Latihan ${esc(e.sub)}',n:10})">Latihan lagi</button>`:`<button class="btn" onclick="modal('');startLearn({n:10,label:'Latihan campuran'})">Latihan lagi</button>`}</div>`,1)}
 function vRiwayat(){
