@@ -3946,7 +3946,7 @@ function searchModal(){modal(`<h2>Cari</h2><input type="text" id="msq" placehold
 
 /* ===================== TRYOUT (TAMPILAN BARU) ===================== */
 let TV={mode:'list',flt:'all'};
-const PKGMETA={full:{ic:'laptop',bg:'#fdf3dc',fg:'#a06d00',grp:'sim'},mini:{ic:'zap',bg:'#fdf3dc',fg:'#c9931a',grp:'sim'},hots:{ic:'brain',bg:'#fbe9e4',fg:'#a5503a',grp:'sim'},twk:{ic:'book',bg:'#e6eef6',fg:'#1d4e7a',grp:'sub'},tiu:{ic:'calc',bg:'#e6eef6',fg:'#1d4e7a',grp:'sub'},tkp:{ic:'users',bg:'#e6eef6',fg:'#1d4e7a',grp:'sub'}};
+const PKGMETA={cek:{ic:'zap',bg:'#fdf3dc',fg:'#c9931a',grp:'sim'},full:{ic:'laptop',bg:'#fdf3dc',fg:'#a06d00',grp:'sim'},mini:{ic:'zap',bg:'#fdf3dc',fg:'#c9931a',grp:'sim'},hots:{ic:'brain',bg:'#fbe9e4',fg:'#a5503a',grp:'sim'},twk:{ic:'book',bg:'#e6eef6',fg:'#1d4e7a',grp:'sub'},tiu:{ic:'calc',bg:'#e6eef6',fg:'#1d4e7a',grp:'sub'},tkp:{ic:'users',bg:'#e6eef6',fg:'#1d4e7a',grp:'sub'}};
 const tryIllu=`<svg viewBox="0 0 420 240" class="tillu" aria-hidden="true"><path d="M40 210c-20-60 30-120 110-130 40-5 60-50 120-55 70-6 130 40 120 110-8 55-60 80-120 85-90 8-210 50-230-10Z" fill="#e3edf8"/>
 <g transform="translate(60 150)"><rect x="0" y="34" width="140" height="22" rx="5" fill="#2c5e8e"/><rect x="6" y="38" width="128" height="14" rx="3" fill="#f3f6fa"/><rect x="10" y="12" width="128" height="22" rx="5" fill="#3a74ab"/><rect x="16" y="16" width="116" height="14" rx="3" fill="#f3f6fa"/></g>
 <g transform="translate(118 64)"><path d="M18 90c-10-30-6-58 12-70-6 26 0 48-12 70Z" fill="#4f9a5f"/><path d="M24 92c4-34 22-52 44-56-16 18-22 38-44 56Z" fill="#5fb06f"/><path d="M20 92c-18-22-36-28-50-26 14 12 26 22 50 26Z" fill="#4f9a5f"/><path d="M24 70c8-20 22-30 36-30" stroke="#3d7d4b" stroke-width="2" fill="none"/></g>
@@ -3958,7 +3958,7 @@ ${[110,145,180].map(y=>`<rect x="256" y="${y-14}" width="22" height="22" rx="4" 
 function vTryout(){
   const seenK=Object.keys(S.seen||{}).filter(i=>Q[i]);const seen=seenK.length;const done={twk:0,tiu:0,tkp:0};seenK.forEach(i=>done[Q[i].cat]++);
   const vis=Q.filter(q=>!q.hidden).length||1;const pr=Math.min(100,Math.round(seen/vis*100));
-  const items=Object.entries(PKG).filter(([k])=>TV.flt==='all'||PKGMETA[k].grp===TV.flt);
+  const items=Object.entries(PKG).filter(([k])=>k!=='cek'&&(TV.flt==='all'||PKGMETA[k].grp===TV.flt));
   const row=([k,p])=>{const m=PKGMETA[k],rec=k==='full';const meta=`${Object.values(p.n).reduce((a,b)=>a+b,0)} soal · ${pkgMin(p)} menit`;
     return `<div class="pkg ${rec?'rec':''}"><span class="pico" style="background:${m.bg};color:${m.fg}">${ic(m.ic,26,1.8)}</span>
      <div class="grow"><div class="pt">${esc(p.name)}</div><div class="pd">${k==='full'?`${meta} · format persis SKD asli`:`${esc(p.desc)} · ${pkgMin(p)} menit`}</div></div>
@@ -4888,7 +4888,75 @@ function stepDone(i){return !!(S.stepDone||{})[i]||stepAuto(i)}
 function togStep(i){S.stepDone=Object.assign({},S.stepDone);if(S.stepDone[i])delete S.stepDone[i];else S.stepDone[i]=1;save();const y=scrollY;render();scrollTo(0,y)}
 const STEPLK={0:`<button class="lk" onclick="event.stopPropagation();go('dokumen')">${'Siapkan di Dokumen SSCASN'} ›</button>`,1:`<a class="lk" href="https://sscasn.bkn.go.id" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buka sscasn.bkn.go.id ↗</a>`,2:`<button class="lk" onclick="event.stopPropagation();go('formasi')">Cek peluang di Formasi ›</button>`,5:`<button class="lk" onclick="event.stopPropagation();go('tryout')">Latihan tryout SKD ›</button>`};
 const STEPSH=['KTP, ijazah, pas foto, dll.','Daftar di sscasn.bkn.go.id','Cek kualifikasi & syarat jabatan','Unggah dokumen dan cek ulang','Pantau pengumuman','TWK, TIU, TKP','Tes bidang sesuai formasi','Hasil kelulusan dan integrasi nilai'];
+/* ===================== ONBOARDING PENGGUNA BARU (Des 2026) ===================== */
+function onbNeed(){return !S.onbSkip&&!(S.hist&&S.hist.length)&&!S.myJur&&!((S.cmpF||[]).length)&&!((S.favF||[]).length)&&!Object.keys(S.seen||{}).length}
+const ONB_CSS=`<style>
+.onb{max-width:1040px;margin:0 auto;padding:6px 0 30px}
+.onb h1{font-size:clamp(24px,4vw,32px);color:#0b2a5b;font-weight:800;margin:0}
+[data-theme="dark"] .onb h1{color:#fff}
+.onb .osub{color:#5b6b85;font-size:15px;margin:6px 0 18px}
+.ogrid{display:grid;gap:16px}@media(min-width:760px){.ogrid{grid-template-columns:1fr 1fr}}
+.ocard{border-radius:22px;padding:20px;position:relative;display:flex;flex-direction:column}
+.ocard.a{background:linear-gradient(160deg,#123a7a,#0b2a5b);color:#fff;box-shadow:0 10px 24px rgba(11,42,91,.25)}
+.ocard.b{background:#fff;border:2px solid #f5b800;color:#0b2a5b;box-shadow:0 8px 20px rgba(245,184,0,.18)}
+.ocard .oic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:25px;margin-bottom:10px}
+.ocard.a .oic{background:rgba(255,255,255,.14)}.ocard.b .oic{background:#fff4cc}
+.ocard h2{font-size:21px;font-weight:800;margin:0 0 4px;color:inherit}
+.ocard p{font-size:14px;line-height:1.45;margin:0;opacity:.92}.ocard.b p{color:#40506b}
+.ochips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ochips span{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px}
+.ocard.a .ochips span{background:rgba(255,255,255,.14)}.ocard.b .ochips span{background:#eef3ff;color:#1f4fbf}
+.obtn{margin-top:14px;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:15.5px;cursor:pointer;width:100%;font-family:inherit}
+.ocard.a .obtn{background:#f5b800;color:#0b2a5b}.ocard.b .obtn{background:#0b2a5b;color:#fff}
+.obadge{position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:800;background:#22c55e;color:#fff;padding:4px 9px;border-radius:99px}
+.ojur{margin-top:12px;width:100%;border:1.5px solid #cfd8e6;border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit;color:#0b2a5b;background:#fff}
+.ofoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:16px}
+.otrial{background:#eef3ff;border-radius:14px;padding:10px 14px;font-size:13px;color:#1f3d7a}
+.oskip{background:none;border:0;color:#5b6b85;text-decoration:underline;font-size:14px;cursor:pointer;font-family:inherit}
+.onext{border:2px solid #f5b800;background:#fffaf0;border-radius:18px;padding:16px;margin-bottom:16px;color:#0b2a5b}
+.onext b{font-size:16px}.onext p{margin:6px 0 0;font-size:14px;color:#40506b}
+.onext .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.onext button{border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;font-family:inherit}
+.fbr{background:linear-gradient(160deg,#123a7a,#0b2a5b);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.fbr div{flex:1;min-width:220px}.fbr b{font-size:16px;display:block}.fbr p{margin:4px 0 0;font-size:13.5px;opacity:.9}
+.fbr button{border:0;border-radius:12px;padding:12px 16px;font-weight:800;background:#f5b800;color:#0b2a5b;cursor:pointer;font-family:inherit}
+</style>`;
+function vOnb(){
+  const nick=(S.nick||'').trim()||'Pejuang NIP';
+  let jurs=[];try{jurs=[...new Set(allF().flatMap(f=>fJur(f).items.filter(x=>!x.sma&&!x.all).map(x=>x.t.replace(/^(D3|S1|D4)\s+/i,''))))].sort((a,b)=>a.localeCompare(b,'id'))}catch(e){}
+  const tr=isTrial()?`<div class="otrial">🎁 Trial gratis aktif${trialHari()!=null?` · sisa ${trialHari()} hari`:''} · cek skor pertama tidak memotong kuota tryout</div>`:'<span></span>';
+  return ONB_CSS+`<div class="onb">
+   <h1>Halo, ${esc(nick)}! 👋</h1><div class="osub">Akunmu sudah aktif. Mau mulai dari mana?</div>
+   <div class="ogrid">
+    <div class="ocard a"><div class="oic">🎯</div><h2>Cek skor SKD kamu</h2>
+     <p>Tryout mini 10 soal campuran. Skor TWK, TIU, TKP langsung keluar.</p>
+     <div class="ochips"><span>⏱ 10 menit</span><span>Sistem CAT</span><span>+ pembahasan</span></div>
+     <div style="flex:1"></div><button class="obtn" onclick="startExam({pkg:'cek'})">▶ Mulai sekarang</button></div>
+    <div class="ocard b"><span class="obadge">PALING DICARI</span><div class="oic">🏛️</div><h2>Cari formasi buat jurusanmu</h2>
+     <p>Ketik jurusanmu, lihat formasi CPNS 2026 yang bisa kamu lamar.</p>
+     <div class="ochips"><span>Kuota</span><span>Syarat pendidikan</span><span>Perkiraan THP</span></div>
+     <input class="ojur" id="onbJur" list="onbJurList" placeholder="Jurusanmu, mis. Akuntansi" maxlength="60" onkeydown="if(event.key==='Enter')onbFormasi()"><datalist id="onbJurList">${jurs.map(j=>`<option value="${esc(j)}">`).join('')}</datalist>
+     <button class="obtn" onclick="onbFormasi()">Cari formasi →</button></div>
+   </div>
+   <div class="ofoot">${tr}<button class="oskip" onclick="S.onbSkip=1;save();render()">Lihat semua fitur dulu</button></div>
+   ${(()=>{let ALL=[];try{ALL=allInfo()}catch(e){}if(!ALL.length)return'';const inf=infoAll?ALL:ALL.slice(0,3);
+    return `<div class="hcard" style="margin-top:18px;text-align:left"><div class="hh">${ic('mega',22,2)}<h2>Info CPNS 2026</h2><button class="lnk" onclick="infoAll=!infoAll;const y=scrollY;render();scrollTo(0,y)">${infoAll?'Lebih sedikit':'Lihat Semua'} ${ic('arrow',15,2.2)}</button></div>
+    <div class="hinfo">${inf.map((n,i)=>`<a href="javascript:void 0" onclick="infoOpen(${i})">${nArt(n,'nth')}<span class="bd"><span class="mt"><span class="tg ${nTg(n)}">${esc(n.tag)}</span>${esc(n.d)}</span><b>${esc(n.t)}</b><div>${esc(n.b)}</div></span></a>`).join('')}</div></div>`})()}
+  </div>`;
+}
+function onbFormasi(){const el=document.getElementById('onbJur');const v=((el&&el.value)||'').trim().slice(0,60);
+  if(v){S.myJur=v;F.myj=true;F.D=null}else S.onbSkip=1;save();go('formasi')}
+function onbNext(h){
+  const cats=['twk','tiu','tkp'];const w=cats.slice().sort((a,b)=>h.proj[a]/CAT[a].max-h.proj[b]/CAT[b].max)[0];
+  return ONB_CSS+`<div class="onext"><b>Langkah berikutnya</b>
+   <p>Bagian terlemahmu: <b>${CAT[w].name}</b>. Pelajari pembahasan soal yang salah di bawah, lalu cek formasi yang cocok dengan jurusanmu.</p>
+   <div class="row2"><button style="background:#0b2a5b;color:#fff" onclick="go('formasi')">Cari formasi →</button><button style="background:#f5b800;color:#0b2a5b" onclick="go('tryout')">Tryout SKD lengkap</button></div></div>`;
+}
+function fBridge(){if(S.hist&&S.hist.length)return '';
+  return ONB_CSS+`<div class="fbr"><div><b>Formasi incaranmu ketat. Skor SKD kamu sekarang berapa?</b><p>Cek dulu lewat tryout mini 10 menit, biar tahu harus ngejar di TWK, TIU, atau TKP.</p></div><button onclick="startExam({pkg:'cek'})">▶ Cek skor SKD (10 menit)</button></div>`;
+}
 function vHome(){
+  if(onbNeed())return vOnb();
   const last=S.hist[S.hist.length-1];const best=bestTotal();const tgt=S.target||450;const nick=(S.nick||'').trim()||'Pejuang NIP';
   const wm=weakMap(5);const p=planInfo();const ALL=allInfo();const inf=infoAll?ALL:ALL.slice(0,3);
   const cur=STEPS.findIndex((x,i)=>!stepDone(i));const nDone=STEPS.filter((x,i)=>stepDone(i)).length;
@@ -4942,6 +5010,8 @@ const PKG={
   tiu:{name:'Latihan TIU',n:{tiu:20},desc:'20 soal Tes Intelegensia Umum'},
   tkp:{name:'Latihan TKP',n:{tkp:20},desc:'20 soal Tes Karakteristik Pribadi'}
 };
+/* Onboarding Des 2026: tryout mini cek skor untuk pengguna baru */
+PKG.cek={name:'Cek Skor SKD',n:{twk:3,tiu:4,tkp:3},min:10,desc:'10 soal campuran · 10 menit'};
 function pkgMin(p){return p.min||Math.round(Object.values(p.n).reduce((a,b)=>a+b,0)*S.secPerQ/60)}
 function pickQs(cat,n,pool){
   const seen=S.seen||{};
@@ -4950,7 +5020,7 @@ function pickQs(cat,n,pool){
 }
 /* ===================== EXAM ===================== */
 function startExam(opt){
-  if(isTrial()&&!opt.akbar&&!trialTOLeft()){trialLock('tryout');return}
+  const freeCek=opt.pkg==='cek'&&!S.cekDone;if(isTrial()&&!opt.akbar&&!freeCek&&!trialTOLeft()){trialLock('tryout');return}
   let order,secs;
   if(opt.akbar){const e=evList().find(x=>x.id===opt.akbar);if(!e)return;order=e.qs.filter(i=>Q[i]);secs=100*60;}
   else if(opt.focus){const wm=weakMap(5).filter(x=>x.r<.8).map(x=>x.c+'|'+x.s);
@@ -4959,7 +5029,7 @@ function startExam(opt){
   else{const p=PKG[opt.pkg||'mini'];const hp=p.hots?Q.map((q,i)=>i).filter(i=>Q[i].h):null;order=['twk','tiu','tkp'].flatMap(c=>p.n[c]?pickQs(c,p.n[c],hp):[]);secs=p.min?p.min*60:order.length*S.secPerQ}
   if(!S.shuffle&&!opt.akbar){const co={twk:0,tiu:1,tkp:2};order.sort((a,b)=>co[Q[a].cat]-co[Q[b].cat]||a-b)}
   const total=secs;
-  EX={akbar:opt.akbar||null,pkg:opt.akbar?'akbar':(opt.pkg||'focus'),qs:order,ans:Array(order.length).fill(null),ragu:Array(order.length).fill(false),t:Array(order.length).fill(0),idx:0,enter:Date.now(),end:Date.now()+total*1000,focus:!!opt.focus,grid:false};
+  EX={akbar:opt.akbar||null,pkg:opt.akbar?'akbar':(opt.pkg||'focus'),qs:order,ans:Array(order.length).fill(null),ragu:Array(order.length).fill(false),t:Array(order.length).fill(0),idx:0,enter:Date.now(),end:Date.now()+total*1000,focus:!!opt.focus,grid:false,freeCek};
   EX.tick=setInterval(()=>{const el=$('#timer');if(!EX)return;const left=(EX.end-Date.now())/1000;if(el){el.textContent=mmss(left);el.classList.toggle('low',left<120)}if(left<=0)finishExam(true)},500);
   renderExam();
 }
@@ -4999,7 +5069,7 @@ function finishExam(timeout){
   EX.qs.forEach((qi,i)=>{if(isGood(Q[qi],EX.ans[i]))markRight(qi);else markWrong(qi)});
   bump('q',EX.ans.filter(a=>a!=null).length);if(EX.pkg==='full'||EX.akbar)bump('full');
   const ak=EX.akbar;if(ak){h.akbar=ak;const e=evList().find(x=>x.id===ak);h.akTitle=e?e.title:'Arena'}
-  S.hist.push(h);if(S.hist.length>40)S.hist=S.hist.slice(-40);if(isTrial()&&!ak){const T=trialT();T.to++;EX.qs.forEach((qi,i)=>{if(i>=TRIAL_LIM.guru&&EX.ans[i]!=null&&!isGood(Q[qi],EX.ans[i]))T.wr++})}save();
+  S.hist.push(h);if(S.hist.length>40)S.hist=S.hist.slice(-40);if(EX.pkg==='cek')S.cekDone=1;if(isTrial()&&!ak&&!EX.freeCek){const T=trialT();T.to++;EX.qs.forEach((qi,i)=>{if(i>=TRIAL_LIM.guru&&EX.ans[i]!=null&&!isGood(Q[qi],EX.ans[i]))T.wr++})}save();
   EX=null;go('hasil-'+h.id);
   if(ak){submitAkbar(ak,{total:h.total,twk:h.proj.twk,tiu:h.proj.tiu,tkp:h.proj.tkp,pass:h.pass,at:Date.now()}).then(st=>{
     modal(`<h2>${st==='ok'?'Skor terkirim':'Skor tersimpan di perangkat'}</h2><p class="muted">${st==='ok'?'Skormu sudah masuk papan peringkat.':st==='dup'?'Kamu sudah pernah mengirim skor untuk event ini.':'Skor tidak bisa dikirim ke papan peringkat dari tampilan ini (akses tulis tidak tersedia). Hasilmu tetap tersimpan di Riwayat.'}</p><div class="grid2"><button class="btn line" onclick="modal('')">Lihat hasil</button><button class="btn gold" onclick="modal('');go('arena')">Papan peringkat</button></div>`)})}
@@ -5019,7 +5089,7 @@ function vHasil(h){
   const target=Math.round(S.secPerQ);
   const fail=['twk','tiu','tkp'].filter(c=>h.proj[c]<S.pg[c]);
   const qst=qStats(h);const pgT=S.pg.twk+S.pg.tiu+S.pg.tkp;
-  return `<div class="hxh"><div class="grow"><a class="back" href="#riwayat">‹ Riwayat</a><h1>${esc(tryoutTitle(h))}</h1><div class="small muted">${dstr(h.date)} · ${h.qs.length} soal${h.pkg==='full'||h.akbar?'':' · skor diproyeksikan ke skala SKD'}</div></div>
+  return (h.pkg==='cek'?onbNext(h):'')+`<div class="hxh"><div class="grow"><a class="back" href="#riwayat">‹ Riwayat</a><h1>${esc(tryoutTitle(h))}</h1><div class="small muted">${dstr(h.date)} · ${h.qs.length} soal${h.pkg==='full'||h.akbar?'':' · skor diproyeksikan ke skala SKD'}</div></div>
    <div class="row" style="gap:8px"><button class="btn line" onclick="shareHasil('${h.id}')">📤 Bagikan</button>${h.pass?`<button class="bgold" onclick="useScore('${h.id}')">${ic('layers',17,2)}Simulasikan di formasi</button>`:''}</div></div>
   <div class="hxsum"><div class="big">${h.total}<small> / 550</small></div><div class="vd"><b class="${h.pass?'ok':'no'}">${h.pass?'LOLOS PASSING GRADE':'TIDAK LOLOS PASSING GRADE'}</b><br>${h.pass?'Ketiga subtes memenuhi passing grade. Selanjutnya cek peluangmu di formasi incaran.':'Belum lolos di '+fail.map(c=>CAT[c].name).join(', ')+'. Satu subtes kurang saja sudah membuat SKD gugur.'}<br><span style="opacity:.8">Passing grade: ${pgLine()} (total ${pgT})</span></div>
    <div style="text-align:right;font-size:13.5px;line-height:1.7"><div><b style="font-size:20px">${qst.all.g}</b> benar</div><div><b style="font-size:20px">${qst.all.b}</b> salah/kurang</div><div><b style="font-size:20px">${qst.all.e}</b> kosong</div></div></div>
@@ -5365,7 +5435,7 @@ function vFormasi(){
   const off=cloudF();const nInst=new Set(off.map(x=>x.inst)).size,nJab=off.length,nKuota=off.reduce((a,x)=>a+x.kuota,0);
   const insts=[...new Set(allF().map(x=>x.inst))].sort((a,b)=>a.localeCompare(b,'id'));
   const dirty=!!F.D;
-  return `<section class="fhero"><div><span class="arbadge">${ic('file',17,2)}Informasi Resmi</span><h1>Formasi CPNS 2026</h1><p>Temukan rincian formasi CPNS 2026: instansi, jabatan, kuota, dan kualifikasi, lalu simulasikan peluangmu lolos. Data mengacu pada pengumuman SSCASN.</p></div>${ART_GOV}
+  return fBridge()+`<section class="fhero"><div><span class="arbadge">${ic('file',17,2)}Informasi Resmi</span><h1>Formasi CPNS 2026</h1><p>Temukan rincian formasi CPNS 2026: instansi, jabatan, kuota, dan kualifikasi, lalu simulasikan peluangmu lolos. Data mengacu pada pengumuman SSCASN.</p></div>${ART_GOV}
    <div class="fstat-c"><h3>${ic('info',22,2)}Status Data</h3>${nJab?`Rincian formasi resmi sudah dimuat admin: <b>${fmt(nJab)}</b> jabatan. Formasi lain di katalog masih berupa perkiraan.`:`Pemerintah resmi mengumumkan <b>${fmt(RESMI.total)} formasi</b> CPNS 2026 pada ${RESMI.tgl}; pendaftaran dibuka <b>${RESMI.daftar}</b> di SSCASN. Kuota bertanda <b>Kuota resmi</b> sudah diumumkan; kuota lain dan jumlah peserta masih estimasi sampai rincian per instansi tampil di SSCASN.`}
     <label class="fswitch"><input type="checkbox" ${S.fNotif?'checked':''} onchange="S.fNotif=this.checked;if(this.checked&&!S.fSnap&&!cloudF().length)S.fSnap={};save();fRefresh()">Beri tahu saya saat formasi resmi diperbarui</label></div></section>
   ${S.fNotif&&FUPD.n?`<div class="fupd">${ic('bell',26,2)}<div class="tx"><b>Formasi resmi diperbarui</b><br>${FUPD.added.length} formasi baru${FUPD.changed.length?`, ${FUPD.changed.length} berubah`:''}${FUPD.favN?` · ${FUPD.favN} di favoritmu`:''}. Kartu bertanda <b>Baru</b>/<b>Diperbarui</b> di daftar.</div><button class="w" onclick="F.sort='rel';fRefresh();setTimeout(()=>{const e=$('.flist');if(e)e.scrollIntoView({behavior:'smooth'})},30)">Lihat</button><button class="g" onclick="fMarkSeen()">Tandai sudah dilihat</button></div>`:''}
