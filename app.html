@@ -597,6 +597,19 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .thpt thead th{font-size:12px;color:var(--muted);font-weight:700}.thpt tr.tot th,.thpt tr.tot td{font-weight:800;border-bottom:0}
 @media(max-width:600px){.thpbox{padding:12px}.thpbox .pns{text-align:left;width:100%;margin-top:6px}.thpbox .row{flex-wrap:wrap}.thpt{table-layout:fixed;font-size:12px}.thpt th:first-child,.thpt tbody th{width:36%}.thpt td{overflow-wrap:anywhere}}
 .fresmi{background:var(--card,#fff);border:1px solid var(--line,#e2e8f1);border-radius:16px;padding:12px 16px;margin:0 0 16px}
+.skbr .skq{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#e2e8f1);border-radius:12px;font:inherit;margin:2px 0 8px}
+.skf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.skf button{border:1px solid var(--line,#e2e8f1);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink,#1b2433)}
+.skf button.on{background:#123b7a;border-color:#123b7a;color:#fff}
+.skl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.skr{border:1px solid var(--line,#e2e8f1);border-radius:14px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;gap:6px}
+.skh{display:flex;flex-direction:column}.skh b{font-size:15px}
+.sktes{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.skc{font-size:12.5px;background:#e9f0fb;color:#173a6b;border-radius:8px;padding:3px 8px}
+.skc.full{background:#e3f5ea;color:#17603a;font-weight:700}
+.skt{align-self:flex-start;font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 8px}
+[data-theme=dark] .skf button{background:transparent;color:inherit;border-color:#334155}[data-theme=dark] .skf button.on{background:#3b6fd1;border-color:#3b6fd1}[data-theme=dark] .skr{background:rgba(255,255,255,.04);border-color:#334155}[data-theme=dark] .skc{background:#1e3354;color:#cfe0ff}[data-theme=dark] .skc.full{background:#14402a;color:#b7f0cd}[data-theme=dark] .skbr .skq{background:transparent;color:inherit;border-color:#334155}
+.skt.w{background:#fde8e6;color:#9a2a1d}.skt.s{background:#fff4d9;color:#6b4d00}.skt.n{background:#eef1f5;color:#4b5565}
 .fresmi summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center}
 .fr-g{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}.fr-g h4{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;gap:8px}.fr-g h4 span{color:#1757b0}
 .fr-r{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr auto;gap:8px;align-items:center;font-size:13px;margin:5px 0}.fr-r i{height:8px;border-radius:9px;background:var(--bg,#f1f4f9);overflow:hidden}.fr-r i b{display:block;height:100%;background:#F2B705;border-radius:9px}.fr-r em{font-style:normal;font-weight:700;min-width:52px;text-align:right}
@@ -1507,6 +1520,29 @@ const DOK={
  'Kementerian Agama':[['Pengumuman CPNS Kemenag 2026 (5.840 formasi; rincian jabatan di SSCASN)','1/SJ/KP.00.1/Peng/11/2026','dok-2026-formasi-kemenag.pdf']],
  'Kementerian Kesehatan':[['Pengumuman Seleksi CPNS Kemenkes 2026 (12.612 formasi; rincian per jabatan diambil dari SSCASN)','KP.01.02/A/19423/2026','dok-2026-formasi-kemenkes.pdf'],['SE Kualifikasi Pendidikan dan STR Jabatan Fungsional Kesehatan','HK.02.02/F/4023/2026 (bukan rincian kuota)','dok-2026-se-kemenkes-kualifikasi-jf-kesehatan.pdf']],
 };
+// Rekap tes SKB & TOEFL per instansi (rangkuman yang beredar dari pengumuman masing-masing instansi, 3 Des 2026)
+const SKB_ASOF='3 Desember 2026';
+const SKBR=[
+ {s:'BPKP',i:'Badan Pengawasan Keuangan dan Pembangunan',j:'Semua jabatan',t:['CAT','Psikotes','Wawancara'],e:0},
+ {s:'Kemenkop',i:'Kementerian Koperasi',j:'Semua jabatan',t:['CAT'],full:1,e:0},
+ {s:'KKP',i:'Kementerian Kelautan dan Perikanan',j:'Semua jabatan (bobot beda per jabatan)',t:['CAT','Tes potensi kepribadian karakter','Tes IQ','Situational judgement test','Tes pengamatan fisik & kesamaptaan'],e:2,en:'Wajib untuk 2 jabatan: Analis Kerja Sama & Penerjemah'},
+ {s:'Kemenlu',i:'Kementerian Luar Negeri',j:'Semua jabatan',t:['CAT','Pemeriksaan kesehatan','Tes kemampuan bahasa asing','Tes esai & wawancara substansi'],e:1},
+ {s:'BPS',i:'Badan Pusat Statistik',j:'Semua jabatan',t:['CAT'],full:1,e:0},
+ {s:'BKKBN',i:'BKKBN (Kemendukbangga)',j:'Semua jabatan',t:['CAT'],full:1,e:1},
+ {s:'BPK',i:'Badan Pemeriksa Keuangan',j:'Semua jabatan (bobot beda per jabatan)',t:['CAT','Tes psikologi lanjutan','Tes psikiatri','Wawancara'],e:0},
+ {s:'BSSN',i:'Badan Siber dan Sandi Negara',j:'Semua jabatan (Jakarta/Depok/Bogor)',t:['CAT','Tes potensi','Tes kesehatan','Tes rekam jejak'],e:0},
+ {s:'Kejaksaan',i:'Kejaksaan RI',j:'Semua jabatan',t:['CAT','Tes praktik kerja','Wawancara','Tes kesehatan'],e:1},
+ {s:'Kemenhut',i:'Kementerian Kehutanan',j:'Polisi Kehutanan & Manggala Agni',m:/polisi kehutanan|polhut|manggala/i,t:['CAT','Tes kesehatan','Tes kesamaptaan'],e:0},
+ {s:'Kemenkum',i:'Kementerian Hukum',j:'Semua jabatan',t:['CAT'],full:1,e:0},
+ {s:'KemenHAM',i:'Kementerian Hak Asasi Manusia',j:'Semua jabatan',t:['CAT','Tes praktik kerja','Wawancara'],e:0},
+ {s:'MA',i:'Mahkamah Agung',j:'Semua jabatan',t:['CAT','Tes potensi akademik','Psikotes','Wawancara (hakim)','Wawancara & kitab kuning (hakim agama)'],e:2,en:'Wajib khusus calon hakim (cakim)'},
+ {s:'Polri',i:'Kepolisian Negara RI (Polri)',j:'Semua jabatan',t:['CAT','Tes rikkes (kesehatan)','Tes PMK (kesamaptaan)','Tes psikologi'],e:0},
+ {s:'BGN',i:'Badan Gizi Nasional',j:'Semua jabatan',t:['CAT'],full:1,e:0},
+ {s:'Kementan',i:'Kementerian Pertanian',j:'Semua jabatan',t:['CAT','Tes non-CAT'],e:0},
+ {s:'Kemendikdasmen',i:'Kementerian Pendidikan Dasar dan Menengah',j:'Guru',m:/guru/i,t:['CAT'],full:1,e:0}
+];
+function skbOf(f){const r=SKBR.find(x=>x.i===f.inst);if(!r)return null;if(r.m&&!r.m.test(f.jab))return {r,lain:1};return {r};}
+
 const DOK_UMUM=[['Buku Panduan Pembuatan Akun & Pendaftaran CPNS 2026 di SSCASN','BKN, versi 1.1','dok-2026-panduan-sscasn.pdf'],['KepmenPANRB tentang Seleksi CPNS & Nilai Ambang Batas SKD 2026 (kisi-kisi SKD)','KepmenPANRB No. 674 Tahun 2026','dok-2026-kepmenpanrb-674-seleksi-cpns.pdf'],['Jadwal Seleksi CPNS TA 2026 (Surat Kepala BKN)','7758/B-KS.04.01/SD/K/2026','dok-2026-jadwal-seleksi-cpns-bkn.pdf']];
 const FORMASI=FRAW.map((r,i)=>{const x=r[8]||{};return {id:'f'+i,inst:r[0],jab:r[1],pend:r[2],jj:r[3],kuota:r[4],peserta:r[5],lvl:0,pri:!!r[7],est:true,res:!!x.res,bid:x.bid||'',off:!!x.off,pemda:!!x.pemda,kls:x.kls||null,tk:x.tk||1,kemenkeu:!!x.kemenkeu,prodi:x.pr?x.pr.split('|'):null}});
 
@@ -4761,8 +4797,9 @@ function scoreBars(p){
   <div class="small ${ok?'':'muted'}" style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'Lolos':'Kurang '+(S.pg[c]-p[c])} · passing grade ${S.pg[c]}</div></div>`}).join('');
 }
 /* ===================== KONTEN BERANDA ===================== */
-const INFO_ASOF='2 Desember 2026';
+const INFO_ASOF='3 Desember 2026';
 const INFO=[
+ {d:'3 Des 2026',t:'Rekap tes SKB & TOEFL per instansi',b:'Sekarang ada rekap tahapan SKB tiap instansi (full CAT atau ada tes tambahan seperti wawancara, kesehatan, kesamaptaan) dan instansi yang mewajibkan TOEFL. Buka menu Formasi, lalu bagian Rekap tes SKB & TOEFL. Bisa difilter dan dicari.',src:'Rangkuman pengumuman instansi',u:'https://sscasn.bkn.go.id',tag:'Formasi'},
  {d:'2 Des 2026',t:'Formasi resmi 6 instansi lagi: Kemenkes, BPS, Kemenag, Kementan, Kemendikdasmen & BIN',b:'Rincian per jabatan sekarang lengkap: Kemenkes 12.612 (dokter umum 4.325, dokter gigi 4.161, radiografer 1.329, dokter spesialis, dll.), BPS 7.285 (Statistisi 7.002 & Pranata Komputer 283), Kemenag 5.840 (dosen), Kementan 2.364, Kemendikdasmen 3.187 dan BIN 300. Data diambil dari daftar formasi resmi SSCASN; PDF pengumuman bisa dibuka di menu Formasi.',src:'Pengumuman resmi instansi',u:'https://sscasn.bkn.go.id',tag:'Formasi'},
  {d:'30 Nov 2026',t:'Formasi resmi 6 instansi lagi + Buku Panduan SSCASN',b:'Kemenimipas 10.629, KKP 2.132, BKKBN 1.049, Kemenlu 285, serta rincian lengkap per jabatan BGN (1.618) dan Kemenhut (70.000). Kemenag (5.840) dan Kementan merinci jabatannya di SSCASN. Semua PDF resmi plus Buku Panduan Pendaftaran SSCASN dari BKN bisa dibuka di menu Formasi.',src:'Pengumuman resmi instansi',u:'https://sscasn.bkn.go.id',tag:'Formasi'},
  {d:'29 Nov 2026',t:'Pendaftaran dibuka sampai 21 Desember 2026',b:'Sesuai Surat Kepala BKN Nomor 7758/B-KS.04.01/SD/K/2026: pendaftaran di SSCASN 27 November–21 Desember 2026, pengumuman instansi paling lambat 9 Desember, SKD 2–21 Februari 2027. Jangan tunggu hari terakhir.',src:'PanduASN',u:'https://panduasn.com/artikel/formasi-dan-jadwal-resmi-cpns',tag:'Jadwal'},
@@ -5392,6 +5429,7 @@ function fDetail(id){const f=allF().find(x=>x.id===id);if(!f)return;const J=fJur
    <div class="dgrid"><div><span>Kuota${f.res||f.cloud||f.custom?'':' (estimasi)'}</span><b>${fmt(f.kuota)}</b></div><div><span>Peserta${f.est?' (estimasi)':''}</span><b>${fmt(f.peserta)}</b></div><div><span>Rasio</span><b>1 : ${fmt(ratio)}</b></div><div><span>Persaingan</span><b style="font-size:15px">${LVL[+f.lvl]||'—'}</b></div></div>
    <div class="lvbox lv${f.lvl}"><b>Persaingan ${LVL[f.lvl].toLowerCase()}</b><span>${lvlNote(f)}</span>${lvlHist(f)}</div>
    ${thpBox(f)}
+   ${skbBox(f)}
    ${dokBox(f)}
    <h3 style="margin:6px 0 2px;font-size:16px">Kualifikasi pendidikan</h3><div class="small muted">Jenjang <b style="color:var(--ink)">${esc(J.jj)}</b> · tertulis: “${esc(f.pend)}”</div>
    <div class="jchips">${J.list.map(x=>`<span class="${m&&m.hit.includes(x)?'hit':''}">${esc(x)}</span>`).join('')}</div>
@@ -5421,6 +5459,21 @@ function cmpModal(){const L=(S.cmpF||[]).map(id=>allF().find(x=>x.id===id)).filt
    <p class="small muted" style="margin:10px 0 0">${U!=null?`*Dihitung dari skor SKD ${U} (tryout terakhir/input manual) dan rasio peserta per kuota. `:'Kerjakan tryout atau isi skor manual untuk melihat peluang. '}Sel hijau = paling menguntungkan.</p>`,1)}
 function bidTotal(b){for(const g of RESMI.grup)for(const [n,v] of g[2])if(n===b)return v;return 0}
 function dokLinks(list){return list.map(([t,n,u])=>`<a class="dokl" href="${u}" target="_blank" rel="noopener">${ic('file',18,2)}<span><b>${esc(t)}</b><small>${esc(n)} · PDF</small></span></a>`).join('');}
+let SKBF={k:'all',q:'',open:false};
+function skbToefl(r){return r.e===1?'<span class="skt w">TOEFL wajib</span>':r.e===2?`<span class="skt s">TOEFL: ${esc(r.en)}</span>`:'<span class="skt n">Tanpa TOEFL</span>';}
+function skbRows(){const q=SKBF.q.trim().toLowerCase();return SKBR.filter(r=>{if(SKBF.k==='full'&&!r.full)return false;if(SKBF.k==='non'&&r.full)return false;if(SKBF.k==='toefl'&&!r.e)return false;if(SKBF.k==='notoefl'&&r.e)return false;if(q&&!(r.s+' '+r.i+' '+r.j+' '+r.t.join(' ')).toLowerCase().includes(q))return false;return true});}
+function skbListHTML(){const R=skbRows();if(!R.length)return '<p class="small muted" style="margin:10px 0">Tidak ada instansi yang cocok dengan filter ini.</p>';return R.map(r=>`<div class="skr"><div class="skh"><b>${esc(r.s)}</b><span class="small muted">${esc(r.i)}</span></div><div class="small"><b>Jabatan:</b> ${esc(r.j)}</div><div class="sktes">${r.full?'<span class="skc full">Full CAT</span>':r.t.map((x,i)=>`<span class="skc">${i+1}. ${esc(x)}</span>`).join('')}</div>${skbToefl(r)}</div>`).join('');}
+function skbSet(k){SKBF.k=k;const el=document.getElementById('skbl');if(el)el.innerHTML=skbListHTML();document.querySelectorAll('.skf button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+function skbQ(v){SKBF.q=v;const el=document.getElementById('skbl');if(el)el.innerHTML=skbListHTML();}
+function skbRekap(){const F2=[['all','Semua'],['full','Full CAT'],['non','Ada tes tambahan'],['toefl','Butuh TOEFL'],['notoefl','Tanpa TOEFL']];
+ return `<details class="fresmi skbr" ${SKBF.open?'open':''} ontoggle="SKBF.open=this.open"><summary>${ic('check',18,2)}Rekap tes SKB &amp; TOEFL per instansi</summary>
+  <p class="small muted" style="margin:8px 0">Tahapan SKB tiap instansi dan perlu tidaknya sertifikat TOEFL. Rangkuman per ${SKB_ASOF} dari pengumuman masing-masing instansi. Detail pasti tetap cek PDF resmi instansi.</p>
+  <input type="text" class="skq" placeholder="Cari instansi atau jenis tes (mis. wawancara, kesehatan)…" value="${esc(SKBF.q)}" oninput="skbQ(this.value)">
+  <div class="skf">${F2.map(([k,l])=>`<button data-k="${k}" class="${SKBF.k===k?'on':''}" onclick="skbSet('${k}')">${l}</button>`).join('')}</div>
+  <div id="skbl" class="skl">${skbListHTML()}</div>
+  <p class="small muted" style="margin:8px 0 0">Kemenkes, Kemenag, BIN, Kemenimipas, Kemenkeu, dan non-guru Kemendikdasmen belum masuk rekap ini.</p></details>`;}
+function skbBox(f){const o=skbOf(f);if(!o)return '';const r=o.r;if(o.lain)return `<div class="dokbox"><h3>Tes SKB</h3><p class="small muted">Rekap SKB ${esc(r.s)} yang beredar baru mencakup ${esc(r.j)}. Untuk jabatan ini, cek pengumuman resmi instansi.</p></div>`;
+ return `<div class="dokbox"><h3>Tes SKB ${esc(r.s)}</h3><div class="sktes">${r.full?'<span class="skc full">Full CAT</span>':r.t.map((x,i)=>`<span class="skc">${i+1}. ${esc(x)}</span>`).join('')}</div>${skbToefl(r)}<p class="small muted" style="margin:6px 0 0">Rangkuman per ${SKB_ASOF}. Cek PDF resmi instansi untuk bobot dan detailnya.</p></div>`;}
 function dokBox(f){const L=DOK[f.inst];if(!L)return '';return `<div class="dokbox"><h3>${f.res?'Sumber data resmi':'Dokumen resmi terkait'}</h3><p class="small muted">${f.res?'Kuota, jabatan, dan kualifikasi pendidikan di halaman ini diambil dari dokumen berikut. Silakan cek langsung.':'Dokumen ini memuat persyaratan, bukan rincian kuota. Kuota formasi ini masih estimasi.'}</p>${dokLinks(L)}</div>`;}
 function thpBox(f){const t=thpOf(f),P=thpOf(f,true);const row=(k,a,b)=>`<tr><th>${k}</th><td>${a}</td><td>${b}</td></tr>`;const r=n=>'Rp'+fmt(Math.round(n/1000)*1000);const two=t.lo.kl!==t.hi.kl;
   const v=(x,y)=>two?`${r(x)}–${r(y).replace('Rp','')}`:r(x);
@@ -5481,6 +5534,7 @@ function vFormasi(){
   ${S.fNotif&&FUPD.n?`<div class="fupd">${ic('bell',26,2)}<div class="tx"><b>Formasi resmi diperbarui</b><br>${FUPD.added.length} formasi baru${FUPD.changed.length?`, ${FUPD.changed.length} berubah`:''}${FUPD.favN?` · ${FUPD.favN} di favoritmu`:''}. Kartu bertanda <b>Baru</b>/<b>Diperbarui</b> di daftar.</div><button class="w" onclick="F.sort='rel';fRefresh();setTimeout(()=>{const e=$('.flist');if(e)e.scrollIntoView({behavior:'smooth'})},30)">Lihat</button><button class="g" onclick="fMarkSeen()">Tandai sudah dilihat</button></div>`:''}
   <div class="fbar"><div><span class="ico">${ic('bank',28,1.8)}</span><div><b>${nJab?fmt(nInst):fmt(RESMI.grup.reduce((n,g)=>n+g[2].length,0))}</b><span>${nJab?'Instansi':'Bidang prioritas'}</span></div></div><div><span class="ico">${ic('brief',28,1.8)}</span><div><b>${fmt(nJab||FORMASI.filter(x=>!x.off).length)}</b><span>${nJab?'Jabatan':'Jabatan di katalog'}</span></div></div><div><span class="ico">${ic('users',28,1.8)}</span><div><b>${fmt(nJab?nKuota:RESMI.total)}</b><span>Total Kuota${nJab?'':' nasional'}</span></div></div><div class="rel"><span class="ico">${ic('cal',28,1.8)}</span><div><span>Pendaftaran dibuka</span><b>${RESMI.daftar}</b></div></div></div>
   <details class="fresmi"><summary>${ic('file',18,2)}Rincian resmi per bidang (${RESMI.tgl})</summary><div class="fr-g">${RESMI.grup.map(g=>`<div><h4>${esc(g[0])} <span>${fmt(g[1])}</span></h4>${g[2].map(([n,v])=>`<div class="fr-r"><span>${esc(n)}</span><i><b style="width:${Math.max(2,v/70000*100)}%"></b></i><em>${fmt(v)}</em></div>`).join('')}</div>`).join('')}</div><p class="small muted" style="margin:8px 0 0">Sudah dirinci per jabatan (per 29 Nov 2026): Kemenhut 70.000, Mahkamah Agung 4.430, BPKP 2.007, Kemenkeu 1.915, Kejaksaan 1.660, Kemenkum 1.297, KemenHAM 1.000, Kemenkop 986, BPK 952, Polri 750, BSSN 200, dan sebagian BGN. Instansi lain menyusul, paling lambat 9 Desember 2026.</p><h4 class="dokh">Dokumen resmi (PDF)</h4><div class="dokg">${dokLinks(DOK_UMUM.concat(...Object.values(DOK)))}</div></details>
+  ${skbRekap()}
   <div class="fgrid"><div>
    <button class="ftogg" onclick="F.fopen=!F.fopen;fRefresh()">${ic('filter',18,2)}${F.fopen?'Tutup filter':'Filter formasi'}${(F.jjs.length||F.inst!=='all'||F.prov!=='all'||F.fav||F.myj||F.pri||F.q||F.jen.pppk)?' · aktif':''}</button>
    <div class="fpanel ${F.fopen?'':'closed'}"><div class="hd">${ic('filter',22,2)}<h2>Filter Formasi</h2><button class="lnk" onclick="fReset()">${ic('reset',16,2.2)}Reset</button></div>
