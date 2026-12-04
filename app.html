@@ -6016,7 +6016,7 @@ window.JNIP_ACC = {
 };
 // --- status harga promo (kuota & batas tanggal) untuk layar trial ---
 window.JNIP_PROMO = null;
-if (Date.now() > Date.parse('2026-12-05T23:59:59+07:00')) TRIAL_HARGA.habis = true;
+if (Date.now() > Date.parse('2026-12-10T23:59:59+07:00')) TRIAL_HARGA.habis = true;
 jnip.sb.rpc('promo_status').then(({ data: d }) => {
   if (!d || typeof d.sisa !== 'number') return;
   const rpF = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
