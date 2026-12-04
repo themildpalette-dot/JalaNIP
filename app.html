@@ -609,6 +609,7 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .skc.full{background:#e3f5ea;color:#17603a;font-weight:700}
 .skt{align-self:flex-start;font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 8px}
 [data-theme=dark] .skf button{background:transparent;color:inherit;border-color:#334155}[data-theme=dark] .skf button.on{background:#3b6fd1;border-color:#3b6fd1}[data-theme=dark] .skr{background:rgba(255,255,255,.04);border-color:#334155}[data-theme=dark] .skc{background:#1e3354;color:#cfe0ff}[data-theme=dark] .skc.full{background:#14402a;color:#b7f0cd}[data-theme=dark] .skbr .skq{background:transparent;color:inherit;border-color:#334155}
+.skc.gg{background:#fde8e6;color:#9a2a1d}.skc.af{background:#fff4d9;color:#6b4d00}.skj{border-top:1px dashed var(--line,#e2e8f1);padding-top:6px}.skd{color:#4b5565;line-height:1.45}[data-theme=dark] .skc.gg{background:#4a1d18;color:#ffc9c2}[data-theme=dark] .skc.af{background:#4a3b10;color:#ffe7a3}[data-theme=dark] .skd{color:#b8c7e0}
 .skt.w{background:#fde8e6;color:#9a2a1d}.skt.s{background:#fff4d9;color:#6b4d00}.skt.n{background:#eef1f5;color:#4b5565}
 .fresmi summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center}
 .fr-g{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}.fr-g h4{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;gap:8px}.fr-g h4 span{color:#1757b0}
@@ -1520,29 +1521,58 @@ const DOK={
  'Kementerian Agama':[['Pengumuman CPNS Kemenag 2026 (5.840 formasi; rincian jabatan di SSCASN)','1/SJ/KP.00.1/Peng/11/2026','dok-2026-formasi-kemenag.pdf']],
  'Kementerian Kesehatan':[['Pengumuman Seleksi CPNS Kemenkes 2026 (12.612 formasi; rincian per jabatan diambil dari SSCASN)','KP.01.02/A/19423/2026','dok-2026-formasi-kemenkes.pdf'],['SE Kualifikasi Pendidikan dan STR Jabatan Fungsional Kesehatan','HK.02.02/F/4023/2026 (bukan rincian kuota)','dok-2026-se-kemenkes-kualifikasi-jf-kesehatan.pdf']],
 };
-// Rekap tes SKB & TOEFL per instansi (rangkuman yang beredar dari pengumuman masing-masing instansi, 3 Des 2026)
-const SKB_ASOF='3 Desember 2026';
+// Rekap tes SKB & syarat TOEFL per instansi (rangkuman pengumuman instansi, diolah rekrutmencpns.id, 4 Des 2026)
+// t: [nama tes, bobot %, gugur?]. m: pencocok jabatan (regex atau fungsi f=>bool); tanpa m = semua/lainnya.
+const SKB_ASOF='4 Desember 2026';
 const SKBR=[
- {s:'BPKP',i:'Badan Pengawasan Keuangan dan Pembangunan',j:'Semua jabatan',t:['CAT','Psikotes','Wawancara'],e:0},
- {s:'Kemenkop',i:'Kementerian Koperasi',j:'Semua jabatan',t:['CAT'],full:1,e:0},
- {s:'KKP',i:'Kementerian Kelautan dan Perikanan',j:'Semua jabatan (bobot beda per jabatan)',t:['CAT','Tes potensi kepribadian karakter','Tes IQ','Situational judgement test','Tes pengamatan fisik & kesamaptaan'],e:2,en:'Wajib untuk 2 jabatan: Analis Kerja Sama & Penerjemah'},
- {s:'Kemenlu',i:'Kementerian Luar Negeri',j:'Semua jabatan',t:['CAT','Pemeriksaan kesehatan','Tes kemampuan bahasa asing','Tes esai & wawancara substansi'],e:1},
- {s:'BPS',i:'Badan Pusat Statistik',j:'Semua jabatan',t:['CAT'],full:1,e:0},
- {s:'BKKBN',i:'BKKBN (Kemendukbangga)',j:'Semua jabatan',t:['CAT'],full:1,e:1},
- {s:'BPK',i:'Badan Pemeriksa Keuangan',j:'Semua jabatan (bobot beda per jabatan)',t:['CAT','Tes psikologi lanjutan','Tes psikiatri','Wawancara'],e:0},
- {s:'BSSN',i:'Badan Siber dan Sandi Negara',j:'Semua jabatan (Jakarta/Depok/Bogor)',t:['CAT','Tes potensi','Tes kesehatan','Tes rekam jejak'],e:0},
- {s:'Kejaksaan',i:'Kejaksaan RI',j:'Semua jabatan',t:['CAT','Tes praktik kerja','Wawancara','Tes kesehatan'],e:1},
- {s:'Kemenhut',i:'Kementerian Kehutanan',j:'Polisi Kehutanan & Manggala Agni',m:/polisi kehutanan|polhut|manggala/i,t:['CAT','Tes kesehatan','Tes kesamaptaan'],e:0},
- {s:'Kemenkum',i:'Kementerian Hukum',j:'Semua jabatan',t:['CAT'],full:1,e:0},
- {s:'KemenHAM',i:'Kementerian Hak Asasi Manusia',j:'Semua jabatan',t:['CAT','Tes praktik kerja','Wawancara'],e:0},
- {s:'MA',i:'Mahkamah Agung',j:'Semua jabatan',t:['CAT','Tes potensi akademik','Psikotes','Wawancara (hakim)','Wawancara & kitab kuning (hakim agama)'],e:2,en:'Wajib khusus calon hakim (cakim)'},
- {s:'Polri',i:'Kepolisian Negara RI (Polri)',j:'Semua jabatan',t:['CAT','Tes rikkes (kesehatan)','Tes PMK (kesamaptaan)','Tes psikologi'],e:0},
- {s:'BGN',i:'Badan Gizi Nasional',j:'Semua jabatan',t:['CAT'],full:1,e:0},
- {s:'Kementan',i:'Kementerian Pertanian',j:'Semua jabatan',t:['CAT','Tes non-CAT'],e:0},
- {s:'Kemendikdasmen',i:'Kementerian Pendidikan Dasar dan Menengah',j:'Guru',m:/guru/i,t:['CAT'],full:1,e:0}
+ {s:'BGN',i:'Badan Gizi Nasional',rows:[{j:'Semua jabatan',full:1}],e:0},
+ {s:'BIN',i:'Badan Intelijen Negara',rows:[{j:'Semua jabatan',t:[['Psikologi',70,1],['Kesehatan',25,1],['Jasmani',5,1],['Mental ideologi (MS/TMS)'],['Bakat minat']]}],e:2,en:'Jabatan tertentu',td:'TOEFL 500 untuk formasi tertentu: Asisten Agen Intelijen Terampil, Penata Kelola Intelijen Ahli Pertama, Penelaah Teknis Intelijen, Pengolah Data Intelijen.'},
+ {s:'BKKBN',i:'BKKBN (Kemendukbangga)',rows:[{j:'Semua jabatan',full:1}],e:1,td:'TOEFL ITP/Prediction 450 atau IELTS 5,0 (kecuali Papua).'},
+ {s:'BPK',i:'Badan Pemeriksa Keuangan',rows:[{j:'Semua jabatan',t:[['CAT',50],['Psikologi lanjutan',25,1],['Psikiatri',15,1],['Wawancara',10]]}],e:0},
+ {s:'BPKP',i:'Badan Pengawasan Keuangan dan Pembangunan',rows:[{j:'Semua jabatan',t:[['CAT',50],['Psikotes',40],['Wawancara',10]]}],e:0},
+ {s:'BPS',i:'Badan Pusat Statistik',rows:[{j:'Semua jabatan',full:1}],e:0},
+ {s:'BSSN',i:'Badan Siber dan Sandi Negara',rows:[{j:'Semua jabatan',t:[['CAT',50],['Seleksi potensi',50],['Kesehatan',0,1],['Rekam jejak',0,1]]}],e:0},
+ {s:'Kejaksaan',i:'Kejaksaan RI',rows:[{j:'Semua jabatan',t:[['CAT',50],['Praktik kerja',40],['Wawancara',10],['Kesehatan',0,1]]}],e:1,td:'S-1/D-IV ke atas: PBT (prediction) 450 · iBT 45 · CBT 131 · TOEIC 440 · IELTS 5,0. D-III: PBT (prediction) 400 · iBT 32 · CBT 97 · TOEIC 350 · IELTS 4,5.'},
+ {s:'Kemdiktisaintek',i:'Kementerian Pendidikan Tinggi, Sains, dan Teknologi',rows:[
+   {j:'Dosen',m:/dosen/i,t:[['CAT',80],['Wawancara',10],['Praktik mengajar',10,1]]},
+   {j:'Guru SMA Unggul Garuda',m:/guru/i,t:[['CAT',50],['Praktik mengajar',30,1],['Psikotes',10,1],['Wawancara',10]]},
+   {j:'Tendik, nakes & pelaksana SMA Unggul Garuda',m:/garuda/i,t:[['CAT',80],['Psikotes',10,1],['Wawancara',10]]},
+   {j:'Jabatan lainnya',full:1}],e:2,en:'Hanya SMA Unggul Garuda Baru',td:'TOEFL iBT 51 · IELTS 5,5 · PTE Academic 45,4.'},
+ {s:'Kemenag',i:'Kementerian Agama',rows:[{j:'Semua jabatan',t:[['CAT',50],['Praktik & sikap kerja moderasi beragama',40],['Wawancara',10]]}],e:2,en:'Hanya formasi UIII',td:'TOEFL ITP 600 · iBT 94 · IELTS 7,0 · PTE Academic 65.'},
+ {s:'Kemendikdasmen',i:'Kementerian Pendidikan Dasar dan Menengah',rows:[
+   {j:'Guru',m:/guru/i,t:[['CAT',50],['Praktik mengajar',35],['Bahasa Inggris',15]]},
+   {j:'Selain guru',full:1}],e:0},
+ {s:'KemenHAM',i:'Kementerian Hak Asasi Manusia',rows:[{j:'Semua jabatan',t:[['CAT',50],['Praktik kerja',40],['Wawancara',10]]}],e:0},
+ {s:'Kemenkum',i:'Kementerian Hukum',rows:[{j:'Semua jabatan',full:1}],e:0},
+ {s:'Kemenhut',i:'Kementerian Kehutanan',rows:[
+   {j:'Polhut Ahli Pertama',m:/polisi kehutanan.*ahli|polhut.*ahli/i,t:[['CAT',60],['Kesamaptaan',30],['Sertifikat kompetensi',10],['Kesehatan',0,1]]},
+   {j:'Polhut Terampil/Pemula, Manggala Agni',m:/polisi kehutanan|polhut|manggala/i,t:[['CAT',50],['Kesamaptaan',40],['Sertifikat kompetensi',10],['Kesehatan',0,1]]},
+   {j:'PEH, Penyuluh, Pelatih & Perawat Satwa',m:/pengendali ekosistem|penyuluh|pelatih|perawat satwa/i,t:[['CAT',90],['Sertifikat kompetensi',10]]}],e:0},
+ {s:'Kemenimipas',i:'Kementerian Imigrasi dan Pemasyarakatan',rows:[
+   {j:'Pemeriksa Imigrasi & Pengaman Pemasyarakatan Pemula',m:/pemeriksa keimigrasian|pengaman pemasyarakatan/i,t:[['CAT',50],['Kesamaptaan',30,1],['Kesehatan',10,1],['Wawancara',10]]},
+   {j:'Pranata Komputer, Widyaiswara',m:/pranata komputer|widyaiswara/i,t:[['CAT',50],['Praktik kerja',30],['Wawancara',5],['Kesehatan',15,1]]},
+   {j:'SLTA s.d. S-2, Dokter (umum)',t:[['CAT',70],['Wawancara',10],['Kesehatan',20,1]]}],e:0},
+ {s:'Kemenkes',i:'Kementerian Kesehatan',rows:[
+   {j:'Tenaga medis (dokter, dokter gigi, spesialis)',m:/dokter/i,t:[['CAT',65],['Portofolio',25],['Wawancara',10]]},
+   {j:'Tenaga kesehatan',full:1}],e:0},
+ {s:'Kemenkeu',i:'Kementerian Keuangan',rows:[{j:'Semua jabatan',t:[['CAT',50],['Psikotes',30,1],['Kesehatan & kebugaran',20,1]]}],e:0},
+ {s:'Kemenkop',i:'Kementerian Koperasi',rows:[{j:'Semua jabatan',full:1,af:1}],e:0,note:'Afirmasi 10%: khusus peserta seleksi SDM KDKMP/KNMP dengan nilai TPK ≥120.'},
+ {s:'Kemenlu',i:'Kementerian Luar Negeri',rows:[
+   {j:'Diplomat, Penata Kanselerai, Pranata Informasi Diplomatik',m:/diplomat|kanselerai/i,t:[['CAT',50],['Bahasa asing',40],['Esai & wawancara',10],['Kesehatan',0,1]]},
+   {j:'Jabatan lainnya',t:[['CAT',50],['Esai',40],['Wawancara',10],['Kesehatan',0,1]]}],e:1,td:'PBT/ITP/Prediction atau EPT. Diplomat umum: 550 · iBT 80 · CBT 214 · TOEIC 690 · IELTS 6,5. Diplomat Papua: 500 · iBT 61 · CBT 173 · TOEIC 575 · IELTS 5,5. Diplomat prodi bahasa asing: 525 · iBT 70 · CBT 194 · TOEIC 630 · IELTS 6,0 + sertifikat bahasa asing. Selain diplomat: 475 · iBT 53 · CBT 153 · TOEIC 510 · IELTS 4,5.'},
+ {s:'Kementan',i:'Kementerian Pertanian',rows:[{j:'Semua jabatan',full:1}],e:0},
+ {s:'KKP',i:'Kementerian Kelautan dan Perikanan',rows:[
+   {j:'Awak kapal negara',m:/kapal|awak|kelasi|nakhoda|mualim|masinis|juru (mudi|minyak|masak)/i,t:[['CAT',50],['Potensi & kepribadian',20],['Fisik & kesamaptaan',30]],af:1},
+   {j:'S-1/D-IV ke atas (non awak kapal)',m:f=>['S1','S2','PROF'].includes(f.jj),t:[['CAT',50],['Potensi & kepribadian',10],['SJT',20],['IQ',20]],af:1},
+   {j:'D-III, SMA/SMK (non awak kapal)',t:[['CAT',50],['Potensi & kepribadian',20],['SJT',30]],af:1}],e:2,en:'Hanya 2 jabatan',td:'Analis Kerja Sama: TOEFL ITP 500 / IELTS 5,5. Penerjemah Bahasa Inggris: TOEFL ITP 550 / IELTS 6,0.',note:'Afirmasi 10%: khusus peserta seleksi SDM KDKMP/KNMP dengan nilai TPK ≥120.'},
+ {s:'MA',i:'Mahkamah Agung',rows:[
+   {j:'Analis Perkara Peradilan / Cakim',m:/calon hakim|analis perkara/i,t:[['CAT',50],['Potensi akademik',25],['Psikotes',15],['Wawancara (+ kitab kuning untuk cakim agama)',10]]},
+   {j:'Pengadministrasi / Pengamanan Persidangan',m:/persidangan|pengamanan/i,t:[['CAT',50],['Kesamaptaan',30,1],['Psikotes',10],['Wawancara',10]]},
+   {j:'Jabatan lainnya',t:[['CAT',50],['Potensi akademik',40],['Wawancara',10]]}],e:1,en:'Wajib (kecuali pengadministrasi & pengamanan sidang)',td:'Cakim: PBT/ITP 475 · iBT 50 · IELTS 5,0. Jabatan lain: PBT/ITP 450 · iBT 45 · IELTS 5,0.'},
+ {s:'Polri',i:'Kepolisian Negara RI (Polri)',rows:[{j:'Semua jabatan',t:[['CAT',70],['Psikologi',30],['Rikkes (kesehatan)',0,1],['PMK (kesamaptaan)',0,1]]}],e:0}
 ];
-function skbOf(f){const r=SKBR.find(x=>x.i===f.inst);if(!r)return null;if(r.m&&!r.m.test(f.jab))return {r,lain:1};return {r};}
-
+function skbRowOf(r,f){for(const w of r.rows){if(!w.m)continue;if(typeof w.m==='function'?w.m(f):w.m.test(f.jab))return w;}return r.rows.length===1?r.rows[0]:(r.rows.find(w=>!w.m)||null);}
+function skbOf(f){const r=SKBR.find(x=>x.i===f.inst);if(!r)return null;const w=skbRowOf(r,f);return w?{r,w}:{r,lain:1};}
 const DOK_UMUM=[['Buku Panduan Pembuatan Akun & Pendaftaran CPNS 2026 di SSCASN','BKN, versi 1.1','dok-2026-panduan-sscasn.pdf'],['KepmenPANRB tentang Seleksi CPNS & Nilai Ambang Batas SKD 2026 (kisi-kisi SKD)','KepmenPANRB No. 674 Tahun 2026','dok-2026-kepmenpanrb-674-seleksi-cpns.pdf'],['Jadwal Seleksi CPNS TA 2026 (Surat Kepala BKN)','7758/B-KS.04.01/SD/K/2026','dok-2026-jadwal-seleksi-cpns-bkn.pdf']];
 const FORMASI=FRAW.map((r,i)=>{const x=r[8]||{};return {id:'f'+i,inst:r[0],jab:r[1],pend:r[2],jj:r[3],kuota:r[4],peserta:r[5],lvl:0,pri:!!r[7],est:true,res:!!x.res,bid:x.bid||'',off:!!x.off,pemda:!!x.pemda,kls:x.kls||null,tk:x.tk||1,kemenkeu:!!x.kemenkeu,prodi:x.pr?x.pr.split('|'):null}});
 
@@ -4797,8 +4827,9 @@ function scoreBars(p){
   <div class="small ${ok?'':'muted'}" style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'Lolos':'Kurang '+(S.pg[c]-p[c])} · passing grade ${S.pg[c]}</div></div>`}).join('');
 }
 /* ===================== KONTEN BERANDA ===================== */
-const INFO_ASOF='3 Desember 2026';
+const INFO_ASOF='4 Desember 2026';
 const INFO=[
+ {d:'4 Des 2026',t:'Rekap SKB & TOEFL diperbarui: 23 instansi, lengkap dengan bobot nilai',b:'Rekap tes SKB sekarang mencakup 23 instansi, termasuk Kemenkes, Kemenag, BIN, Kemenimipas, Kemenkeu dan Kemdiktisaintek. Tiap tes ada bobot nilainya (%), tes yang bersifat gugur ditandai, plus nilai minimal TOEFL/IELTS per jabatan. Buka menu Formasi, bagian Rekap tes SKB & TOEFL.',src:'Rangkuman pengumuman instansi',u:'https://sscasn.bkn.go.id',tag:'Formasi'},
  {d:'3 Des 2026',t:'Rekap tes SKB & TOEFL per instansi',b:'Sekarang ada rekap tahapan SKB tiap instansi (full CAT atau ada tes tambahan seperti wawancara, kesehatan, kesamaptaan) dan instansi yang mewajibkan TOEFL. Buka menu Formasi, lalu bagian Rekap tes SKB & TOEFL. Bisa difilter dan dicari.',src:'Rangkuman pengumuman instansi',u:'https://sscasn.bkn.go.id',tag:'Formasi'},
  {d:'2 Des 2026',t:'Formasi resmi 6 instansi lagi: Kemenkes, BPS, Kemenag, Kementan, Kemendikdasmen & BIN',b:'Rincian per jabatan sekarang lengkap: Kemenkes 12.612 (dokter umum 4.325, dokter gigi 4.161, radiografer 1.329, dokter spesialis, dll.), BPS 7.285 (Statistisi 7.002 & Pranata Komputer 283), Kemenag 5.840 (dosen), Kementan 2.364, Kemendikdasmen 3.187 dan BIN 300. Data diambil dari daftar formasi resmi SSCASN; PDF pengumuman bisa dibuka di menu Formasi.',src:'Pengumuman resmi instansi',u:'https://sscasn.bkn.go.id',tag:'Formasi'},
  {d:'30 Nov 2026',t:'Formasi resmi 6 instansi lagi + Buku Panduan SSCASN',b:'Kemenimipas 10.629, KKP 2.132, BKKBN 1.049, Kemenlu 285, serta rincian lengkap per jabatan BGN (1.618) dan Kemenhut (70.000). Kemenag (5.840) dan Kementan merinci jabatannya di SSCASN. Semua PDF resmi plus Buku Panduan Pendaftaran SSCASN dari BKN bisa dibuka di menu Formasi.',src:'Pengumuman resmi instansi',u:'https://sscasn.bkn.go.id',tag:'Formasi'},
@@ -5460,20 +5491,23 @@ function cmpModal(){const L=(S.cmpF||[]).map(id=>allF().find(x=>x.id===id)).filt
 function bidTotal(b){for(const g of RESMI.grup)for(const [n,v] of g[2])if(n===b)return v;return 0}
 function dokLinks(list){return list.map(([t,n,u])=>`<a class="dokl" href="${u}" target="_blank" rel="noopener">${ic('file',18,2)}<span><b>${esc(t)}</b><small>${esc(n)} · PDF</small></span></a>`).join('');}
 let SKBF={k:'all',q:'',open:false};
-function skbToefl(r){return r.e===1?'<span class="skt w">TOEFL wajib</span>':r.e===2?`<span class="skt s">TOEFL: ${esc(r.en)}</span>`:'<span class="skt n">Tanpa TOEFL</span>';}
-function skbRows(){const q=SKBF.q.trim().toLowerCase();return SKBR.filter(r=>{if(SKBF.k==='full'&&!r.full)return false;if(SKBF.k==='non'&&r.full)return false;if(SKBF.k==='toefl'&&!r.e)return false;if(SKBF.k==='notoefl'&&r.e)return false;if(q&&!(r.s+' '+r.i+' '+r.j+' '+r.t.join(' ')).toLowerCase().includes(q))return false;return true});}
-function skbListHTML(){const R=skbRows();if(!R.length)return '<p class="small muted" style="margin:10px 0">Tidak ada instansi yang cocok dengan filter ini.</p>';return R.map(r=>`<div class="skr"><div class="skh"><b>${esc(r.s)}</b><span class="small muted">${esc(r.i)}</span></div><div class="small"><b>Jabatan:</b> ${esc(r.j)}</div><div class="sktes">${r.full?'<span class="skc full">Full CAT</span>':r.t.map((x,i)=>`<span class="skc">${i+1}. ${esc(x)}</span>`).join('')}</div>${skbToefl(r)}</div>`).join('');}
+function skbTes(w){if(w.full)return `<span class="skc full">Full CAT</span>${w.af?'<span class="skc af">+ afirmasi 10%</span>':''}`;return w.t.map((x,i)=>`<span class="skc${x[2]?' gg':''}">${i+1}. ${esc(x[0])}${x[1]?' '+x[1]+'%':''}${x[2]?' · gugur':''}</span>`).join('')+(w.af?'<span class="skc af">+ afirmasi 10%</span>':'');}
+function skbToefl(r,full){const lab=r.e===1?`<span class="skt w">TOEFL ${esc(r.en||'wajib')}</span>`:r.e===2?`<span class="skt s">TOEFL: ${esc(r.en)}</span>`:'<span class="skt n">Tanpa TOEFL</span>';return lab+(r.e&&r.td?`<div class="small skd${full?'':' clip'}">${esc(r.td)}</div>`:'');}
+function skbAllFull(r){return r.rows.every(w=>w.full);}
+function skbHasGugur(r){return r.rows.some(w=>(w.t||[]).some(x=>x[2]));}
+function skbRows(){const q=SKBF.q.trim().toLowerCase();return SKBR.filter(r=>{if(SKBF.k==='full'&&!skbAllFull(r))return false;if(SKBF.k==='non'&&skbAllFull(r))return false;if(SKBF.k==='gugur'&&!skbHasGugur(r))return false;if(SKBF.k==='toefl'&&!r.e)return false;if(SKBF.k==='notoefl'&&r.e)return false;if(q){const hay=(r.s+' '+r.i+' '+r.rows.map(w=>w.j+' '+(w.t||[]).map(x=>x[0]).join(' ')).join(' ')+' '+(r.td||'')+(r.rows.some(w=>w.full)?' full cat':'')).toLowerCase();if(!hay.includes(q))return false;}return true});}
+function skbListHTML(){const R=skbRows();if(!R.length)return '<p class="small muted" style="margin:10px 0">Tidak ada instansi yang cocok dengan filter ini.</p>';return R.map(r=>`<div class="skr"><div class="skh"><b>${esc(r.s)}</b><span class="small muted">${esc(r.i)}</span></div>${r.rows.map(w=>`<div class="skj"><div class="small"><b>${esc(w.j)}</b></div><div class="sktes">${skbTes(w)}</div></div>`).join('')}${skbToefl(r,true)}${r.note?`<div class="small muted">${esc(r.note)}</div>`:''}</div>`).join('');}
 function skbSet(k){SKBF.k=k;const el=document.getElementById('skbl');if(el)el.innerHTML=skbListHTML();document.querySelectorAll('.skf button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
 function skbQ(v){SKBF.q=v;const el=document.getElementById('skbl');if(el)el.innerHTML=skbListHTML();}
-function skbRekap(){const F2=[['all','Semua'],['full','Full CAT'],['non','Ada tes tambahan'],['toefl','Butuh TOEFL'],['notoefl','Tanpa TOEFL']];
+function skbRekap(){const F2=[['all','Semua'],['full','Full CAT'],['non','Ada tes tambahan'],['gugur','Ada tes gugur'],['toefl','Butuh TOEFL'],['notoefl','Tanpa TOEFL']];
  return `<details class="fresmi skbr" ${SKBF.open?'open':''} ontoggle="SKBF.open=this.open"><summary>${ic('check',18,2)}Rekap tes SKB &amp; TOEFL per instansi</summary>
-  <p class="small muted" style="margin:8px 0">Tahapan SKB tiap instansi dan perlu tidaknya sertifikat TOEFL. Rangkuman per ${SKB_ASOF} dari pengumuman masing-masing instansi. Detail pasti tetap cek PDF resmi instansi.</p>
-  <input type="text" class="skq" placeholder="Cari instansi atau jenis tes (mis. wawancara, kesehatan)…" value="${esc(SKBF.q)}" oninput="skbQ(this.value)">
+  <p class="small muted" style="margin:8px 0">Tahapan SKB ${SKBR.length} instansi lengkap dengan bobot nilai (%), tes yang bersifat gugur, dan syarat TOEFL. Rangkuman per ${SKB_ASOF} dari pengumuman masing-masing instansi. Detail pasti tetap cek PDF resmi instansi.</p>
+  <input type="text" class="skq" placeholder="Cari instansi, jabatan, atau jenis tes (mis. wawancara, IELTS)…" value="${esc(SKBF.q)}" oninput="skbQ(this.value)">
   <div class="skf">${F2.map(([k,l])=>`<button data-k="${k}" class="${SKBF.k===k?'on':''}" onclick="skbSet('${k}')">${l}</button>`).join('')}</div>
   <div id="skbl" class="skl">${skbListHTML()}</div>
-  <p class="small muted" style="margin:8px 0 0">Kemenkes, Kemenag, BIN, Kemenimipas, Kemenkeu, dan non-guru Kemendikdasmen belum masuk rekap ini.</p></details>`;}
-function skbBox(f){const o=skbOf(f);if(!o)return '';const r=o.r;if(o.lain)return `<div class="dokbox"><h3>Tes SKB</h3><p class="small muted">Rekap SKB ${esc(r.s)} yang beredar baru mencakup ${esc(r.j)}. Untuk jabatan ini, cek pengumuman resmi instansi.</p></div>`;
- return `<div class="dokbox"><h3>Tes SKB ${esc(r.s)}</h3><div class="sktes">${r.full?'<span class="skc full">Full CAT</span>':r.t.map((x,i)=>`<span class="skc">${i+1}. ${esc(x)}</span>`).join('')}</div>${skbToefl(r)}<p class="small muted" style="margin:6px 0 0">Rangkuman per ${SKB_ASOF}. Cek PDF resmi instansi untuk bobot dan detailnya.</p></div>`;}
+  <p class="small muted" style="margin:8px 0 0">% = bobot nilai SKB. Gugur = tidak memenuhi syarat langsung tidak lolos. CAT = tes komputer BKN.</p></details>`;}
+function skbBox(f){const o=skbOf(f);if(!o)return '';const r=o.r;if(o.lain)return `<div class="dokbox"><h3>Tes SKB ${esc(r.s)}</h3><p class="small muted">Rekap SKB ${esc(r.s)} belum merinci jabatan ini (yang tercantum: ${esc(r.rows.map(w=>w.j).join('; '))}). Cek pengumuman resmi instansi.</p>${skbToefl(r,true)}</div>`;
+ return `<div class="dokbox"><h3>Tes SKB ${esc(r.s)}</h3><div class="small muted">${esc(o.w.j)}</div><div class="sktes">${skbTes(o.w)}</div>${skbToefl(r,true)}${r.note?`<div class="small muted">${esc(r.note)}</div>`:''}<p class="small muted" style="margin:6px 0 0">Rangkuman per ${SKB_ASOF}. % = bobot nilai, gugur = wajib lolos. Cek PDF resmi instansi.</p></div>`;}
 function dokBox(f){const L=DOK[f.inst];if(!L)return '';return `<div class="dokbox"><h3>${f.res?'Sumber data resmi':'Dokumen resmi terkait'}</h3><p class="small muted">${f.res?'Kuota, jabatan, dan kualifikasi pendidikan di halaman ini diambil dari dokumen berikut. Silakan cek langsung.':'Dokumen ini memuat persyaratan, bukan rincian kuota. Kuota formasi ini masih estimasi.'}</p>${dokLinks(L)}</div>`;}
 function thpBox(f){const t=thpOf(f),P=thpOf(f,true);const row=(k,a,b)=>`<tr><th>${k}</th><td>${a}</td><td>${b}</td></tr>`;const r=n=>'Rp'+fmt(Math.round(n/1000)*1000);const two=t.lo.kl!==t.hi.kl;
   const v=(x,y)=>two?`${r(x)}–${r(y).replace('Rp','')}`:r(x);
