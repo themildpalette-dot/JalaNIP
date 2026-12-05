@@ -599,8 +599,11 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .fresmi{background:var(--card,#fff);border:1px solid var(--line,#e2e8f1);border-radius:16px;padding:12px 16px;margin:0 0 16px}
 .in .lk.pin2{display:block;margin-top:4px}.in .lk.pin2 svg{display:inline;vertical-align:-2px}.mrgb{display:flex;gap:4px;flex-shrink:0}.docsel .dgab{position:relative}.docsel .dnew{position:absolute;top:8px;right:8px;font-style:normal;font-size:10.5px;font-weight:700;background:#22a05b;color:#fff;border-radius:999px;padding:2px 7px}.docsel .dgab.on .dnew{display:none}.mrgb .btn{padding:6px 10px;min-height:0}.mrg .drop{min-height:0;padding:18px}
 .snav .nbaru{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:700;background:#22a05b;color:#fff;border-radius:999px;padding:2px 7px}
+.ktl{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}.kt{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink,#1b2433);text-decoration:none;overflow-wrap:anywhere}a.kt{color:#1757b0}.kt svg{flex-shrink:0}
+.ktg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.ktc{border:1px solid var(--line,#e2e8f1);border-radius:14px;padding:10px 12px}.ktc>b{display:block}
+[data-theme=dark] a.kt{color:#8fb8ff}
 .lokc{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.lokchip{display:inline-flex;align-items:center;gap:4px;background:#e9f0fb;color:#173a6b;border-radius:999px;padding:4px 4px 4px 10px;font-size:13px;font-weight:600}.lokchip button{border:0;background:rgba(23,58,107,.12);color:inherit;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}.lokadd{margin-top:8px;width:100%}[data-theme=dark] .lokchip{background:#1e3354;color:#cfe0ff}[data-theme=dark] .lokchip button{background:rgba(255,255,255,.12)}
-.skbr .skq{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#e2e8f1);border-radius:12px;font:inherit;margin:2px 0 8px}
+.skbr .skq,.ktr .skq{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#e2e8f1);border-radius:12px;font:inherit;margin:2px 0 8px}
 .skf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .skf button{border:1px solid var(--line,#e2e8f1);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink,#1b2433)}
 .skf button.on{background:#123b7a;border-color:#123b7a;color:#fff}
@@ -5660,7 +5663,7 @@ function fDetail(id){const f=allF().find(x=>x.id===id);if(!f)return;const J=fJur
    <div class="dgrid"><div><span>Kuota${f.res||f.cloud||f.custom?'':' (estimasi)'}</span><b>${fmt(f.kuota)}</b></div><div><span>Peserta${f.est?' (estimasi)':''}</span><b>${fmt(f.peserta)}</b></div><div><span>Rasio</span><b>1 : ${fmt(ratio)}</b></div><div><span>Persaingan</span><b style="font-size:15px">${LVL[+f.lvl]||'—'}</b></div></div>
    <div class="lvbox lv${f.lvl}"><b>Persaingan ${LVL[f.lvl].toLowerCase()}</b><span>${lvlNote(f)}</span>${lvlHist(f)}</div>
    ${thpBox(f)}
-   ${skbBox(f)}
+   ${skbBox(f)}${kontakBox(f)}
    ${dokBox(f)}
    <h3 style="margin:6px 0 2px;font-size:16px">Kualifikasi pendidikan</h3><div class="small muted">Jenjang <b style="color:var(--ink)">${esc(J.jj)}</b> · tertulis: “${esc(f.pend)}”</div>
    <div class="jchips">${J.list.map(x=>`<span class="${m&&m.hit.includes(x)?'hit':''}">${esc(x)}</span>`).join('')}</div>
@@ -5708,6 +5711,47 @@ function skbRekap(){const F2=[['all','Semua'],['full','Full CAT'],['non','Ada te
   <p class="small muted" style="margin:8px 0 0">% = bobot nilai SKB. Gugur = tidak memenuhi syarat langsung tidak lolos. CAT = tes komputer BKN.</p></details>`;}
 function skbBox(f){const o=skbOf(f);if(!o)return '';const r=o.r;if(o.lain)return `<div class="dokbox"><h3>Tes SKB ${esc(r.s)}</h3><p class="small muted">Rekap SKB ${esc(r.s)} belum merinci jabatan ini (yang tercantum: ${esc(r.rows.map(w=>w.j).join('; '))}). Cek pengumuman resmi instansi.</p>${skbToefl(r,true)}</div>`;
  return `<div class="dokbox"><h3>Tes SKB ${esc(r.s)}</h3><div class="small muted">${esc(o.w.j)}</div><div class="sktes">${skbTes(o.w)}</div>${skbToefl(r,true)}${r.note?`<div class="small muted">${esc(r.note)}</div>`:''}<p class="small muted" style="margin:6px 0 0">Rangkuman per ${SKB_ASOF}. % = bobot nilai, gugur = wajib lolos. Cek PDF resmi instansi.</p></div>`;}
+
+// Kontak panitia seleksi CPNS 2026 per instansi — disalin dari pengumuman resmi masing-masing (per 5 Des 2026)
+const KONTAK_ASOF='5 Desember 2026';
+const KONTAK={
+ 'Badan Pusat Statistik':{s:'BPS',e:['casn@bps.go.id'],w:'https://casn.bps.go.id',n:'Kanal resmi hanya email.'},
+ 'Kementerian Pendidikan Tinggi, Sains, dan Teknologi':{s:'Kemdiktisaintek',e:['ult@kemdiktisaintek.go.id'],t:[['tel','Narahubung','126']],j:'Hari kerja 08.00–16.00 WIB'},
+ 'Kementerian Pendidikan Dasar dan Menengah':{s:'Kemendikdasmen',e:['pengaduan@kemendikdasmen.go.id'],t:[['tel','Narahubung','177']],j:'Hari kerja 08.00–17.00 WIB'},
+ 'Kementerian Kesehatan':{s:'Kemenkes',e:['casn@kemkes.go.id'],t:[['wa','Help Desk Biro OSDM','0811-8858-593']],j:'Hari kerja 07.30–16.00 WIB',n:'Email untuk pengaduan dugaan pelanggaran.'},
+ 'Kementerian Pertanian':{s:'Kementan',e:['casn@pertanian.go.id'],t:[['tel','Handphone','0821-2344-3490']],w:'https://casn.pertanian.go.id',j:'Senin–Jumat 08.00–16.00 WIB'},
+ 'Kementerian Imigrasi dan Pemasyarakatan':{s:'Kemenimipas',e:['seleksicasn@kemenimipas.go.id'],t:[['wa','Helpdesk (pesan WhatsApp)','0851-1765-0432']],n:'Untuk pengaduan kecurangan, sertakan bukti pendukung.'},
+ 'Kementerian Kelautan dan Perikanan':{s:'KKP',t:[['wa','WhatsApp','0851-5889-8203']],w:'https://sdmao.kkp.go.id',x:[['Web chat','https://csai.sdmao-kkp.online/chat']],j:'Hari kerja 08.00–16.00 WIB'},
+ 'Kementerian Koperasi':{s:'Kemenkop',e:['info@kop.go.id'],t:[['tel','Call center','1500 587']],j:'Hari kerja 08.00–16.00 WIB'},
+ 'Badan Gizi Nasional':{s:'BGN',e:['cpns@bgn.go.id'],t:[['wa','Helpdesk','0888-0894-6045']]},
+ 'BKKBN (Kemendukbangga)':{s:'Kemendukbangga/BKKBN',t:[['tg','Helpdesk Telegram','0878-9475-6585']],j:'Senin–Jumat 09.00–15.00 WIB',n:'Info juga di Instagram @birosdmkemendukbangga.'},
+ 'Kementerian Hukum':{s:'Kemenkum',e:['birosdm@kemenkum.go.id'],x:[['Helpdesk CASN','https://layanancasn.kemenkum.go.id']],n:'Email tercantum di kop surat pengumuman.'},
+ 'Badan Intelijen Negara':{s:'BIN',e:['seleksi.cpns@bin.go.id'],t:[['tel','Call center','0812-9267-9249']],w:'https://www.bin.go.id',j:'Senin–Jumat 09.00–16.00 WIB'},
+ 'Kejaksaan RI':{s:'Kejaksaan',e:['aduan.casn@kejaksaan.go.id'],t:[['tel','Telepon / WA call / SMS','0811-1919-414']],j:'Senin–Jumat 09.00–16.00 WIB',n:'Email khusus pengaduan.'},
+ 'Kementerian Luar Negeri':{s:'Kemenlu',e:['pengadaan.asn@kemlu.go.id'],n:'Bisa juga lewat menu Kontak Kami di laman e-CASN Kemenlu.'},
+ 'Badan Pemeriksa Keuangan':{s:'BPK',e:['panitiacasn@bpk.go.id'],t:[['tg','Helpdesk Telegram','0823-1111-4008']],j:'Hari kerja 09.00–15.00 WIB',n:'Info juga di X @CASNBPK.'},
+ 'Mahkamah Agung':{s:'Mahkamah Agung',e:['rekrutmen.casn@mahkamahagung.go.id'],t:[['wa','WhatsApp','0822-1101-1667']],j:'Hari kerja 09.00–15.00 WIB',n:'Info juga di X @CASN_MA_RI.'},
+ 'Badan Pengawasan Keuangan dan Pembangunan':{s:'BPKP',e:['rekrutmen@bpkp.go.id'],w:'https://rekrutmen.bpkp.go.id',n:'Pertanyaan seleksi hanya dilayani lewat email ini.'},
+ 'Kementerian Hak Asasi Manusia':{s:'KemenHAM',t:[['wa','Call center (teks WhatsApp)','0811-9961-012']]},
+ 'Badan Siber dan Sandi Negara':{s:'BSSN',e:['cpns@bssn.go.id'],t:[['wa','WhatsApp (teks saja)','0823-1627-3795']],w:'https://www.bssn.go.id/cpns-bssn-2026/'},
+ 'Kementerian Keuangan':{s:'Kemenkeu',w:'https://rekrutmen.kemenkeu.go.id',n:'Pengumuman Kemenkeu tidak mencantumkan email/telepon khusus CPNS; semua info lewat laman rekrutmen.'},
+ 'Kementerian Kehutanan':{s:'Kemenhut',w:'http://casn.kehutanan.go.id',j:'08.30–15.00 WIB',n:'Nomor call center dicantumkan di laman casn.kehutanan.go.id.'},
+ 'Kementerian Agama':{s:'Kemenag',w:'https://kemenag.go.id',n:'Pengumuman tidak mencantumkan email/telepon; info lewat Instagram @casnkemenag & helpdesk SSCASN.'},
+ 'Kepolisian Negara RI (Polri)':{s:'Polri',n:'Lampiran yang kami punya tidak memuat kontak panitia. Cek Pengumuman Kapolri Peng/33/XI/KEP./2026; kendala teknis lewat helpdesk SSCASN.'}
+};
+function waLink(n){const d=String(n).replace(/\D/g,'').replace(/^0/,'62');return 'https://wa.me/'+d}
+function kontakItems(k){const o=[];(k.e||[]).forEach(e=>o.push(`<a class="kt" href="mailto:${e}">${ic('mail',15,2)}${esc(e)}</a>`));
+  (k.t||[]).forEach(([ty,l,v])=>{const h=ty==='wa'?waLink(v):ty==='tel'?'tel:'+v.replace(/[^\d+]/g,''):'';o.push(h?`<a class="kt" href="${h}" ${ty==='wa'?'target="_blank" rel="noopener"':''}>${ic(ty==='wa'?'phone':'phone',15,2)}${esc(l)}: <b>${esc(v)}</b></a>`:`<span class="kt">${ic('phone',15,2)}${esc(l)}: <b>${esc(v)}</b></span>`)});
+  if(k.w)o.push(`<a class="kt" href="${k.w}" target="_blank" rel="noopener">${ic('arrow',15,2)}${esc(k.w.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`);
+  (k.x||[]).forEach(([l,u])=>o.push(`<a class="kt" href="${u}" target="_blank" rel="noopener">${ic('arrow',15,2)}${esc(l)}</a>`));return o.join('')}
+function kontakBox(f){const k=KONTAK[f.inst];if(!k)return '';return `<div class="dokbox"><h3>Kontak panitia ${esc(k.s)}</h3><div class="ktl">${kontakItems(k)}</div>${k.j?`<div class="small muted">Jam layanan: ${esc(k.j)}</div>`:''}${k.n?`<div class="small muted">${esc(k.n)}</div>`:''}<p class="small muted" style="margin:6px 0 0">Dari pengumuman resmi instansi. Kendala teknis akun/SSCASN: <a href="https://helpdesk-sscasn.bkn.go.id" target="_blank" rel="noopener">helpdesk-sscasn.bkn.go.id</a>. Waspada nomor lain yang mengatasnamakan panitia.</p></div>`}
+let KTQ='',KTOPEN=false;
+function kontakRekap(){const q=KTQ.trim().toLowerCase();const L=Object.entries(KONTAK).filter(([i,k])=>!q||(i+' '+k.s).toLowerCase().includes(q));
+ return `<details class="fresmi ktr" ${KTOPEN?'open':''} ontoggle="KTOPEN=this.open"><summary>${ic('mail',18,2)}Kontak panitia seleksi per instansi</summary>
+  <p class="small muted" style="margin:8px 0">Email, telepon/WhatsApp, dan laman resmi panitia CPNS ${Object.keys(KONTAK).length} instansi, disalin dari pengumuman resmi masing-masing (per ${KONTAK_ASOF}). Pendaftaran gratis; jangan percaya nomor lain yang mengaku panitia.</p>
+  <input class="skq" placeholder="Cari instansi… (mis. BPS, Kemenkes)" value="${esc(KTQ)}" oninput="KTQ=this.value;const p=this.selectionStart;fRefresh();setTimeout(()=>{const e=document.querySelector('.ktr .skq');if(e){e.focus();e.setSelectionRange(p,p)}},0)">
+  <div class="ktg">${L.map(([i,k])=>`<div class="ktc"><b>${esc(k.s)}</b>${k.s!==i?`<span class="small muted">${esc(i)}</span>`:''}<div class="ktl">${kontakItems(k)}</div>${k.j?`<div class="small muted">${esc(k.j)}</div>`:''}${k.n?`<div class="small muted">${esc(k.n)}</div>`:''}</div>`).join('')||'<p class="small muted">Instansi tidak ditemukan.</p>'}</div>
+  <p class="small muted" style="margin:10px 0 0">Kendala teknis akun/pendaftaran SSCASN: <a href="https://helpdesk-sscasn.bkn.go.id" target="_blank" rel="noopener">helpdesk-sscasn.bkn.go.id</a> · helpdesk.casn@bkn.go.id</p></details>`}
 function dokBox(f){const L=DOK[f.inst];if(!L)return '';return `<div class="dokbox"><h3>${f.res?'Sumber data resmi':'Dokumen resmi terkait'}</h3><p class="small muted">${f.res?'Kuota, jabatan, dan kualifikasi pendidikan di halaman ini diambil dari dokumen berikut. Silakan cek langsung.':'Dokumen ini memuat persyaratan, bukan rincian kuota. Kuota formasi ini masih estimasi.'}</p>${dokLinks(L)}</div>`;}
 function thpBox(f){const t=thpOf(f),P=thpOf(f,true);const row=(k,a,b)=>`<tr><th>${k}</th><td>${a}</td><td>${b}</td></tr>`;const r=n=>'Rp'+fmt(Math.round(n/1000)*1000);const two=t.lo.kl!==t.hi.kl;
   const v=(x,y)=>two?`${r(x)}–${r(y).replace('Rp','')}`:r(x);
@@ -5769,6 +5813,7 @@ function vFormasi(){
   <div class="fbar"><div><span class="ico">${ic('bank',28,1.8)}</span><div><b>${nJab?fmt(nInst):fmt(RESMI.grup.reduce((n,g)=>n+g[2].length,0))}</b><span>${nJab?'Instansi':'Bidang prioritas'}</span></div></div><div><span class="ico">${ic('brief',28,1.8)}</span><div><b>${fmt(nJab||FORMASI.filter(x=>!x.off).length)}</b><span>${nJab?'Jabatan':'Jabatan di katalog'}</span></div></div><div><span class="ico">${ic('users',28,1.8)}</span><div><b>${fmt(nJab?nKuota:RESMI.total)}</b><span>Total Kuota${nJab?'':' nasional'}</span></div></div><div class="rel"><span class="ico">${ic('cal',28,1.8)}</span><div><span>Pendaftaran dibuka</span><b>${RESMI.daftar}</b></div></div></div>
   <details class="fresmi"><summary>${ic('file',18,2)}Rincian resmi per bidang (${RESMI.tgl})</summary><div class="fr-g">${RESMI.grup.map(g=>`<div><h4>${esc(g[0])} <span>${fmt(g[1])}</span></h4>${g[2].map(([n,v])=>`<div class="fr-r"><span>${esc(n)}</span><i><b style="width:${Math.max(2,v/70000*100)}%"></b></i><em>${fmt(v)}</em></div>`).join('')}</div>`).join('')}</div><p class="small muted" style="margin:8px 0 0">Sudah dirinci per jabatan (per 29 Nov 2026): Kemenhut 70.000, Mahkamah Agung 4.430, BPKP 2.007, Kemenkeu 1.915, Kejaksaan 1.660, Kemenkum 1.297, KemenHAM 1.000, Kemenkop 986, BPK 952, Polri 750, BSSN 200, dan sebagian BGN. Instansi lain menyusul, paling lambat 9 Desember 2026.</p><h4 class="dokh">Dokumen resmi (PDF)</h4><div class="dokg">${dokLinks(DOK_UMUM.concat(...Object.values(DOK)))}</div></details>
   ${skbRekap()}
+  ${kontakRekap()}
   <div class="fgrid"><div>
    <button class="ftogg" onclick="F.fopen=!F.fopen;fRefresh()">${ic('filter',18,2)}${F.fopen?'Tutup filter':'Filter formasi'}${(F.jjs.length||F.inst!=='all'||F.loks.length||F.fav||F.myj||F.pri||F.q||F.jen.pppk)?' · aktif':''}</button>
    <div class="fpanel ${F.fopen?'':'closed'}"><div class="hd">${ic('filter',22,2)}<h2>Filter Formasi</h2><button class="lnk" onclick="fReset()">${ic('reset',16,2.2)}Reset</button></div>
