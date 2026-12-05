@@ -598,6 +598,7 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 @media(max-width:600px){.thpbox{padding:12px}.thpbox .pns{text-align:left;width:100%;margin-top:6px}.thpbox .row{flex-wrap:wrap}.thpt{table-layout:fixed;font-size:12px}.thpt th:first-child,.thpt tbody th{width:36%}.thpt td{overflow-wrap:anywhere}}
 .fresmi{background:var(--card,#fff);border:1px solid var(--line,#e2e8f1);border-radius:16px;padding:12px 16px;margin:0 0 16px}
 .in .lk.pin2{display:block;margin-top:4px}.in .lk.pin2 svg{display:inline;vertical-align:-2px}.mrgb{display:flex;gap:4px;flex-shrink:0}.mrgb .btn{padding:6px 10px;min-height:0}.mrg .drop{min-height:0;padding:18px}
+.snav .nbaru{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:700;background:#22a05b;color:#fff;border-radius:999px;padding:2px 7px}
 .lokc{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.lokchip{display:inline-flex;align-items:center;gap:4px;background:#e9f0fb;color:#173a6b;border-radius:999px;padding:4px 4px 4px 10px;font-size:13px;font-weight:600}.lokchip button{border:0;background:rgba(23,58,107,.12);color:inherit;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}.lokadd{margin-top:8px;width:100%}[data-theme=dark] .lokchip{background:#1e3354;color:#cfe0ff}[data-theme=dark] .lokchip button{background:rgba(255,255,255,.12)}
 .skbr .skq{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#e2e8f1);border-radius:12px;font:inherit;margin:2px 0 8px}
 .skf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -3969,13 +3970,13 @@ const IC={
 };
 const ic=(k,sz,sw)=>`<svg class="ic" viewBox="0 0 24 24" width="${sz||20}" height="${sz||20}" fill="none" stroke="currentColor" stroke-width="${sw||1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||''}</svg>`;
 const NAV=[['beranda','Beranda','home'],['belajar','Materi','book'],['latihan','Latihan','edit'],['tryout','Tryout','target'],['arena','Arena','swords'],['formasi','Formasi','layers'],['riwayat','Riwayat','clock']];
-const SIDE=[['beranda','Beranda','home'],['tryout','Tryout SKD','target'],['belajar','Baca Materi','book'],['latihan','Latihan Soal','edit'],['skb','Modul SKB','cap'],['arena','Arena','swords'],['formasi','Formasi','layers'],['riwayat','Riwayat','clock'],['pencapaian','Pencapaian','trophy'],['dokumen','Dokumen SSCASN','file']];
+const SIDE=[['beranda','Beranda','home'],['tryout','Tryout SKD','target'],['belajar','Baca Materi','book'],['latihan','Latihan Soal','edit'],['skb','Modul SKB','cap'],['arena','Arena','swords'],['formasi','Formasi','layers'],['riwayat','Riwayat','clock'],['pencapaian','Pencapaian','trophy'],['dokumen','Alat Berkas SSCASN','file']];
 function akLive(){return evList().some(e=>evStatus(e)!=='done')}
 function shellHTML(active,body,wide){
   const nick=(S.nick||'').trim();const ini=nick?nick[0].toUpperCase():'J';
   return `<div class="app">
   <aside class="side"><a class="sbrand" href="#beranda"><img class="blogo" src="${LOGO_SRC}" alt=""><span class="bname">JalanNIP<small>Jalani prosesnya, raih NIP-nya.</small></span></a>
-   <nav class="snav">${SIDE.map(([k,t,i])=>`<a href="#${k}" class="${active===k?'on':''}">${ic(i,20)}<span>${t}</span></a>`).join('')}
+   <nav class="snav">${SIDE.map(([k,t,i])=>`<a href="#${k}" class="${active===k?'on':''}">${ic(i,20)}<span>${t}</span>${k==='dokumen'&&Date.now()<Date.parse('2026-12-20T00:00:00+07:00')?'<em class="nbaru">Baru</em>':''}</a>`).join('')}
     ${CLOUD.admin?`<a href="#admin" class="${active==='admin'?'on':''}">${ic('shield',20)}<span>Admin</span></a>`:''}
     ${window.JNIP_ACC&&JNIP_ACC.admin?`<a href="admin.html">${ic('shield',20)}<span>Konsol Admin</span></a>`:''}
     <a href="#atur" class="${active==='atur'?'on':''}">${ic('gear',20)}<span>Pengaturan</span></a></nav>
@@ -4004,7 +4005,7 @@ function searchIndex(){
   Object.entries(PKG).forEach(([k,p])=>out.push({t:p.name,d:'Tryout · '+p.desc,a:`go('tryout');setTimeout(()=>startExam({pkg:'${k}'}),50)`,k:'Tryout'}));
   subList().forEach(x=>out.push({t:x.s,d:'Materi '+CAT[x.c].name,a:`go('materi-${slugSub(x.s)}')`,k:'Materi'}));
   allF().slice(0,200).forEach(f=>out.push({t:f.jab,d:'Formasi · '+f.inst,a:`selF('${f.id}');go('formasi')`,k:'Formasi'}));
-  [['belajar','Mode Belajar'],['belajar','Bank soal salah'],['arena','Arena'],['riwayat','Riwayat skor'],['pencapaian','Pencapaian dan lencana'],['dokumen','Kompres foto dan dokumen SSCASN'],['riwayat','Rapor PDF']].forEach(([v,t])=>out.push({t,d:'Menu',a:`go('${v}')`,k:'Menu'}));
+  [['belajar','Mode Belajar'],['belajar','Bank soal salah'],['arena','Arena'],['riwayat','Riwayat skor'],['pencapaian','Pencapaian dan lencana'],['dokumen','Alat Berkas SSCASN: kompres foto, gabung PDF'],['riwayat','Rapor PDF']].forEach(([v,t])=>out.push({t,d:'Menu',a:`go('${v}')`,k:'Menu'}));
   return out;
 }
 function searchResults(q){q=(q||'').trim().toLowerCase();if(q.length<2)return'';
@@ -4674,7 +4675,7 @@ function vDokumen(){
   const chips=DOC.files.map((x,i)=>{const over=!multi&&x.file.size>kb*1024;return `<div class="fchip"><div class="th"><img src="${x.url}" alt=""></div><div class="nm"><b>${esc(x.file.name)}</b><span>${fmtKB(x.file.size)}${multi?` · halaman ${i+1}`:''}</span></div><span class="st ${over?'':'ok'}" style="${over?'color:var(--muted)':''}">${over?ic('zap',16,2)+'Akan dikecilkan':ic('check',16,2.4)+'Siap diproses'}</span><button class="x" title="Hapus" onclick="docDel(${i})">${ic('x',18,2)}</button></div>`}).join('');
   const res=o?`<div class="fchip res ${o.ok?'':'bad'}"><div class="th">${o.url?`<img src="${o.url}" alt="">`:ic('file',22,1.8)}</div><div class="nm"><b>${o.name}</b><span>${fmtKB(o.before)} → <b style="display:inline;color:var(--ink)">${fmtKB(o.blob.size)}</b>${o.pages?` · ${o.pages} halaman`:''}</span></div><span class="st ${o.ok?'ok':'bad'}">${o.ok?ic('check',16,2.4)+'Sesuai batas':ic('alert',16,2)+'Masih melebihi'}</span></div>`:'';
   return `<a class="dback" href="#beranda">${ic('left',17,2)}Kembali</a>
-  <div class="dhero"><div><h1 style="margin:0 0 4px">Dokumen SSCASN</h1><p class="muted" style="margin:0">Kecilkan foto, ubah pindaian jadi PDF, dan gabungkan beberapa PDF sesuai batas unggahan SSCASN. Semua proses berjalan di perangkatmu.</p></div>${art}</div>
+  <div class="dhero"><div><h1 style="margin:0 0 4px">Alat Berkas SSCASN</h1><p class="muted" style="margin:0">Kompres foto, ubah ke PDF, dan gabung PDF sesuai batas KB SSCASN. Semua proses berjalan di perangkatmu.</p></div>${art}</div>
   <div class="dwrap"><div>
    <section class="dstep"><div class="dsh"><span class="n">1</span><div><h2>Pilih Jenis Dokumen</h2><p>Tentukan jenis dokumen terlebih dahulu.</p></div></div>
     <div class="docsel">${DOCP.map(x=>`<button class="${DOC.sel===x.id?'on':''}" onclick="docSel('${x.id}')"><span class="ck">${ic('check',13,3)}</span>${ic(DOCI[x.id],26,1.7)}<b>${DOCX[x.id].t}</b><span>${x.f.toUpperCase()} · maks ${x.kb} KB</span></button>`).join('')}</div>
@@ -5017,7 +5018,7 @@ const ART_HOME=()=>`<svg class="art" viewBox="0 0 440 200" aria-hidden="true"><e
 function stepAuto(i){if(i===0){const cl=S.docs||{};return DOCP.every(x=>cl[x.id])}return false}
 function stepDone(i){return !!(S.stepDone||{})[i]||stepAuto(i)}
 function togStep(i){S.stepDone=Object.assign({},S.stepDone);if(S.stepDone[i])delete S.stepDone[i];else S.stepDone[i]=1;save();const y=scrollY;render();scrollTo(0,y)}
-const STEPLK={0:`<button class="lk" onclick="event.stopPropagation();go('dokumen')">${'Siapkan di Dokumen SSCASN'} ›</button>`,1:`<a class="lk" href="https://sscasn.bkn.go.id" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buka sscasn.bkn.go.id ↗</a>`,2:`<button class="lk" onclick="event.stopPropagation();go('formasi')">Cek peluang di Formasi ›</button>`,5:`<button class="lk" onclick="event.stopPropagation();go('tryout')">Latihan tryout SKD ›</button>`};
+const STEPLK={0:`<button class="lk" onclick="event.stopPropagation();go('dokumen')">${'Siapkan di Alat Berkas SSCASN'} ›</button>`,1:`<a class="lk" href="https://sscasn.bkn.go.id" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buka sscasn.bkn.go.id ↗</a>`,2:`<button class="lk" onclick="event.stopPropagation();go('formasi')">Cek peluang di Formasi ›</button>`,5:`<button class="lk" onclick="event.stopPropagation();go('tryout')">Latihan tryout SKD ›</button>`};
 const STEPSH=['KTP, ijazah, pas foto, dll.','Daftar di sscasn.bkn.go.id','Cek kualifikasi & syarat jabatan','Unggah dokumen dan cek ulang','Pantau pengumuman','TWK, TIU, TKP','Tes bidang sesuai formasi','Hasil kelulusan dan integrasi nilai'];
 /* ===================== ONBOARDING PENGGUNA BARU (Des 2026) ===================== */
 function onbNeed(){return !S.onbSkip&&!(S.hist&&S.hist.length)&&!S.myJur&&!((S.cmpF||[]).length)&&!((S.favF||[]).length)&&!Object.keys(S.seen||{}).length}
