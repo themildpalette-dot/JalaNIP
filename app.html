@@ -597,7 +597,8 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .thpt thead th{font-size:12px;color:var(--muted);font-weight:700}.thpt tr.tot th,.thpt tr.tot td{font-weight:800;border-bottom:0}
 @media(max-width:600px){.thpbox{padding:12px}.thpbox .pns{text-align:left;width:100%;margin-top:6px}.thpbox .row{flex-wrap:wrap}.thpt{table-layout:fixed;font-size:12px}.thpt th:first-child,.thpt tbody th{width:36%}.thpt td{overflow-wrap:anywhere}}
 .fresmi{background:var(--card,#fff);border:1px solid var(--line,#e2e8f1);border-radius:16px;padding:12px 16px;margin:0 0 16px}
-.in .lk.pin2{display:block;margin-top:4px}.in .lk.pin2 svg{display:inline;vertical-align:-2px}.lokc{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.lokchip{display:inline-flex;align-items:center;gap:4px;background:#e9f0fb;color:#173a6b;border-radius:999px;padding:4px 4px 4px 10px;font-size:13px;font-weight:600}.lokchip button{border:0;background:rgba(23,58,107,.12);color:inherit;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}.lokadd{margin-top:8px;width:100%}[data-theme=dark] .lokchip{background:#1e3354;color:#cfe0ff}[data-theme=dark] .lokchip button{background:rgba(255,255,255,.12)}
+.in .lk.pin2{display:block;margin-top:4px}.in .lk.pin2 svg{display:inline;vertical-align:-2px}.mrgb{display:flex;gap:4px;flex-shrink:0}.mrgb .btn{padding:6px 10px;min-height:0}.mrg .drop{min-height:0;padding:18px}
+.lokc{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.lokchip{display:inline-flex;align-items:center;gap:4px;background:#e9f0fb;color:#173a6b;border-radius:999px;padding:4px 4px 4px 10px;font-size:13px;font-weight:600}.lokchip button{border:0;background:rgba(23,58,107,.12);color:inherit;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}.lokadd{margin-top:8px;width:100%}[data-theme=dark] .lokchip{background:#1e3354;color:#cfe0ff}[data-theme=dark] .lokchip button{background:rgba(255,255,255,.12)}
 .skbr .skq{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#e2e8f1);border-radius:12px;font:inherit;margin:2px 0 8px}
 .skf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .skf button{border:1px solid var(--line,#e2e8f1);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink,#1b2433)}
@@ -4673,7 +4674,7 @@ function vDokumen(){
   const chips=DOC.files.map((x,i)=>{const over=!multi&&x.file.size>kb*1024;return `<div class="fchip"><div class="th"><img src="${x.url}" alt=""></div><div class="nm"><b>${esc(x.file.name)}</b><span>${fmtKB(x.file.size)}${multi?` · halaman ${i+1}`:''}</span></div><span class="st ${over?'':'ok'}" style="${over?'color:var(--muted)':''}">${over?ic('zap',16,2)+'Akan dikecilkan':ic('check',16,2.4)+'Siap diproses'}</span><button class="x" title="Hapus" onclick="docDel(${i})">${ic('x',18,2)}</button></div>`}).join('');
   const res=o?`<div class="fchip res ${o.ok?'':'bad'}"><div class="th">${o.url?`<img src="${o.url}" alt="">`:ic('file',22,1.8)}</div><div class="nm"><b>${o.name}</b><span>${fmtKB(o.before)} → <b style="display:inline;color:var(--ink)">${fmtKB(o.blob.size)}</b>${o.pages?` · ${o.pages} halaman`:''}</span></div><span class="st ${o.ok?'ok':'bad'}">${o.ok?ic('check',16,2.4)+'Sesuai batas':ic('alert',16,2)+'Masih melebihi'}</span></div>`:'';
   return `<a class="dback" href="#beranda">${ic('left',17,2)}Kembali</a>
-  <div class="dhero"><div><h1 style="margin:0 0 4px">Dokumen SSCASN</h1><p class="muted" style="margin:0">Kecilkan foto dan gabungkan pindaian jadi PDF sesuai batas unggahan SSCASN. Semua proses berjalan di perangkatmu.</p></div>${art}</div>
+  <div class="dhero"><div><h1 style="margin:0 0 4px">Dokumen SSCASN</h1><p class="muted" style="margin:0">Kecilkan foto, ubah pindaian jadi PDF, dan gabungkan beberapa PDF sesuai batas unggahan SSCASN. Semua proses berjalan di perangkatmu.</p></div>${art}</div>
   <div class="dwrap"><div>
    <section class="dstep"><div class="dsh"><span class="n">1</span><div><h2>Pilih Jenis Dokumen</h2><p>Tentukan jenis dokumen terlebih dahulu.</p></div></div>
     <div class="docsel">${DOCP.map(x=>`<button class="${DOC.sel===x.id?'on':''}" onclick="docSel('${x.id}')"><span class="ck">${ic('check',13,3)}</span>${ic(DOCI[x.id],26,1.7)}<b>${DOCX[x.id].t}</b><span>${x.f.toUpperCase()} · maks ${x.kb} KB</span></button>`).join('')}</div>
@@ -4700,10 +4701,70 @@ function vDokumen(){
   <div class="dbar"><button class="btn ghost" onclick="docReset()">Batal</button><span class="grow"></span>
    <button class="btn ghost bsec" title="Tandai di checklist" onclick="docMark()">${ic(cl[p.id]?'check':'save',18,2)}<span class="lb">${cl[p.id]?'Sudah di checklist':'Tandai sudah siap'}</span></button>
    ${o?`<button class="btn bprim" id="docDl" onclick="docSave()">${ic('dl',18,2)}Simpan ${o.name}</button>`:`<button class="btn bprim" ${DOC.files.length&&!DOC.busy?'':'disabled'} onclick="docProcess()">${ic('zap',18,2)}${DOC.busy?'Memproses…':`Kecilkan<span class="lb"> ke</span> maks ${kb} KB`}</button>`}</div>
+  <div class="card mrg" id="gabungpdf" style="margin-top:16px">${mrgHTML()}</div>
   <div class="card" style="margin-top:16px"><div class="row"><h2 class="grow" style="margin:0">Checklist dokumen</h2><span class="pill ${done===DOCP.length?'ok':'pri'}">${done}/${DOCP.length}</span></div>
    ${DOCP.map(x=>`<label class="list-item" style="cursor:pointer"><input type="checkbox" ${cl[x.id]?'checked':''} onchange="S.docs=Object.assign({},S.docs,{${x.id}:this.checked});save();docRender()"><span class="grow"><b>${DOCX[x.id].t}</b><br><span class="small muted">${x.f.toUpperCase()} · maks ${x.kb} KB · ${esc(x.d)}</span></span></label>`).join('')}
    <p class="small muted" style="margin:8px 0 0">Dokumen tambahan (surat lamaran, STR, sertifikat, dsb.) berbeda per formasi. Cek rincian syarat jabatan di SSCASN.</p></div>`;
 }
+/* ---- Gabung PDF (merge) — semua proses di perangkat ---- */
+const MRG={files:[],out:null,busy:false,msg:'',kb:null,name:'gabungan'};
+function loadScript(src,ok){return new Promise((res,rej)=>{if(ok())return res();const s=document.createElement('script');s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error('Pustaka PDF gagal dimuat. Cek koneksi internet lalu coba lagi.'));document.head.appendChild(s)})}
+async function loadPdfLib(){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',()=>!!window.PDFLib);return window.PDFLib}
+async function loadPdfJs(){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>!!window.pdfjsLib);window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib}
+function mrgKB(){const p=DOCP.find(x=>x.id===DOC.sel);return MRG.kb||(p&&p.f==='pdf'?(DOC.kb||p.kb):800)}
+function mrgClearOut(){if(MRG.out&&MRG.out.url)URL.revokeObjectURL(MRG.out.url);MRG.out=null}
+function mrgAdd(fl){const arr=Array.from(fl||[]);const ok=arr.filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)||/^image\//.test(f.type));
+  MRG.msg=ok.length<arr.length?'Sebagian file dilewati. Yang bisa digabung: PDF, JPG, PNG, atau WEBP.':'';
+  ok.forEach(f=>MRG.files.push({file:f,pdf:f.type==='application/pdf'||/\.pdf$/i.test(f.name)}));mrgClearOut();docRender()}
+function mrgMove(i,d){const j=i+d;if(j<0||j>=MRG.files.length)return;const t=MRG.files[i];MRG.files[i]=MRG.files[j];MRG.files[j]=t;mrgClearOut();docRender()}
+function mrgDel(i){MRG.files.splice(i,1);mrgClearOut();docRender()}
+function mrgReset(){MRG.files=[];MRG.msg='';mrgClearOut();docRender()}
+async function cvFit(cv,target){let w=cv.width,h=cv.height,src=cv,best=null;
+  for(let pass=0;pass<6;pass++){let c=src;if(pass){c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(src,0,0,w,h)}
+    let lo=.3,hi=.9,got=null;for(let k=0;k<7;k++){const q=(lo+hi)/2;const b=await canvasBlob(c,q);if(b.size<=target){got={b,w,h};lo=q}else hi=q}
+    if(got)return got;best={b:await canvasBlob(c,.3),w,h};w=Math.round(w*.8);h=Math.round(h*.8)}
+  return best}
+async function mrgRun(){if(!MRG.files.length)return;MRG.busy=true;MRG.msg='';mrgClearOut();docRender();
+  const before=MRG.files.reduce((a,x)=>a+x.file.size,0);
+  try{const L=await loadPdfLib();const out=await L.PDFDocument.create();
+    for(const x of MRG.files){
+      if(x.pdf){let src;try{src=await L.PDFDocument.load(await x.file.arrayBuffer(),{ignoreEncryption:true})}catch(e){throw new Error(`"${x.file.name}" tidak bisa dibaca (mungkin rusak atau dikunci kata sandi).`)}
+        const pg=await out.copyPages(src,src.getPageIndices());pg.forEach(p=>out.addPage(p))}
+      else{const r=await compressImg(x.file,350*1024,1700);const img=await out.embedJpg(new Uint8Array(await r.b.arrayBuffer()));
+        const pw=595.28,ph=841.89,m=22,sc=Math.min((pw-2*m)/r.w,(ph-2*m)/r.h);const pg=out.addPage([pw,ph]);pg.drawImage(img,{x:(pw-r.w*sc)/2,y:(ph-r.h*sc)/2,width:r.w*sc,height:r.h*sc})}}
+    const bytes=await out.save({useObjectStreams:true});const blob=new Blob([bytes],{type:'application/pdf'});const kb=mrgKB();
+    MRG.out={blob,before,pages:out.getPageCount(),ok:blob.size<=kb*1024,name:(MRG.name||'gabungan').replace(/[^\w\-]+/g,'-')+'.pdf'};
+    if(!MRG.out.ok)MRG.msg=`Hasil gabungan ${fmtKB(blob.size)}, masih di atas batas ${kb} KB. Tekan <b>Kecilkan ke maks ${kb} KB</b>: tiap halaman diubah jadi gambar yang lebih ringan (teks tetap terbaca, tapi tidak bisa diblok/disalin).`;
+  }catch(e){MRG.msg='Gagal menggabungkan: '+esc(e.message||'error')}
+  MRG.busy=false;docRender()}
+async function mrgShrink(){if(!MRG.out)return;MRG.busy=true;MRG.msg='';docRender();const kb=mrgKB();
+  try{const P=await loadPdfJs();const J=await loadJsPDF();const pdf=await P.getDocument({data:new Uint8Array(await MRG.out.blob.arrayBuffer())}).promise;const n=pdf.numPages;
+    const per=Math.max(12000,(kb*1024*0.95-6000)/n);const doc=new J({orientation:'p',unit:'mm',format:'a4',compress:true});
+    for(let i=1;i<=n;i++){const page=await pdf.getPage(i);const vp0=page.getViewport({scale:1});const sc=Math.min(2,1600/Math.max(vp0.width,vp0.height));const vp=page.getViewport({scale:sc});
+      const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+      await page.render({canvasContext:g,viewport:vp}).promise;const r=await cvFit(cv,per);if(i>1)doc.addPage();
+      const pw=210,ph=297,s=Math.min(pw/r.w,ph/r.h);const dw=r.w*s,dh=r.h*s;doc.addImage(new Uint8Array(await r.b.arrayBuffer()),'JPEG',(pw-dw)/2,(ph-dh)/2,dw,dh,undefined,'FAST')}
+    const blob=doc.output('blob');const prev=MRG.out;MRG.out={blob,before:prev.before,pages:n,ok:blob.size<=kb*1024,name:prev.name,shrunk:1};
+    if(!MRG.out.ok)MRG.msg='Masih di atas batas. Kurangi jumlah halaman, atau pindai ulang dokumen dengan resolusi lebih rendah.';
+  }catch(e){MRG.msg='Gagal mengecilkan: '+esc(e.message||'error')}
+  MRG.busy=false;docRender()}
+async function mrgSave(){const b=$('#mrgDl');try{const dl=await claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename:MRG.out.name,data:MRG.out.blob});if(b)b.textContent='Tersimpan ✓'}catch(e){if(b)b.textContent=e&&e.code==='declined'?'Dibatalkan':'Tidak bisa menyimpan di tampilan ini'}}
+function mrgHTML(){const kb=mrgKB(),o=MRG.out;
+  const rows=MRG.files.map((x,i)=>`<div class="fchip"><div class="th">${ic(x.pdf?'file':'img',22,1.8)}</div><div class="nm"><b>${esc(x.file.name)}</b><span>${x.pdf?'PDF':'Gambar'} · ${fmtKB(x.file.size)} · urutan ${i+1}</span></div><span class="mrgb"><button class="btn ghost" title="Naikkan" aria-label="Naikkan urutan" ${i?'':'disabled'} onclick="mrgMove(${i},-1)">↑</button><button class="btn ghost" title="Turunkan" aria-label="Turunkan urutan" ${i<MRG.files.length-1?'':'disabled'} onclick="mrgMove(${i},1)">↓</button><button class="btn ghost" title="Hapus" aria-label="Hapus file" onclick="mrgDel(${i})">${ic('x',16,2.2)}</button></span></div>`).join('');
+  const res=o?`<div class="fchip res ${o.ok?'':'bad'}"><div class="th">${ic('file',22,1.8)}</div><div class="nm"><b>${esc(o.name)}</b><span>${fmtKB(o.before)} → <b style="display:inline;color:var(--ink)">${fmtKB(o.blob.size)}</b> · ${o.pages} halaman${o.shrunk?' · dikecilkan':''}</span></div><span class="st ${o.ok?'ok':'bad'}">${o.ok?ic('check',16,2.4)+'Sesuai batas':ic('alert',16,2.2)+'Di atas batas'}</span></div>`:'';
+  return `<div class="row"><h2 class="grow" style="margin:0">${ic('file',22,2)} Gabung PDF</h2><span class="pill pri">Baru</span></div>
+   <p class="small muted" style="margin:6px 0 10px">Satukan beberapa PDF (dan foto) jadi satu file, misalnya ijazah + transkrip atau surat lamaran + pernyataan. Urutan bisa diatur, dan hasilnya bisa dikecilkan sesuai batas SSCASN. File tidak diunggah ke mana pun.</p>
+   <label class="drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');mrgAdd(event.dataTransfer.files)">
+    <input type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp" multiple onchange="mrgAdd(this.files);this.value=''">
+    ${ic('cloud',36,1.6)}<b>Seret PDF/foto ke sini</b><span class="or">atau</span><span class="pick">${ic('upload',18,2)}Pilih File</span><span class="note2">PDF, JPG, PNG, WEBP · bisa banyak file sekaligus</span></label>
+   ${rows}
+   ${MRG.files.length?`<div class="grid2" style="margin-top:10px"><div><label class="f">Nama file hasil</label><input type="text" value="${esc(MRG.name)}" oninput="MRG.name=this.value"></div><div><label class="f">Batas ukuran (KB)</label><input type="number" min="50" max="10000" value="${kb}" onchange="MRG.kb=Math.max(50,+this.value||800);if(MRG.out){MRG.out.ok=MRG.out.blob.size<=MRG.kb*1024};docRender()"></div></div>`:''}
+   ${MRG.msg?`<div class="note" style="margin-top:10px">${MRG.msg}</div>`:''}
+   ${res}
+   <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${MRG.files.length?`<button class="btn ghost" onclick="mrgReset()">Hapus semua</button>`:''}<span class="grow"></span>
+    ${o&&!o.ok&&!MRG.busy?`<button class="btn line" onclick="mrgShrink()">${ic('zap',18,2)}Kecilkan ke maks ${kb} KB</button>`:''}
+    ${o?`<button class="btn" id="mrgDl" onclick="mrgSave()">${ic('dl',18,2)}Simpan ${esc(o.name)}</button>`:`<button class="btn" ${MRG.files.length>=1&&!MRG.busy?'':'disabled'} onclick="mrgRun()">${ic('file',18,2)}${MRG.busy?'Memproses…':`Gabungkan ${MRG.files.length||''} file`}</button>`}
+    ${o&&!MRG.busy?`<button class="btn ghost" onclick="mrgRun()">Gabung ulang</button>`:''}</div>`}
 function docClear(){DOC.files.forEach(x=>URL.revokeObjectURL(x.url));if(DOC.out&&DOC.out.url)URL.revokeObjectURL(DOC.out.url);DOC.files=[];DOC.out=null;DOC.msg=''}
 function docSel(id){docClear();DOC.sel=id;DOC.kb=null;DOC.fmt=null;docRender()}
 function docReset(){docClear();DOC.kb=null;DOC.fmt=null;docRender()}
@@ -4712,7 +4773,7 @@ function docDel(i){URL.revokeObjectURL(DOC.files[i].url);DOC.files.splice(i,1);D
 function docAdd(fl){
   const p=DOCP.find(x=>x.id===DOC.sel);const multi=(DOC.fmt||p.f)==='pdf';
   const arr=Array.from(fl||[]);const im=arr.filter(f=>/^image\//.test(f.type));
-  DOC.msg=im.length<arr.length?'Hanya file gambar (JPG/PNG/WEBP) yang bisa diproses. Untuk PDF yang sudah ada, foto ulang halamannya lalu gabungkan di sini.':'';
+  DOC.msg=im.length<arr.length?'Hanya file gambar (JPG/PNG/WEBP) yang bisa diproses. Untuk menggabungkan PDF yang sudah ada, pakai <b>Gabung PDF</b> di bawah.':'';
   if(!im.length)return docRender();
   if(DOC.out&&DOC.out.url)URL.revokeObjectURL(DOC.out.url);DOC.out=null;
   const add=im.map(f=>({file:f,url:URL.createObjectURL(f)}));
