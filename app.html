@@ -597,6 +597,7 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .thpt thead th{font-size:12px;color:var(--muted);font-weight:700}.thpt tr.tot th,.thpt tr.tot td{font-weight:800;border-bottom:0}
 @media(max-width:600px){.thpbox{padding:12px}.thpbox .pns{text-align:left;width:100%;margin-top:6px}.thpbox .row{flex-wrap:wrap}.thpt{table-layout:fixed;font-size:12px}.thpt th:first-child,.thpt tbody th{width:36%}.thpt td{overflow-wrap:anywhere}}
 .fresmi{background:var(--card,#fff);border:1px solid var(--line,#e2e8f1);border-radius:16px;padding:12px 16px;margin:0 0 16px}
+.in .lk.pin2{display:block;margin-top:4px}.in .lk.pin2 svg{display:inline;vertical-align:-2px}.lokc{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.lokchip{display:inline-flex;align-items:center;gap:4px;background:#e9f0fb;color:#173a6b;border-radius:999px;padding:4px 4px 4px 10px;font-size:13px;font-weight:600}.lokchip button{border:0;background:rgba(23,58,107,.12);color:inherit;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}.lokadd{margin-top:8px;width:100%}[data-theme=dark] .lokchip{background:#1e3354;color:#cfe0ff}[data-theme=dark] .lokchip button{background:rgba(255,255,255,.12)}
 .skbr .skq{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#e2e8f1);border-radius:12px;font:inherit;margin:2px 0 8px}
 .skf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .skf button{border:1px solid var(--line,#e2e8f1);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink,#1b2433)}
@@ -5313,7 +5314,7 @@ function savePG(){['twk','tiu','tkp'].forEach(c=>{const v=Math.max(0,Math.min(CA
 function resetAll(){S.read={};S.seen={};S.days={};S.wrong={};S.fc={};S.akbar={};S.hist=[];S.sims=[];S.customF=[];S.act=[];S.sa={};S.last=null;save();modal('');go('beranda')}
 
 /* ===================== FORMASI SIMULATION ===================== */
-let F={sel:'f29',q:'',jjs:[],inst:'all',prov:'all',kab:'all',lokX:false,fav:false,myj:false,jen:{cpns:1,pppk:0},pri:false,sort:'rel',n:10,fopen:false,D:null,src:'last',man:{twk:100,tiu:110,tkp:180},skb:70,res:null,batch:null};
+let F={sel:'f29',q:'',jjs:[],inst:'all',prov:'all',kab:'all',loks:[],lokX:false,fav:false,myj:false,jen:{cpns:1,pppk:0},pri:false,sort:'rel',n:10,fopen:false,D:null,src:'last',man:{twk:100,tiu:110,tkp:180},skb:70,res:null,batch:null};
 function useScore(id){F.src='hist:'+id;F.res=null;go('formasi')}
 function allF(){return FORMASI.concat(cloudF(),S.customF||[]).map(applyLvl)}
 function curF(){return allF().find(f=>f.id===F.sel)||allF()[0]}
@@ -5364,25 +5365,34 @@ function penLabel(p){if(p.allC)return 'Unit pusat · DKI Jakarta';const pv=[...p
   if(pv.length===1&&!p.wl){const kb=[...p.kb];return PEN.prov[pv[0]]+(kb.length===1?' · '+kb[0]:kb.length>1?` · ${kb.length} kab/kota`:'')}
   return `${pv.length} provinsi${p.wl?' + level wilayah':''} · ${fmt(p.u.length)} unit`}
 function penIn(p,pi){let n=0,w=0;p.u.forEach(([ui,c])=>{const U=PEN.units[ui];if(U[1].includes(pi)){if(U[1].length>1)w+=c;else n+=c}});return {n,w}}
-function penOK(f){if(F.prov==='all')return true;const pi=+F.prov,p=fPen(f);
-  if(p){if(!p.pv.has(pi))return false;return F.kab==='all'||p.kb.has(F.kab)}
-  if(PEN&&fLok(f)===PEN.prov[pi])return F.kab==='all';
-  return !!F.lokX&&F.kab==='all'&&!f.off}
+function penOK1(f,l){const pi=l.p,p=fPen(f);
+  if(p){if(!p.pv.has(pi))return false;return l.k==='all'||p.kb.has(l.k)}
+  if(PEN&&fLok(f)===PEN.prov[pi])return l.k==='all';
+  return !!F.lokX&&l.k==='all'&&!f.off}
+function penOK(f){if(!F.loks.length)return true;return F.loks.some(l=>penOK1(f,l))}
+function penPick(p){if(!p)return null;for(const l of F.loks)if(p.pv.has(l.p))return l.p;return null}
+function lokLab(l){return l.k==='all'?PEN.prov[l.p]:l.k+', '+PEN.prov[l.p]}
+function lokAdd(){const D=fD();if(D.prov==='all'||D.prov==null)return;const l={p:+D.prov,k:D.kab||'all'};D.loks=D.loks||[];
+  if(l.k==='all')D.loks=D.loks.filter(x=>x.p!==l.p);else if(D.loks.some(x=>x.p===l.p&&x.k==='all')){D.prov='all';D.kab='all';fRefresh();return}
+  if(!D.loks.some(x=>x.p===l.p&&x.k===l.k))D.loks.push(l);D.prov='all';D.kab='all';fRefresh()}
+function lokDel(i){const D=fD();D.loks.splice(i,1);fRefresh()}
 function penFilterHTML(D){if(PENst===0)penLoad();
   if(!PEN)return `<label class="f">Lokasi Penempatan</label><div class="small muted" style="padding:6px 2px">${PENst===3?'Data lokasi penempatan gagal dimuat. Coba muat ulang halaman.':'Memuat data lokasi penempatan…'}</div>`;
   const cnt=new Array(PEN.prov.length).fill(0);allF().forEach(f=>{const p=fPen(f);if(p)p.pv.forEach(i=>cnt[i]++)});
   const og=Object.entries(PEN.isl).map(([g,ids])=>`<optgroup label="${esc(g)}">${ids.map(i=>`<option value="${i}" ${String(D.prov)===String(i)?'selected':''}>${esc(PEN.prov[i])}${cnt[i]?` (${cnt[i]})`:''}</option>`).join('')}</optgroup>`).join('');
-  let kabSel='';if(D.prov!=='all'&&D.prov!=null){const pi=+D.prov;const ks=[...new Set(PEN.units.filter(U=>U[2]&&U[1].length===1&&U[1][0]===pi).map(U=>U[2]))].sort((a,b)=>a.replace(/^(Kabupaten|Kota) /,'').localeCompare(b.replace(/^(Kabupaten|Kota) /,''),'id'));
-    kabSel=`${ks.length?`<select style="margin-top:8px" onchange="fD().kab=this.value"><option value="all">Semua kab/kota di ${esc(PEN.prov[pi])}</option>${ks.map(k=>`<option ${D.kab===k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
-    <div class="fchk" style="grid-template-columns:1fr;margin-top:6px"><label><input type="checkbox" ${D.lokX?'checked':''} onchange="fD().lokX=this.checked">Sertakan formasi yang lokasinya belum dirinci</label></div>`}
-  return `<label class="f">Lokasi Penempatan</label><select onchange="const d=fD();d.prov=this.value;d.kab='all';fRefresh()"><option value="all">Semua provinsi</option>${og}</select>${kabSel}
-   <div class="small muted" style="margin-top:6px;line-height:1.45">Per unit kerja dari lampiran resmi ${Object.keys(PEN.rows).length} instansi yang sudah merinci penempatan. Instansi lain belum merinci lokasinya.</div>`}
+  const L=D.loks||[];let kabSel='';if(D.prov!=='all'&&D.prov!=null){const pi=+D.prov;const ks=[...new Set(PEN.units.filter(U=>U[2]&&U[1].length===1&&U[1][0]===pi).map(U=>U[2]))].sort((a,b)=>a.replace(/^(Kabupaten|Kota) /,'').localeCompare(b.replace(/^(Kabupaten|Kota) /,''),'id'));
+    kabSel=ks.length?`<select style="margin-top:8px" onchange="fD().kab=this.value"><option value="all">Semua kab/kota di ${esc(PEN.prov[pi])}</option>${ks.map(k=>`<option ${D.kab===k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
+  const chips=L.length?`<div class="lokc">${L.map((l,i)=>`<span class="lokchip">${ic('pin',13,2)}${esc(lokLab(l))}<button type="button" aria-label="Hapus lokasi ${esc(lokLab(l))}" onclick="lokDel(${i})">×</button></span>`).join('')}</div>`:'';
+  return `<label class="f">Lokasi Penempatan${L.length?` <span class="small muted">(${L.length} dipilih)</span>`:''}</label>${chips}<select onchange="const d=fD();d.prov=this.value;d.kab='all';fRefresh()"><option value="all">${L.length?'Pilih provinsi lain…':'Pilih provinsi…'}</option>${og}</select>${kabSel}
+   ${D.prov!=='all'&&D.prov!=null?`<button type="button" class="btn line lokadd" onclick="lokAdd()">+ Tambah lokasi ini</button>`:''}
+   ${L.length?`<div class="fchk" style="grid-template-columns:1fr;margin-top:6px"><label><input type="checkbox" ${D.lokX?'checked':''} onchange="fD().lokX=this.checked">Sertakan formasi yang lokasinya belum dirinci</label></div>`:''}
+   <div class="small muted" style="margin-top:6px;line-height:1.45">Bisa pilih beberapa lokasi: pilih provinsi (dan kab/kota bila perlu), tekan <b>Tambah lokasi ini</b>, ulangi, lalu tekan Terapkan. Data per unit kerja dari lampiran resmi ${Object.keys(PEN.rows).length} instansi yang sudah merinci penempatan.</div>`}
 function penBox(f){const p=fPen(f);
   if(!p){if(f.off)return '';const k=penKey(f);
     return `<div class="small muted" style="margin-top:4px">${PENst===1||PENst===0?'Memuat rincian unit penempatan…':k?'Unit penempatan untuk jabatan ini tidak ditemukan di lampiran yang kami ekstrak. Cek lampiran pengumuman instansi atau SSCASN.':'Instansi ini belum merinci unit penempatan di data kami. Lokasi persis biasanya tampil saat memilih formasi di SSCASN.'}</div>`}
   const G=new Map();const add=(key,lab,ui,n)=>{if(!G.has(key))G.set(key,{lab,n:0,u:[]});const g=G.get(key);g.n+=n;g.u.push([ui,n])};
   p.u.forEach(([ui,n])=>{const U=PEN.units[ui];if(U[3]==='?'||!U[1].length)add('~?','Unit regional · lokasi kantor belum terpetakan',ui,n);else if(U[1].length>1)add('~w:'+(U[4]||U[1].join(',')),U[4]?U[4]+' (level wilayah)':'Lintas provinsi: '+U[1].map(i=>PEN.prov[i]).join(', '),ui,n);else add(U[1][0],PEN.prov[U[1][0]]+(U[3]==='c'?' · unit pusat':''),ui,n)});
-  const fp=F.prov!=='all'?+F.prov:-1;
+  const fp=(()=>{const x=penPick(p);return x==null?-1:x})();
   const gs=[...G.entries()].sort((a,b)=>(a[0]===fp?-1:b[0]===fp?1:0)||(typeof a[0]==='number'?0:1)-(typeof b[0]==='number'?0:1)||b[1].n-a[1].n);
     return `<div class="penb"><div class="small" style="margin:2px 0 6px"><b>${fmt(p.tot)} kursi</b> tersebar di <b>${fmt(p.u.length)} unit</b>${p.p1.size?` · ${p.p1.size} provinsi`:''}${p.wl?' + level wilayah':''}${fp>=0&&p.pv.has(fp)?(()=>{const x=penIn(p,fp);return ` · di ${esc(PEN.prov[fp])}: <b>${fmt(x.n)}</b>${x.w?` (+${fmt(x.w)} level wilayah)`:''}`})():''}</div>
    ${gs.map(([key,g],i)=>`<details class="peng" ${key===fp||(gs.length===1)?'open':''}><summary><span>${esc(g.lab)}</span><em>${fmt(g.n)} kursi · ${g.u.length} unit</em></summary><ul>${g.u.slice(0,60).map(([ui,n])=>{const U=PEN.units[ui];return `<li><span>${esc(U[0])}${U[2]?`<small>${ic('pin',12,2)}${esc(U[2])}</small>`:''}</span><b>${fmt(n)}</b></li>`}).join('')}${g.u.length>60?`<li class="muted"><span>+${g.u.length-60} unit lainnya</span></li>`:''}</ul></details>`).join('')}
@@ -5524,7 +5534,7 @@ function fCard(f){
   return `<div class="fcard ${F.sel===f.id?'sel':''}" role="button" tabindex="0" onclick="fDetail('${f.id}')" onkeydown="if(event.key==='Enter')fDetail('${f.id}')"><span class="tile" style="background:${bg};color:${fg}">${ic(ci,30,1.8)}</span>
    <span class="bd"><span class="tt"><b>${esc(f.jab)}</b>${isNew?'<span class="fp new">Baru</span>':''}${isUpd?'<span class="fp upd">Diperbarui</span>':''}${f.pri?'<span class="fp pr">Prioritas 2026</span>':''}<span class="fp jj">${esc(jjL)}</span><span class="fp lvc lv${f.lvl}" title="${esc(lvlNote(f))}">${LVL[f.lvl]}</span>${f.res?`<span class="fp ok">${DOK[f.inst]?'Kuota resmi · PDF':'Kuota resmi'}</span>`:''}${f.off?'<span class="fp off">Belum tercantum 2026</span>':''}${f.custom?'<span class="fp ok">Data kamu</span>':''}${f.cloud?'<span class="fp ok">Data resmi</span>':''}${m&&m.ok?'<span class="fp ok">✓ Jurusanmu</span>':''}</span>
    <span class="fpend">${esc(f.pend)}</span>
-   <span class="in" style="display:block">${esc(f.inst)}${fLok(f)!==f.inst?` · <span class="lk">${ic('pin',14,2)}${esc(fLok(f))}</span>`:''}${(()=>{const p=F.prov!=='all'&&fPen(f);if(!p)return '';const x=penIn(p,+F.prov);return ` · <span class="lk pin2">${esc(PEN.prov[+F.prov])}: ${x.n?`<b>${fmt(x.n)}</b> kursi${x.w?` +${fmt(x.w)} level wilayah`:''}`:`<b>${fmt(x.w)}</b> kursi level wilayah`}</span>`})()}</span>
+   <span class="in" style="display:block">${esc(f.inst)}${fLok(f)!==f.inst?` · <span class="lk">${ic('pin',14,2)}${esc(fLok(f))}</span>`:''}${(()=>{const p=F.loks.length&&fPen(f);if(!p)return '';const ps=[...new Set(F.loks.map(l=>l.p))].filter(i=>p.pv.has(i));if(!ps.length)return '';return ps.map(pp=>{const x=penIn(p,pp);return `<span class="lk pin2">${ic('pin',13,2)} ${esc(PEN.prov[pp])}: ${x.n?`<b>${fmt(x.n)}</b> kursi${x.w?` +${fmt(x.w)} level wilayah`:''}`:`<b>${fmt(x.w)}</b> kursi level wilayah`}</span>`}).join('')})()}</span>
    <span class="mt"><span>${ic('home',17,1.9)}Kuota${f.res?'':' (est.)'}: <b>${fmt(f.kuota)}</b></span><span>${ic('users',17,1.9)}Peserta${f.est?' (estimasi)':''}: <b>${fmt(f.peserta)}</b></span><span>${ic('bars',17,2.2)}Rasio: <b>1 : ${fmt(ratio)}</b></span><span class="thpc" title="Estimasi take home pay per bulan saat masih CPNS">${ic('wallet',17,2)}THP ±<b>${thpTxt(f)}</b></span></span>
    <span class="acts"><button class="fact fav ${isFav(f.id)?'on':''}" onclick="togFav('${f.id}',event)">${ic('heart',15,2)}${isFav(f.id)?'Favorit':'Simpan'}</button><button class="fact ${inCmp(f.id)?'on':''}" onclick="togCmp('${f.id}',event)">${ic('swap',15,2)}${inCmp(f.id)?'Dibandingkan':'Bandingkan'}</button><button class="fact" onclick="event.stopPropagation();selF('${f.id}')">${ic('target',15,2)}Simulasikan</button></span></span>
    <span class="go">${ic('chevr',18,2.2)}</span></div>`;
@@ -5535,9 +5545,9 @@ function fListHTML(){const L=filtered();
   if(!L.length)return `<p class="muted" style="margin:10px 4px">${F.jen.pppk&&!F.jen.cpns?'Data formasi PPPK belum tersedia.':'Tidak ada formasi yang cocok dengan filter.'} Coba ubah filter, atau tambahkan formasi sendiri.</p>`;
   return L.slice(0,F.n).map(fCard).join('')+(L.length>F.n?`<button class="fmore" onclick="F.n+=10;fRefresh()">Tampilkan ${Math.min(10,L.length-F.n)} formasi lagi (${L.length-F.n} tersisa)</button>`:'')}
 function fRefresh(){const y=window.scrollY;render();window.scrollTo(0,y)}
-function fApply(){const D=fD();Object.assign(F,{q:D.q||'',jjs:D.jjs||[],inst:D.inst||'all',prov:D.prov||'all',kab:D.kab||'all',lokX:!!D.lokX,fav:!!D.fav,myj:!!D.myj,jen:D.jen||{cpns:1,pppk:0},pri:!!D.pri});F.D=null;F.n=10;F.fopen=false;fRefresh()}
-function fReset(){Object.assign(F,{q:'',jjs:[],inst:'all',prov:'all',kab:'all',lokX:false,fav:false,myj:false,jen:{cpns:1,pppk:0},pri:false,sort:'rel',n:10,D:null});fRefresh()}
-function fD(){if(!F.D)F.D={q:F.q,jjs:F.jjs.slice(),inst:F.inst,prov:F.prov,kab:F.kab,lokX:F.lokX,fav:F.fav,myj:F.myj,jen:Object.assign({},F.jen),pri:F.pri};const q=$('#fq');if(q)F.D.q=q.value;return F.D}
+function fApply(){const D=fD();Object.assign(F,{q:D.q||'',jjs:D.jjs||[],inst:D.inst||'all',prov:'all',kab:'all',loks:(D.loks||[]).slice(),lokX:!!D.lokX,fav:!!D.fav,myj:!!D.myj,jen:D.jen||{cpns:1,pppk:0},pri:!!D.pri});F.D=null;F.n=10;F.fopen=false;fRefresh()}
+function fReset(){Object.assign(F,{q:'',jjs:[],inst:'all',prov:'all',kab:'all',loks:[],lokX:false,fav:false,myj:false,jen:{cpns:1,pppk:0},pri:false,sort:'rel',n:10,D:null});fRefresh()}
+function fD(){if(!F.D)F.D={q:F.q,jjs:F.jjs.slice(),inst:F.inst,prov:'all',kab:'all',loks:F.loks.map(l=>({...l})),lokX:F.lokX,fav:F.fav,myj:F.myj,jen:Object.assign({},F.jen),pri:F.pri};const q=$('#fq');if(q)F.D.q=q.value;return F.D}
 function fToggleJJ(k){const D=fD();D.jjs=D.jjs.includes(k)?D.jjs.filter(x=>x!==k):D.jjs.concat(k);fRefresh()}
 function remindRilis(){const f=d=>d.replace(/[-:]/g,'');
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JalanNIP//Formasi//ID','BEGIN:VEVENT','UID:rilis-formasi-2026@jalannip','DTSTAMP:'+f(new Date().toISOString().slice(0,19))+'Z','DTSTART;VALUE=DATE:20261120','DTEND;VALUE=DATE:20261121','SUMMARY:Perkiraan rilis formasi CPNS 2026 di SSCASN','DESCRIPTION:Cek sscasn.bkn.go.id dan impor rinciannya di menu Formasi JalanNIP.','BEGIN:VALARM','TRIGGER:-PT15H','ACTION:DISPLAY','DESCRIPTION:Formasi CPNS 2026 diperkirakan rilis hari ini','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -5558,7 +5568,7 @@ const ART_BELL=`<svg viewBox="0 0 90 80" aria-hidden="true"><rect x="6" y="10" w
 function selF(id){F.sel=id;F.res=null;KC=null;render();setTimeout(()=>{const e=$('#fdetail');if(e)e.scrollIntoView({behavior:'smooth'})},30)}
 function vFormasi(){
   const f=curF(),u=userSKD();
-  FUPD=fUpdates();const D=F.D||{q:F.q,jjs:F.jjs,inst:F.inst,prov:F.prov,kab:F.kab,lokX:F.lokX,fav:F.fav,myj:F.myj,jen:F.jen,pri:F.pri};const L=filtered();penLoad();const cmpL=(S.cmpF||[]).map(id=>allF().find(x=>x.id===id)).filter(Boolean);
+  FUPD=fUpdates();const D=F.D||{q:F.q,jjs:F.jjs,inst:F.inst,prov:'all',kab:'all',loks:F.loks,lokX:F.lokX,fav:F.fav,myj:F.myj,jen:F.jen,pri:F.pri};const L=filtered();penLoad();const cmpL=(S.cmpF||[]).map(id=>allF().find(x=>x.id===id)).filter(Boolean);
   const off=cloudF();const nInst=new Set(off.map(x=>x.inst)).size,nJab=off.length,nKuota=off.reduce((a,x)=>a+x.kuota,0);
   const insts=[...new Set(allF().map(x=>x.inst))].sort((a,b)=>a.localeCompare(b,'id'));
   const dirty=!!F.D;
@@ -5570,7 +5580,7 @@ function vFormasi(){
   <details class="fresmi"><summary>${ic('file',18,2)}Rincian resmi per bidang (${RESMI.tgl})</summary><div class="fr-g">${RESMI.grup.map(g=>`<div><h4>${esc(g[0])} <span>${fmt(g[1])}</span></h4>${g[2].map(([n,v])=>`<div class="fr-r"><span>${esc(n)}</span><i><b style="width:${Math.max(2,v/70000*100)}%"></b></i><em>${fmt(v)}</em></div>`).join('')}</div>`).join('')}</div><p class="small muted" style="margin:8px 0 0">Sudah dirinci per jabatan (per 29 Nov 2026): Kemenhut 70.000, Mahkamah Agung 4.430, BPKP 2.007, Kemenkeu 1.915, Kejaksaan 1.660, Kemenkum 1.297, KemenHAM 1.000, Kemenkop 986, BPK 952, Polri 750, BSSN 200, dan sebagian BGN. Instansi lain menyusul, paling lambat 9 Desember 2026.</p><h4 class="dokh">Dokumen resmi (PDF)</h4><div class="dokg">${dokLinks(DOK_UMUM.concat(...Object.values(DOK)))}</div></details>
   ${skbRekap()}
   <div class="fgrid"><div>
-   <button class="ftogg" onclick="F.fopen=!F.fopen;fRefresh()">${ic('filter',18,2)}${F.fopen?'Tutup filter':'Filter formasi'}${(F.jjs.length||F.inst!=='all'||F.prov!=='all'||F.fav||F.myj||F.pri||F.q||F.jen.pppk)?' · aktif':''}</button>
+   <button class="ftogg" onclick="F.fopen=!F.fopen;fRefresh()">${ic('filter',18,2)}${F.fopen?'Tutup filter':'Filter formasi'}${(F.jjs.length||F.inst!=='all'||F.loks.length||F.fav||F.myj||F.pri||F.q||F.jen.pppk)?' · aktif':''}</button>
    <div class="fpanel ${F.fopen?'':'closed'}"><div class="hd">${ic('filter',22,2)}<h2>Filter Formasi</h2><button class="lnk" onclick="fReset()">${ic('reset',16,2.2)}Reset</button></div>
     <label class="f">Kata kunci</label><input type="text" id="fq" placeholder="Jurusan, jabatan, atau instansi…" value="${esc(D.q||'')}" onkeydown="if(event.key==='Enter')fApply()">
     <label class="f">Tahun Seleksi</label><select><option>CPNS 2026</option></select>
