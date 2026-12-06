@@ -5299,7 +5299,7 @@ function vHome(){
   const focus=wm.find(x=>x.r<.8);
   const catRow=c=>{const v=last?last.proj[c]:0,mx=CAT[c].max,pg=S.pg[c],r=v/mx,ok=last&&v>=pg;return `<div class="wk"><span class="tg">${CAT[c].name}</span><span class="bar" title="Passing grade ${pg}"><i style="width:${Math.max(last?2:0,r*100)}%;background:${!last?'#c9d3df':ok?'#22a05b':r>=pg/mx*.8?'#f2a417':'#e5484d'}"></i></span><b>${last?v:0} <small>/ ${mx}</small></b></div>`};
   return `<div class="hm"><div>
-  <div class="hmtop"><div class="hmhi"><img class="hduo" src="asn-duo.webp" alt=""><h1>Halo, ${esc(nick)}! 👋</h1><p>Siap capai target SKD kamu hari ini?</p>
+  <div class="hmtop"><div class="hmhi"><h1>Halo, ${esc(nick)}! 👋</h1><p>Siap capai target SKD kamu hari ini?</p>
    <div class="hsc"><div class="sc"><b>${last?last.total:'–'}</b><span>/ 550</span>${last?`<span class="pgp ${last.pass?'ok':'no'}">${last.pass?'Lolos PG':'Belum lolos PG'}</span>`:'<span class="pgp na">Belum ada tryout</span>'}</div>
     <div class="bst">${last?`Skor tertinggi: ${best} (${S.hist.length} tryout)`:'Kerjakan tryout pertamamu untuk melihat skor dan peta kelemahan.'}</div>
     <div class="pr"><span class="bar"><i style="width:${Math.min(100,best/tgt*100)}%"></i></span><b>${Math.round(Math.min(1,best/tgt)*100)}%</b></div>
