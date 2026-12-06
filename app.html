@@ -236,6 +236,10 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 @media(max-width:560px){.tabs a span{display:none}.tabs a{padding:10px}.tabs a.on span{display:inline}}
 @media(min-width:760px){.search{display:flex}.msearch{display:none}.topbar{padding:10px 28px;height:70px}.tabs{top:70px;padding:10px 28px}main{padding:26px 28px 80px}}
 @media(min-width:1100px){.side{display:flex}.tbrand{display:none}.topbar .ttl{display:block}}
+.navham,.navx,.navbk{display:none}
+@media(max-width:1099px){.navham{display:grid;margin-right:4px;flex:none}body.navopen .side{display:flex;position:fixed;left:0;top:0;bottom:0;height:100%;z-index:400;width:min(290px,84vw);overflow-y:auto;box-shadow:12px 0 40px rgba(10,30,70,.25);animation:navin .22s ease}body.navopen .navbk{display:block;position:fixed;inset:0;z-index:399;background:rgba(10,20,40,.45)}body.navopen .navx{display:grid;position:absolute;right:10px;top:14px}body.navopen{overflow:hidden}}
+@media(max-width:430px){.tbrand .bname small{display:none}}
+@keyframes navin{from{transform:translateX(-100%)}to{transform:none}}
 /* ===== tryout baru ===== */
 .thero{display:grid;grid-template-columns:1fr;gap:10px;align-items:center;margin-bottom:18px}
 .tbadge{display:inline-block;background:var(--pri-soft);color:var(--pri);font-weight:600;font-size:14px;padding:5px 14px;border-radius:999px}
@@ -4348,8 +4352,8 @@ const SIDE=[['beranda','Beranda','home'],['tryout','Tryout SKD','target'],['bela
 function akLive(){return evList().some(e=>evStatus(e)!=='done')}
 function shellHTML(active,body,wide){
   const nick=(S.nick||'').trim();const ini=nick?nick[0].toUpperCase():'J';
-  return `<div class="app">
-  <aside class="side"><a class="sbrand" href="#beranda"><img class="blogo" src="${LOGO_SRC}" alt=""><span class="bname">JalanNIP<small>Jalani prosesnya, raih NIP-nya.</small></span></a>
+  return `<div class="app"><div class="navbk" onclick="navTog(0)"></div>
+  <aside class="side"><button class="iconbtn navx" onclick="navTog(0)" aria-label="Tutup menu">${ic('x',22,2.2)}</button><a class="sbrand" href="#beranda"><img class="blogo" src="${LOGO_SRC}" alt=""><span class="bname">JalanNIP<small>Jalani prosesnya, raih NIP-nya.</small></span></a>
    <nav class="snav">${SIDE.map(([k,t,i])=>`<a href="#${k}" class="${active===k?'on':''}">${ic(i,20)}<span>${t}</span>${k==='dokumen'&&Date.now()<Date.parse('2026-12-20T00:00:00+07:00')?'<em class="nbaru">Baru</em>':''}</a>`).join('')}
     ${CLOUD.admin?`<a href="#admin" class="${active==='admin'?'on':''}">${ic('shield',20)}<span>Admin</span></a>`:''}
     ${window.JNIP_ACC&&JNIP_ACC.admin?`<a href="admin.html">${ic('shield',20)}<span>Konsol Admin</span></a>`:''}
@@ -4357,7 +4361,7 @@ function shellHTML(active,body,wide){
    <div class="sgrow"></div>
   </aside>
   <div class="mainwrap">
-   <header class="topbar"><a class="tbrand" href="#beranda"><img class="blogo" src="${LOGO_SRC}" alt=""><span class="bname">JalanNIP<small>Jalani prosesnya, raih NIP-nya.</small></span></a><div class="ttl">Jalan NIP Academy — Latihan SKD CPNS</div>
+   <header class="topbar"><button class="iconbtn navham" onclick="navTog(1)" aria-label="Buka menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="tbrand" href="#beranda"><img class="blogo" src="${LOGO_SRC}" alt=""><span class="bname">JalanNIP<small>Jalani prosesnya, raih NIP-nya.</small></span></a><div class="ttl">Jalan NIP Academy — Latihan SKD CPNS</div>
     <div class="sp"></div>
     <label class="search">${ic('search',18)}<input id="gsearch" type="text" placeholder="Cari latihan, materi, atau formasi…" autocomplete="off" oninput="doSearch(this.value)" onfocus="doSearch(this.value)" onblur="setTimeout(()=>{const r=$('#sres');if(r)r.innerHTML=''},180)"><div id="sres" class="sres"></div></label>
     <button class="iconbtn msearch" onclick="searchModal()" aria-label="Cari">${ic('search',22)}</button>
@@ -5230,6 +5234,8 @@ const VIEWS={skb:vSkb,beranda:vHome,belajar:vBelajar,latihan:vLatihan,tryout:vTr
 let EX=null;
 function go(v){if(location.hash!=='#'+v)location.hash=v;else render()}
 window.addEventListener('hashchange',render);
+function navTog(v){document.body.classList.toggle('navopen',!!v)}
+window.addEventListener('hashchange',()=>navTog(0));
 function cur(){const h=location.hash.slice(1);if(h.startsWith('battle-')){const k=h.slice(7).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);BTL.open=k;BTL.cur=null;ARV='battle';history.replaceState(null,'','#arena');setTimeout(()=>btlLoad(k),0);return 'arena'}return VIEWS[h]||h.startsWith('hasil-')||h.startsWith('materi-')||h.startsWith('skb-')?h:'beranda'}
 let _lastV=null;
 function render(){
