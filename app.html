@@ -811,6 +811,16 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .skbn .bsoft2{margin:0}
 /* ===== batasan trial ===== */
 .tup{display:flex;gap:18px;align-items:stretch;background:linear-gradient(135deg,#0b3f91,#1d4e7a);color:#fff;border-radius:18px;padding:20px 22px;margin:0 0 16px;box-shadow:0 12px 28px rgba(11,63,145,.22)}
+.incar{border-radius:18px;padding:18px 20px;margin:0 0 16px;border:2px solid #f2b705;background:linear-gradient(135deg,#fffaf0,#fff);box-shadow:0 10px 24px rgba(242,183,5,.15)}
+[data-theme=dark] .incar{background:#2a2410;border-color:#b98a00}
+.incar .ik{font-size:11.5px;font-weight:800;letter-spacing:1.2px;color:#b07d00}.incar h2{margin:4px 0 2px;font-size:19px}
+.incar .im{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}.incar .im span{font-size:12.5px;background:var(--line,#eef1f5);border-radius:99px;padding:3px 10px}
+.incar .ist{display:inline-block;font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px;margin-bottom:8px;color:#fff}
+.incar .ist.ok{background:#22a05b}.incar .ist.mid{background:#d9822b}.incar .ist.no{background:#d64545}
+.incar p{margin:0 0 10px;line-height:1.6}.incar .incb{display:flex;flex-direction:column;gap:10px;align-items:stretch;margin-top:12px}.incar .incb .btn{width:100%;height:auto;min-height:48px;white-space:normal;text-align:center;justify-content:center;display:flex;align-items:center;gap:8px;line-height:1.3;padding:12px 14px}.incar .incb .lnk{align-self:center}
+.incar .idl{font-size:12.5px;color:#b07d00;font-weight:700}
+.pelb{border:1.5px dashed #f2b705;background:#fffaf0;border-radius:16px;padding:14px 16px;margin:4px 0 16px}
+[data-theme=dark] .pelb{background:#2a2410;border-color:#b98a00}.pelb b.t{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:4px}.pelb p{margin:0 0 10px}
 .tupL{flex:1;min-width:0}.tupk{font-size:11.5px;font-weight:800;letter-spacing:1.2px;color:#f2b705}.tup h2{color:#fff;margin:6px 0 6px;font-size:21px}.tup p{margin:0 0 10px;color:#dbe7f7;line-height:1.55}.tup p b{color:#fff}
 .tupb{display:grid;gap:5px;font-size:13.5px;color:#eef4fc}.tupb span{display:flex;gap:8px;align-items:flex-start}.tupb svg{color:#f2b705;flex:none;margin-top:2px}
 .tupR{flex:none;width:220px;display:flex;flex-direction:column;justify-content:center;gap:8px;background:rgba(255,255,255,.08);border-radius:14px;padding:14px}
@@ -5381,7 +5391,7 @@ function vHasil(h){
     <div class="bar"><i style="width:${v/mx*100}%;background:${ok?'#22a05b':'#e5484d'}"></i><em style="left:${pg/mx*100}%"></em></div>
     <div class="cnt">${c==='tkp'?`<div><b style="color:#22a05b">${st.g}</b><span>poin 5</span></div><div><b style="color:#d9822b">${st.m}</b><span>poin 3–4</span></div><div><b style="color:#e5484d">${st.b+st.e}</b><span>poin ≤2/kosong</span></div>`:`<div><b style="color:#22a05b">${st.g}</b><span>benar</span></div><div><b style="color:#e5484d">${st.b}</b><span>salah</span></div><div><b>${st.e}</b><span>kosong</span></div>`}</div>
     <div class="small muted" style="margin-top:8px">Nilai mentah ${h.raw[c]}/${h.n[c]*5}${h.n[c]?'':' · tidak ada soal'}</div></div>`}).join('')}</div>
-  ${trialOffer(h)}
+  ${incarBox(h)}${trialOffer(h)}
   <div class="card"><h2>Peta jawaban</h2><p class="small muted" style="margin-top:0">Ketuk nomor untuk membuka pembahasannya.</p>
    <div class="qmap">${h.qs.map((qi,i)=>{const q=Q[qi];if(!q)return'';const a=h.ans[i];const p=a==null?-1:q.cat==='tkp'?q.w[a]:(a===q.a?5:0);const cl=a==null?'e':p===5?'g':q.cat==='tkp'&&p>=3?'m':'b';return `<button class="${cl} ${h.ragu[i]?'rg':''}" title="${CAT[q.cat].name} · ${esc(subNm(q.sub))}" onclick="openRv(${i})">${i+1}</button>`}).join('')}</div>
    <div class="qleg"><span><i style="background:#22a05b"></i>Benar / poin 5</span><span><i style="background:#f2a417"></i>TKP poin 3–4</span><span><i style="background:#e5484d"></i>Salah / poin rendah</span><span><i style="background:#c9d3df"></i>Kosong</span><span><i style="background:#fff;box-shadow:inset 0 0 0 3px #ffd84d"></i>Ditandai ragu</span></div></div>
@@ -5682,6 +5692,7 @@ function fDetail(id){const f=allF().find(x=>x.id===id);if(!f)return;const J=fJur
    ${f.bid?`<div class="small" style="margin-top:4px;display:flex;gap:6px;align-items:center">${ic('layers',16,2)}<b>Bidang resmi 2026:</b> ${esc(f.bid)} (${fmt(bidTotal(f.bid))} formasi)</div>`:''}${f.off?`<div class="jm n" style="font-weight:500">Jabatan ini ada di pola seleksi sebelumnya, tapi instansinya belum tercantum di rincian resmi CPNS 2026 (154.052 formasi untuk program prioritas nasional). Pastikan di SSCASN sebelum memilih.</div>`:''}
    <div class="dgrid"><div><span>Kuota${f.res||f.cloud||f.custom?'':' (estimasi)'}</span><b>${fmt(f.kuota)}</b></div><div><span>Peserta${f.est?' (estimasi)':''}</span><b>${fmt(f.peserta)}</b></div><div><span>Rasio</span><b>1 : ${fmt(ratio)}</b></div><div><span>Persaingan</span><b style="font-size:15px">${LVL[+f.lvl]||'—'}</b></div></div>
    <div class="lvbox lv${f.lvl}"><b>Persaingan ${LVL[f.lvl].toLowerCase()}</b><span>${lvlNote(f)}</span>${lvlHist(f)}</div>
+   ${pelBox(f)}
    ${tugasBox(f)}
    ${thpBox(f)}
    ${skbBox(f)}${kontakBox(f)}
@@ -6091,6 +6102,29 @@ function trialLock(k){const t=LOCK_TXT[k]||LOCK_TXT.tryout,wa=trialWA(),sl=trial
 function trialExp(qi,a,i){const q=Q[qi];if(isTrial()&&i>=TRIAL_LIM.guru)return `<div class="tlx"><span class="tlxi">${LOCK_I}</span><span class="grow"><b>Pembahasan terkunci di masa trial</b><br><span class="small muted">${a!=null&&!isGood(q,a)&&trialT().wr>=3?`Kamu sudah salah ${trialT().wr} soal tanpa tahu alasannya. `:''}Kunci jawaban sudah ditandai hijau. Pembahasan lengkap terbuka untuk ${TRIAL_LIM.guru} soal pertama.</span></span><button class="btn sm gold" onclick="trialLock('guru')">Buka</button></div>`;
  const w=bahasWait(qi);if(w)return w;
  return `<div class="exp">${esc(q.e)}</div>${guruBtn(qi)}${aiBtn(qi,a)}`}
+/* Des 2026: formasi incaran -> cek peluang -> hasil tryout */
+function incarF(){return S.incar?allF().find(x=>x.id===S.incar):null}
+function pelHit(f,U){const old=KC;KC={k:f.kuota,p:f.peserta,u:U,l:+f.lvl||0};const r=kalk();KC=old;r.lolosPG=Math.round(r.passPct*Math.max(1,f.peserta));return r}
+function pelStat(r){if(r.gagal)return ['no','Belum lolos passing grade'];if(r.rank<=r.k)return ['ok','Masuk kuota (perkiraan)'];if(r.rank<=3*r.k)return ['mid','Lanjut SKB, belum aman'];return ['no','Di luar batas SKB']}
+function pelMsg(f,r){if(r.gagal)return `Skor <b>${r.U}</b> masih di bawah passing grade (${r.pgT}). Dengan skor ini kamu gugur di SKD, sebelum ikut bersaing dengan ±${fmt(f.peserta)} pelamar untuk ${fmt(f.kuota)} kursi.`;
+ if(r.rank<=r.k)return `Perkiraan peringkatmu <b>#${fmt(r.rank)}</b> dari ±${fmt(r.lolosPG)} pelamar yang lolos passing grade, untuk ${fmt(f.kuota)} kursi. Posisi ini masih bisa bergeser kalau skormu turun di hari H.`;
+ return `Perkiraan peringkatmu <b>#${fmt(r.rank)}</b> dari ±${fmt(r.lolosPG)} pelamar yang lolos passing grade. Kursinya cuma <b>${fmt(f.kuota)}</b>${r.rank>3*r.k?`, dan yang lanjut ke SKB hanya ${fmt(3*r.k)} orang`:''}.${r.tgt?` Perkiraan skor supaya masuk peringkat kuota: <b>±${r.tgt}</b> (kurang <b>${r.tgt-r.U} poin</b>).`:''}`}
+function incarBox(h){const f=incarF();if(!f||h.akbar)return '';const r=pelHit(f,h.total),[c,st]=pelStat(r),ratio=Math.round(f.peserta/Math.max(1,f.kuota));
+ const trial=isTrial(),wa=trial?trialWA():null,hrg=TRIAL_HARGA.habis?TRIAL_HARGA.normal:TRIAL_HARGA.promo;
+ const cta=trial?(wa?`<a class="btn gold" style="text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Kejar skornya: Akses Penuh ${hrg}</a>`:`<button class="btn gold" onclick="trialLock('tryout')">Kejar skornya: Akses Penuh ${hrg}</button>`):`<button class="btn" onclick="useScore('${h.id}')">${ic('target',17,2)} Simulasi lengkap</button>`;
+ return `<div class="incar" id="incarC"><div class="ik">FORMASI INCARANMU</div><h2>${esc(f.jab)}</h2><div class="small muted">${esc(f.inst)}</div>
+  <div class="im"><span>Kuota <b>${fmt(f.kuota)}</b></span><span>Pelamar ±<b>${fmt(f.peserta)}</b></span><span>Rasio <b>1 : ${fmt(ratio)}</b></span></div>
+  <span class="ist ${c}">${st}</span><p>${pelMsg(f,r)}</p>
+  ${trial&&c!=='ok'?`<p class="small">Akses Penuh membuka tryout tanpa batas dan pembahasan guru di semua soal, jadi kamu tahu persis bagian mana yang bikin skormu tertahan.</p>`:''}
+  <div class="incb">${cta}<button class="lnk" onclick="go('formasi')">Ganti formasi incaran</button></div>
+  ${trial&&!TRIAL_HARGA.habis?`<div class="idl" style="margin-top:8px">Promo ${TRIAL_HARGA.promo} berakhir 10 Des · pendaftaran SSCASN tutup 21 Des</div>`:''}
+  <p class="small muted" style="margin:10px 0 0">Perkiraan dari skor tryout ini${h.pkg==='cek'?' (tes singkat 10 soal, masih kasar)':''} dan sebaran skor seleksi sebelumnya. Bukan jaminan hasil.</p></div>`}
+function pelBox(f){const last=S.hist[S.hist.length-1];
+ if(last){const r=pelHit(f,last.total),[c,st]=pelStat(r);return `<div class="pelb"><b class="t">${ic('target',18,2)} Peluangmu di formasi ini</b><span class="ist" style="display:inline-block;font-weight:800;font-size:12.5px;border-radius:99px;padding:3px 10px;color:#fff;margin-bottom:6px;background:${c==='ok'?'#22a05b':c==='mid'?'#d9822b':'#d64545'}">${st}</span><p class="small">${pelMsg(f,r)}</p><button class="btn gold" onclick="cekPeluang('${f.id}')">Lihat analisis lengkap</button></div>`}
+ return `<div class="pelb"><b class="t">${ic('target',18,2)} Cek peluang kamu lolos di sini</b><p class="small">Rasio 1 : ${fmt(Math.round(f.peserta/Math.max(1,f.kuota)))} artinya kamu harus menyalip banyak pelamar lain. Kerjakan tes singkat 10 soal (10 menit, gratis), lalu skormu langsung dibandingkan dengan persaingan di formasi ini.</p><button class="btn gold" onclick="cekPeluang('${f.id}')">Cek peluangku sekarang</button></div>`}
+function cekPeluang(id){S.incar=id;save();modal('');const last=S.hist[S.hist.length-1];
+ if(last){go('hasil-'+last.id);setTimeout(()=>{const e=document.getElementById('incarC');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},120);return}
+ startExam({pkg:S.cekDone?'mini':'cek'})}
 function trialOffer(h){if(!isTrial())return '';
  const def=['twk','tiu','tkp'].map(c=>({c,d:S.pg[c]-h.proj[c]})).sort((a,b)=>b.d-a.d);const w=def[0];
  const subs=Object.values(h.sub).map(x=>Object.assign({},x,{r:x.m?x.p/x.m:1})).sort((a,b)=>a.r-b.r).slice(0,2).map(x=>x.s);
