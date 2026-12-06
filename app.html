@@ -859,7 +859,7 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .btlr .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;margin:0;border:0;font-size:14px}.btlr>b.grow{flex:1;min-width:0}.btlr .ppt{font-size:20px;min-width:48px;text-align:right}
 .btllink{display:flex;gap:8px}.btllink input{flex:1;min-width:0}
 @media(max-width:600px){.hofp{gap:6px}.hofc{padding:10px 4px}.hofc .ppf{font-size:11px}.btlr .small{width:100%;padding-left:36px;order:5}}
-.ppmob{display:none}.ppmob .ppside{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 6px 20px rgba(20,40,80,.05)}.ppmob .ppside h3{margin:0;font-size:18px}.ppmob .ppstat div{background:#f1f5fb}[data-theme=dark] .ppmob .ppstat div{background:#1b2638}@media(max-width:1180px){.ppmob{display:block;margin-bottom:14px}.arside .ppside{display:none}}.ppstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ppstat div{background:var(--bg,#f4f7fb);border-radius:14px;padding:12px 6px;text-align:center;color:#1e6fd9}.ppstat b{display:block;font-size:22px;color:var(--ink);margin-top:4px}.ppstat span{font-size:12px;color:var(--muted)}
+.shcta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-radius:16px;padding:14px 16px;margin:0 0 16px;background:linear-gradient(90deg,#e9f2ff,#f6f9ff);border:1.5px solid #9cc2f5}[data-theme=dark] .shcta{background:#14263f}.shb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shcap{margin-top:8px}.shcap summary{cursor:pointer;color:var(--pri)}.ppmob{display:none}.ppmob .ppside{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 6px 20px rgba(20,40,80,.05)}.ppmob .ppside h3{margin:0;font-size:18px}.ppmob .ppstat div{background:#f1f5fb}[data-theme=dark] .ppmob .ppstat div{background:#1b2638}@media(max-width:1180px){.ppmob{display:block;margin-bottom:14px}.arside .ppside{display:none}}.ppstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ppstat div{background:var(--bg,#f4f7fb);border-radius:14px;padding:12px 6px;text-align:center;color:#1e6fd9}.ppstat b{display:block;font-size:22px;color:var(--ink);margin-top:4px}.ppstat span{font-size:12px;color:var(--muted)}
 @media(max-width:700px){.pphero{padding:20px 18px;min-height:170px}.pphero .tx{max-width:58%}.pphero h1{font-size:22px}.pphero p{font-size:13px}.pphero img{right:-16px;bottom:-34px;height:auto;width:46%;max-height:none}.pprow{gap:10px;padding:10px 8px;flex-wrap:wrap}.ppmed,.ppn{width:40px}.ppmed svg{width:40px;height:40px}.pprow .av{width:36px;height:36px;font-size:15px}.pprow>.grow{flex:1 1 140px}.ppt{font-size:22px;min-width:44px}.ppchip{margin-left:90px}}
 .tupL{flex:1;min-width:0}.tupk{font-size:11.5px;font-weight:800;letter-spacing:1.2px;color:#f2b705}.tup h2{color:#fff;margin:6px 0 6px;font-size:21px}.tup p{margin:0 0 10px;color:#dbe7f7;line-height:1.55}.tup p b{color:#fff}
 .tupb{display:grid;gap:5px;font-size:13.5px;color:#eef4fc}.tupb span{display:flex;gap:8px;align-items:flex-start}.tupb svg{color:#f2b705;flex:none;margin-top:2px}
@@ -2555,31 +2555,58 @@ function subChart(c){
 }
 
 /* ===================== KARTU SKOR ===================== */
+function shareInfo(h){const o={};
+ const f=incarF?incarF():null;if(f&&h.total){try{const r=pelHit(f,h.total);o.f=f;o.r=r}catch(e){}}
+ const lg=(CLOUD.liga||[]).findIndex(x=>x.saya);if(lg>=0)o.liga={rank:lg+1,of:CLOUD.liga.length};
+ const pp=(CLOUD.papan||[]).findIndex(x=>x.saya);if(pp>=0)o.papan={rank:pp+1,of:CLOUD.papan.length};
+ return o}
+function shareCaption(h,o){const site='jalanip.site';
+ if(h.battle)return `Aku dapat ${h.total} di Battle SKD JalanNIP (30 soal). Berani adu skor? Kerjakan soal yang sama di sini: ${btlLink(h.battle)}`;
+ return `Skor tryout SKD-ku ${h.total}/550${h.pass?', lolos passing grade':''}${o.f?` · incaranku ${o.f.jab}`:''}. Kamu berapa? Coba tryout SKD gratis di ${site} #CPNS2026 #TryoutCPNS #SKDCPNS`}
+function wrapTxt(g,t,maxW){const w=String(t).split(' ');const L=[];let cur='';w.forEach(x=>{const n=cur?cur+' '+x:x;if(g.measureText(n).width>maxW&&cur){L.push(cur);cur=x}else cur=n});if(cur)L.push(cur);return L}
 async function shareCard(id,extra){
-  const h=S.hist.find(x=>x.id===id);if(!h)return;
+  const h=S.hist.find(x=>x.id===id);if(!h)return;const o=shareInfo(h);
   try{await document.fonts.ready}catch(e){}
   const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const g=cv.getContext('2d');const F_="'Plus Jakarta Sans',system-ui,sans-serif";
-  const gr=g.createLinearGradient(0,0,1080,1920);gr.addColorStop(0,'#1d4e7a');gr.addColorStop(1,'#0f2e4a');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
-  g.fillStyle='rgba(255,255,255,.05)';g.beginPath();g.arc(980,220,320,0,7);g.fill();g.beginPath();g.arc(80,1700,260,0,7);g.fill();
-  try{const lg=new Image();lg.src=LOGO_SRC;await lg.decode();g.fillStyle='#fff';rr(g,84,104,124,124,30);g.fill();g.drawImage(lg,96,116,100,100);}catch(e){}
-  g.textAlign='left';g.fillStyle='#fff';g.font=`800 62px ${F_}`;g.fillText('JalanNIP',232,168);g.fillStyle='rgba(255,255,255,.75)';g.font=`500 30px ${F_}`;g.fillText('Jalani prosesnya, raih NIP-nya.',234,212);
-  g.fillStyle='rgba(255,255,255,.7)';g.font=`600 40px ${F_}`;g.fillText(extra&&extra.title?extra.title:((PKG[h.pkg]||{name:'Tryout SKD'}).name+' · '+new Date(h.date).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})),90,330);
-  g.fillStyle='#fff';g.font=`800 300px ${F_}`;g.fillText(String(h.total),80,640);
-  const tw=g.measureText(String(h.total)).width;g.fillStyle='rgba(255,255,255,.6)';g.font=`700 70px ${F_}`;g.fillText('/ 550',100+tw,640);
-  g.fillStyle=h.pass?'#1e8556':'#c03a3a';rr(g,90,700,h.pass?440:560,96,48);g.fill();g.fillStyle='#fff';g.font=`800 46px ${F_}`;g.fillText(h.pass?'✓ LOLOS PASSING GRADE':'BELUM LOLOS PASSING GRADE',130,764);
-  let yy=920;['twk','tiu','tkp'].forEach(c=>{const v=h.proj[c],mx=CAT[c].max,ok=v>=S.pg[c];
-    g.fillStyle='#fff';g.font=`800 52px ${F_}`;g.fillText(CAT[c].name,90,yy);g.textAlign='right';g.fillText(v+' / '+mx,990,yy);g.textAlign='left';
-    g.fillStyle='rgba(255,255,255,.15)';rr(g,90,yy+30,900,36,18);g.fill();g.fillStyle=ok?'#3fbf86':'#e36a6a';rr(g,90,yy+30,Math.max(36,900*v/mx),36,18);g.fill();
-    const px=90+900*S.pg[c]/mx;g.fillStyle='#c9931a';g.fillRect(px-3,yy+18,6,60);yy+=190});
-  const st=streak();g.fillStyle='rgba(255,255,255,.1)';rr(g,90,1460,900,150,30);g.fill();g.fillStyle='#fff';g.font=`700 44px ${F_}`;
-  g.fillText(extra&&extra.rank?`🏆 Peringkat #${extra.rank} dari ${extra.of}`:st?`🔥 ${st} hari belajar beruntun`:`🎯 Target: ${S.target||450}`,140,1555);
-  g.fillStyle='#c9931a';g.font=`800 48px ${F_}`;g.fillText('Latihan SKD CPNS di Jalan NIP Academy',90,1760);g.fillStyle='rgba(255,255,255,.6)';g.font=`500 34px ${F_}`;g.fillText('Tryout · simulasi formasi · pembahasan lengkap',90,1815);
+  const gr=g.createLinearGradient(0,0,1080,1920);gr.addColorStop(0,'#1c4fb8');gr.addColorStop(.55,'#123a8a');gr.addColorStop(1,'#0b2558');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
+  g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.arc(990,250,330,0,7);g.fill();g.beginPath();g.arc(60,1500,240,0,7);g.fill();
+  try{const lg=new Image();lg.src=LOGO_SRC;await lg.decode();g.fillStyle='#fff';rr(g,80,90,116,116,28);g.fill();g.drawImage(lg,92,102,92,92);}catch(e){}
+  g.textAlign='left';g.fillStyle='#fff';g.font=`800 58px ${F_}`;g.fillText('JalanNIP',220,150);g.fillStyle='#ffd24d';g.font=`700 32px ${F_}`;g.fillText('jalanip.site',222,194);
+  const title=h.battle?'⚔️ Battle SKD · 30 soal':extra&&extra.title?extra.title:(h.pkg==='full'?'Tryout SKD Lengkap · 110 soal':(PKG[h.pkg]||{name:'Tryout SKD'}).name);
+  g.fillStyle='rgba(255,255,255,.8)';g.font=`600 38px ${F_}`;g.fillText(title,84,320);
+  g.fillStyle='#fff';g.font=`800 240px ${F_}`;g.fillText(String(h.total),72,545);
+  const tw=g.measureText(String(h.total)).width;g.fillStyle='rgba(255,255,255,.6)';g.font=`700 62px ${F_}`;g.fillText('/ 550',96+tw,545);
+  g.font=`800 40px ${F_}`;const pt=h.pass?'✓ LOLOS PASSING GRADE':'BELUM LOLOS PASSING GRADE';const pw=g.measureText(pt).width+80;g.fillStyle=h.pass?'#1e9a5f':'#d14b4b';rr(g,84,590,pw,82,41);g.fill();g.fillStyle='#fff';g.fillText(pt,124,645);
+  let yy=760;['twk','tiu','tkp'].forEach(c=>{const v=h.proj[c],mx=CAT[c].max,ok=v>=S.pg[c];
+    g.fillStyle='#fff';g.font=`800 42px ${F_}`;g.fillText(CAT[c].name,84,yy);g.textAlign='right';g.font=`700 40px ${F_}`;g.fillText(v+' / '+mx,996,yy);g.textAlign='left';
+    g.fillStyle='rgba(255,255,255,.16)';rr(g,84,yy+22,912,28,14);g.fill();g.fillStyle=ok?'#45c98c':'#ef7676';rr(g,84,yy+22,Math.max(28,912*v/mx),28,14);g.fill();
+    const px=84+912*S.pg[c]/mx;g.fillStyle='#ffd24d';g.fillRect(px-3,yy+12,6,48);yy+=112});
+  // kotak info
+  let by=1130;const box=(lines,icon)=>{g.font=`600 36px ${F_}`;const L=[];lines.forEach(([t,b])=>{g.font=`${b?800:600} ${b?40:34}px ${F_}`;wrapTxt(g,t,470).forEach(x=>L.push([x,b]))});const hh=36+L.length*46;g.fillStyle='rgba(255,255,255,.12)';rr(g,84,by,540,hh,28);g.fill();let ty=by+58;L.forEach(([x,b])=>{g.fillStyle=b?'#fff':'rgba(255,255,255,.8)';g.font=`${b?800:600} ${b?40:34}px ${F_}`;g.fillText(x,120,ty);ty+=46});by+=hh+18};
+  if(h.battle)box([['Berani adu skor denganku?',1],['Kerjakan 30 soal yang sama, kode battle: '+h.battle,0]]);
+  else{if(o.f)box([['🎯 Incaranku',0],[o.f.jab,1],[o.r.gagal?'Target: lolos passing grade dulu':`Perkiraan peringkat #${fmt(o.r.rank)} dari ±${fmt(o.r.lolosPG)}`,0]]);
+   const rk=extra&&extra.rank?[`🏆 Peringkat #${extra.rank} dari ${extra.of}`,1]:o.liga?[`🏆 #${o.liga.rank} Liga Mingguan`,1]:o.papan?[`🏆 #${o.papan.rank} Peringkat SKD`,1]:null;
+   if(rk)box([rk]);else if(!o.f){const st=streak();box([[st?`🔥 ${st} hari belajar beruntun`:`🎯 Target SKD: ${S.target||450}`,1]])}}
+  // karakter
+  try{const im=new Image();im.src='asn-duo.webp';await im.decode();const ih=500,iw=im.width*ih/im.height;g.drawImage(im,1080-iw+50,1670-ih,iw,ih)}catch(e){}
+  // footer CTA
+  const fg=g.createLinearGradient(0,1660,0,1920);fg.addColorStop(0,'#ffd24d');fg.addColorStop(1,'#f2b705');g.fillStyle=fg;g.fillRect(0,1670,1080,250);
+  g.fillStyle='#0f2147';g.font=`800 50px ${F_}`;g.fillText(h.battle?'Lawan aku di':'Kamu berapa? Tes gratis di',84,1752);
+  g.font=`800 92px ${F_}`;g.fillText('jalanip.site',84,1858);
+  g.textAlign='right';g.font=`700 30px ${F_}`;g.fillStyle='rgba(15,33,71,.75)';g.fillText('Tryout · formasi · peringkat',996,1852);g.textAlign='left';
+  window._card=cv;window._cardCap=shareCaption(h,o);window._cardH=h.id;
   const url=cv.toDataURL('image/png');
-  const dl=await (async()=>{try{return typeof claude!=='undefined'&&claude.use?await claude.use('downloads'):null}catch(e){return null}})();
-  window._card=cv;
-  modal(`<h2>Kartu skor</h2><img src="${url}" alt="Kartu skor" style="width:100%;border-radius:12px;display:block;margin-bottom:10px">
-   ${dl?`<button class="btn gold block" id="dlBtn" onclick="saveCard()">Simpan gambar</button>`:''}<p class="small muted" style="margin:8px 0">${dl?'Atau tekan':'Tekan'} lama gambar untuk menyimpan, lalu unggah ke story Instagram, TikTok, atau WhatsApp.</p><button class="btn line block" onclick="modal('')">Tutup</button>`);
+  const canFile=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.png',{type:'image/png'})]}))}catch(e){return false}})();
+  modal(`<h2>Bagikan skormu</h2><p class="small muted" style="margin:0 0 10px">Pas untuk story Instagram, TikTok, atau status WhatsApp. Teman yang penasaran bisa langsung coba gratis.</p>
+   <img src="${url}" alt="Kartu skor" style="width:100%;max-width:340px;border-radius:14px;display:block;margin:0 auto 12px;box-shadow:0 10px 24px rgba(0,0,0,.18)">
+   <div class="shb">${canFile?`<button class="btn gold" onclick="shareNative()">📤 Bagikan gambar</button>`:''}<button class="btn ${canFile?'line':'gold'}" onclick="saveCardImg()">⬇️ Simpan gambar</button>
+   <a class="btn line" style="text-align:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(window._cardCap)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn line" onclick="navigator.clipboard&&navigator.clipboard.writeText(window._cardCap);toast('Caption disalin')">Salin caption</button></div>
+   <details class="shcap"><summary class="small">Lihat caption</summary><p class="small">${esc(window._cardCap)}</p></details>
+   <button class="btn line block" style="margin-top:10px" onclick="modal('')">Tutup</button>`);
 }
+function shareBest(){const b=S.hist.filter(h=>h.pkg==='full').sort((x,y)=>y.total-x.total)[0];if(b)shareHasil(b.id);else toast('Kerjakan SKD Lengkap dulu')}
+async function shareNative(){try{const blob=await new Promise(r=>window._card.toBlob(r,'image/png'));const f=new File([blob],'skor-jalannip.png',{type:'image/png'});await navigator.share({files:[f],text:window._cardCap});S.shared=(S.shared||0)+1;save()}catch(e){if(e&&e.name!=='AbortError')saveCardImg()}}
+async function saveCardImg(){try{const blob=await new Promise(r=>window._card.toBlob(r,'image/png'));const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='skor-jalannip.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Gambar disimpan. Unggah ke story-mu ya!')}catch(e){toast('Tekan lama gambar untuk menyimpan')}}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 async function saveCard(){const b=$('#dlBtn');try{const dl=await claude.use('downloads');const blob=await new Promise(r=>window._card.toBlob(r,'image/png'));await dl.save({filename:'skor-jalan-nip-academy.png',data:blob});if(b)b.textContent='Tersimpan ✓'}catch(e){if(b)b.textContent=e&&e.code==='declined'?'Dibatalkan':'Gagal menyimpan, tekan lama gambar'}}
 
@@ -2656,7 +2683,7 @@ function ligaView(){const now=Date.now();
  if(!L)return head+ligaHadiahBox()+`<div class="card"><p class="muted" style="margin:0">Memuat liga…</p></div>`;
  const me=L.findIndex(x=>x.saya);
  const cta=me<0?`<div class="ppcta"><div class="grow"><b>Kamu belum ikut liga minggu ini</b><br><span class="small">Selesaikan SKD Lengkap sebelum Minggu 23.59 WIB. ${L.length?`Skor tertinggi sementara: <b>${L[0].total}</b>.`:'Belum ada peserta, kesempatan juara terbuka lebar!'}</span></div><button class="btn gold" onclick="go('tryout')">Ikut liga</button></div>`
-  :`<div class="ppcta me"><div class="grow"><b>Kamu peringkat #${me+1} liga minggu ini</b><br><span class="small">${me>0?`Kurang ${L[me-1].total-L[me].total} poin untuk menyalip #${me}.`:'Kamu memimpin! Pertahankan sampai Minggu 23.59 WIB.'}</span></div><button class="btn" onclick="go('tryout')">Naikkan skor</button></div>`;
+  :`<div class="ppcta me"><div class="grow"><b>Kamu peringkat #${me+1} liga minggu ini</b><br><span class="small">${me>0?`Kurang ${L[me-1].total-L[me].total} poin untuk menyalip #${me}.`:'Kamu memimpin! Pertahankan sampai Minggu 23.59 WIB.'}</span></div><div class="row" style="gap:8px"><button class="btn line" onclick="shareBest()">📣 Bagikan</button><button class="btn" onclick="go('tryout')">Naikkan skor</button></div></div>`;
  return head+ligaHadiahBox()+cta+(L.length?`<div class="pplist">${L.map(ppRow).join('')}</div>`:'')}
 function hofView(){const H=CLOUD.hof;const head=`<div class="ligah"><div><h2>Hall of Fame</h2><span class="small muted">Juara 1–3 Liga Mingguan dari minggu ke minggu</span></div></div>`;
  if(!H)return head+`<div class="card"><p class="muted" style="margin:0">Memuat…</p></div>`;
@@ -5529,6 +5556,7 @@ function vHasil(h){
    <div class="row" style="gap:8px"><button class="btn line" onclick="shareHasil('${h.id}')">📤 Bagikan</button>${h.pass?`<button class="bgold" onclick="useScore('${h.id}')">${ic('layers',17,2)}Simulasikan di formasi</button>`:''}</div></div>
   <div class="hxsum"><div class="big">${h.total}<small> / 550</small></div><div class="vd"><b class="${h.pass?'ok':'no'}">${h.pass?'LOLOS PASSING GRADE':'TIDAK LOLOS PASSING GRADE'}</b><br>${h.pass?'Ketiga subtes memenuhi passing grade. Selanjutnya cek peluangmu di formasi incaran.':'Belum lolos di '+fail.map(c=>CAT[c].name).join(', ')+'. Satu subtes kurang saja sudah membuat SKD gugur.'}<br><span style="opacity:.8">Passing grade: ${pgLine()} (total ${pgT})</span></div>
    <div style="text-align:right;font-size:13.5px;line-height:1.7"><div><b style="font-size:20px">${qst.all.g}</b> benar</div><div><b style="font-size:20px">${qst.all.b}</b> salah/kurang</div><div><b style="font-size:20px">${qst.all.e}</b> kosong</div></div></div>
+  <div class="shcta"><div class="grow"><b>📣 Pamerkan skormu</b><br><span class="small">Bagikan kartu skor ke story IG, TikTok, atau WA. Teman bisa langsung coba gratis.</span></div><button class="btn gold" onclick="shareHasil('${h.id}')">Bagikan skor</button></div>
   <div class="hxc">${['twk','tiu','tkp'].map(c=>{const v=h.proj[c],mx=CAT[c].max,pg=S.pg[c],ok=v>=pg,d=v-pg,st=qst[c];return `<div class="${ok?'ok':'no'}"><div class="tp"><b>${CAT[c].name} <span class="small muted" style="font-weight:500">${CAT[c].full}</span></b><span class="st ${ok?'ok':'no'}" style="font-size:12px;border-radius:99px;padding:3px 10px;font-weight:700">${ok?'Lolos':'Belum'}</span></div>
     <div class="v">${v}<small> / ${mx}</small></div><div class="pgl">Passing grade ${pg} · ${ok?'lebih '+d:'kurang '+(-d)} poin</div>
     <div class="bar"><i style="width:${v/mx*100}%;background:${ok?'#22a05b':'#e5484d'}"></i><em style="left:${pg/mx*100}%"></em></div>
