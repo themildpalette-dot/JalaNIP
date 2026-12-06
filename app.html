@@ -821,6 +821,11 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .incar .idl{font-size:12.5px;color:#b07d00;font-weight:700}
 .pelb{border:1.5px dashed #f2b705;background:#fffaf0;border-radius:16px;padding:14px 16px;margin:4px 0 16px}
 [data-theme=dark] .pelb{background:#2a2410;border-color:#b98a00}.pelb b.t{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:4px}.pelb p{margin:0 0 10px}
+.ppcta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-radius:16px;padding:14px 16px;margin:0 0 12px;background:#fff7df;border:1.5px solid #f2b705}.ppcta.me{background:#e9f2ff;border-color:#9cc2f5}
+[data-theme=dark] .ppcta{background:#2a2410}[data-theme=dark] .ppcta.me{background:#14263f}
+.pprow{display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}.pprow:last-child{border-bottom:0}.pprow.me{background:rgba(30,111,217,.07);border-radius:12px}
+.pprow>.grow>b{display:block}.pprow .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}.pprow .n.r1{background:#fde9a9;color:#a66b00}.pprow .n.r2{background:#e7ebf0;color:#56606c}.pprow .n.r3{background:#f8dcc6;color:#a2501c}.pprow .n.rx{background:var(--pri-soft);color:var(--pri)}.pprow .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none;margin:0;border:0;font-size:15px}.ppf svg{vertical-align:-2px;margin-right:4px}.ppf{display:block;font-size:12.5px;color:#1e6fd9;font-weight:600;margin-top:2px;flex-wrap:wrap}.ppf em{display:block;font-style:normal;color:var(--muted);font-weight:500}.ppf.none{color:var(--muted);font-weight:500;font-style:italic}
+.pps{display:block;font-size:12px;color:var(--muted);margin-top:2px}.ppt{font-size:20px;flex:none}
 .tupL{flex:1;min-width:0}.tupk{font-size:11.5px;font-weight:800;letter-spacing:1.2px;color:#f2b705}.tup h2{color:#fff;margin:6px 0 6px;font-size:21px}.tup p{margin:0 0 10px;color:#dbe7f7;line-height:1.55}.tup p b{color:#fff}
 .tupb{display:grid;gap:5px;font-size:13.5px;color:#eef4fc}.tupb span{display:flex;gap:8px;align-items:flex-start}.tupb svg{color:#f2b705;flex:none;margin-top:2px}
 .tupR{flex:none;width:220px;display:flex;flex-direction:column;justify-content:center;gap:8px;background:rgba(255,255,255,.08);border-radius:14px;padding:14px}
@@ -2546,7 +2551,7 @@ async function saveCard(){const b=$('#dlBtn');try{const dl=await claude.use('dow
 /* ===================== CLOUD (db) ===================== */
 /* ===== Soal tambahan untuk sub-materi baru (ditulis sendiri) ===== */
 const BASEN=Q.length;
-const CLOUD={db:null,user:null,uid:null,admin:false,owner:false,ready:false,slow:false,err:'',soal:[],berita:[],formasi:[],akbar:[],scores:[]};
+const CLOUD={papan:null,db:null,user:null,uid:null,admin:false,owner:false,ready:false,slow:false,err:'',soal:[],berita:[],formasi:[],akbar:[],scores:[]};
 async function initCloud(){
   if(typeof claude==='undefined'||!claude.use)return;
   const t=setTimeout(()=>{CLOUD.slow=true;cloudChanged('slow')},10000);
@@ -2583,13 +2588,22 @@ function evBoard(eid){return CLOUD.scores.map(s=>{const r=s.ev&&s.ev[eid];return
 function myEv(eid){const s=CLOUD.uid&&CLOUD.scores.find(x=>x.id===CLOUD.uid);return (s&&s.ev&&s.ev[eid])||(S.akbar||{})[eid]||null}
 function cdText(ms){if(ms<=0)return'sekarang';const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return (d?d+'h ':'')+pad2(h)+':'+pad2(m)+':'+pad2(x)}
 setInterval(()=>{document.querySelectorAll('[data-cdx]').forEach(el=>{const t=Math.max(0,+el.dataset.cdx-Date.now());const v=cdParts(t);el.querySelectorAll('b').forEach((b,i)=>{b.textContent=v[i]});if(t<=0&&!EX&&!LS&&!FS&&(cur()==='arena'||cur()==='akbar')&&!el.dataset.fired){el.dataset.fired=1;render()}});document.querySelectorAll('[data-cd]').forEach(el=>{const t=+el.dataset.cd-Date.now();el.textContent=cdText(t);if(t<=0&&!EX&&!LS&&!FS&&(cur()==='arena'||cur()==='akbar')&&!el.dataset.fired){el.dataset.fired=1;render()}})},1000);
-let ARV='live';
+let ARV='skd';
 function cdParts(ms){const s=Math.floor(Math.max(0,ms)/1000);return [pad2(Math.floor(s/86400)),pad2(Math.floor(s%86400/3600)),pad2(Math.floor(s%3600/60)),pad2(s%60)]}
 function evById(id){return evList().find(e=>e.id===id)}
 function arenaResults(){const out=[];CLOUD.scores.forEach(s=>{const ev=s.ev||{};for(const eid in ev){const r=ev[eid];const e=evById(eid);if(!e||!r||typeof r.total!=='number')continue;out.push({uid:s.id,name:String(s.name||'Peserta').slice(0,24),eid,start:e.start,total:+r.total,twk:+r.twk||0,tiu:+r.tiu||0,tkp:+r.tkp||0,pass:!!r.pass})}});return out}
 const cmpScore=(a,b)=>b.total-a.total||b.tkp-a.tkp||b.tiu-a.tiu||b.twk-a.twk;
 function aggRank(rows,byPoin){const by={};rows.forEach(r=>{const u=by[r.uid];if(!u)by[r.uid]={...r,n:1,poin:r.total};else{u.n++;u.poin+=r.total;if(cmpScore(r,u)<0)Object.assign(u,{total:r.total,twk:r.twk,tiu:r.tiu,tkp:r.tkp,pass:r.pass,eid:r.eid}) ;u.name=r.name}});const L=Object.values(by);return byPoin?L.sort((a,b)=>b.poin-a.poin||cmpScore(a,b)):L.sort(cmpScore)}
 function weekStart(t){const d=new Date(t||Date.now());const day=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-day);return d.getTime()}
+/* Des 2026: papan peringkat SKD Lengkap dari skor tryout pengguna */
+function papanFor(fid){const f=fid?allF().find(x=>x.id===fid):null;return f?`<span class="ppf">🎯 ${esc(f.jab)}<em>${esc(f.inst)}</em></span>`:''}
+function papanSKD(){const L=CLOUD.papan;if(!L)return `<div class="card"><p class="muted" style="margin:0">Memuat peringkat…</p></div>`;
+ const me=L.findIndex(x=>x.saya);
+ const head=`<div class="arsec"><h2>Peringkat SKD Lengkap</h2></div><p class="small muted" style="margin-top:0">Skor terbaik tiap pengguna dari tryout SKD Lengkap (110 soal) yang dikerjakan sampai selesai. Diperbarui otomatis.</p>`;
+ const cta=me<0?`<div class="ppcta"><div class="grow"><b>Kamu belum masuk papan</b><br><span class="small">Kerjakan SKD Lengkap 110 soal sampai selesai, skor terbaikmu langsung muncul di sini bersama ${fmt(L.length)} peserta lain.</span></div><button class="btn gold" onclick="go('tryout')">Kerjakan SKD Lengkap</button></div>`
+  :`<div class="ppcta me"><div class="grow"><b>Kamu peringkat #${me+1} dari ${fmt(L.length)} peserta</b><br><span class="small">${me>0?`Selisih ${L[me-1].total-L[me].total} poin dengan peringkat #${me}.`:'Kamu di puncak. Pertahankan!'}${L[me].fid?'':' Pilih formasi incaranmu di menu Formasi supaya tampil di papan.'}</span></div><button class="btn" onclick="go('tryout')">Naikkan skor</button></div>`;
+ const rows=L.map((x,i)=>`<div class="pprow${x.saya?' me':''}"><span class="n ${i<3?'r'+(i+1):'rx'}">${i+1}</span>${avatar(x.nama)}<div class="grow" style="min-width:0"><b>${esc(x.nama)}${x.saya?' <span class="pill" style="font-size:11px;padding:1px 8px">Kamu</span>':''}</b>${papanFor(x.fid)||'<span class="ppf none">Formasi incaran belum dipilih</span>'}<span class="pps">TWK ${x.twk} · TIU ${x.tiu} · TKP ${x.tkp}${x.lulus?' · <b style="color:var(--ok)">Lolos PG</b>':''}</span></div><b class="ppt">${x.total}</b></div>`).join('');
+ return head+cta+(L.length?`<div class="card" style="padding:6px 12px">${rows}</div>`:`<div class="card"><p class="muted" style="margin:0">Belum ada skor SKD Lengkap. Jadilah yang pertama!</p></div>`)}
 function rankTable(list,emptyMsg,extraCol,poin){
   if(!list.length)return `<div class="card"><p class="muted" style="margin:0">${emptyMsg}</p></div>`;
   const me=CLOUD.uid?list.findIndex(x=>x.uid===CLOUD.uid):-1;
@@ -2639,7 +2653,7 @@ function vAkbar(){
   const live=evs.filter(e=>evStatus(e)==='live'),soon=evs.filter(e=>evStatus(e)==='soon'),done=evs.filter(e=>evStatus(e)==='done').reverse();
   const res=ok?arenaResults():[];const nas=aggRank(res,1);const ws=weekStart();const wk=aggRank(res.filter(r=>r.start>=ws&&r.start<ws+7*864e5),1);
   const hist=myArenaHistory();const best=hist.reduce((m,x)=>Math.max(m,x.r.total||0),0);const bestRank=hist.reduce((m,x)=>x.rank&&(!m||x.rank<m)?x.rank:m,0);const poin=hist.reduce((a,x)=>a+(+x.r.total||0),0);
-  const tabs=[['live','Event','trophy'],['nasional','Ranking Nasional','bars'],['mingguan','Ranking Mingguan','cal'],['hadiah','Hadiah & Pencapaian','gift'],['riwayat','Riwayat Kompetisi','clock']];
+  const tabs=[['skd','Peringkat SKD Lengkap','bars'],['live','Event','trophy'],['nasional','Ranking Nasional','bars'],['mingguan','Ranking Mingguan','cal'],['hadiah','Hadiah & Pencapaian','gift'],['riwayat','Riwayat Kompetisi','clock']];
   const needDb=`<div class="card"><p style="margin:0 0 6px">Data Arena sedang dimuat dari server.</p><p class="small muted" style="margin:0">${CLOUD.slow?'Data belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.':'Memuat…'}</p></div>`;
   let body='';
   if(ARV.startsWith('ev:')){const e=evById(ARV.slice(3));const b=e?evBoard(e.id).map(x=>({...x,uid:x.id})):[];
@@ -2648,6 +2662,7 @@ function vAkbar(){
     body=!ok?needDb:`<div class="arsec"><h2>${live.length?'Event Berlangsung':'Event Mendatang'}</h2>${done.length||up.length>1?`<button class="lnk" onclick="ARV='${all?'live':'semua'}';render()">${all?'Sembunyikan':'Lihat semua event'} ${ic('arrow',16,2.2)}</button>`:''}</div>
     ${(all?up:live.concat(soon.slice(0,1))).map(evCard).join('')||`<div class="card"><p class="muted" style="margin:0">Belum ada event Arena terjadwal. ${CLOUD.admin?'Buat event di menu Admin.':'Pantau terus halaman ini.'}</p></div>`}
     ${all&&done.length?`<div class="arsec" style="margin-top:20px"><h2>Event Selesai</h2></div>${done.slice(0,10).map(e=>`<button class="evrow" onclick="ARV='ev:${e.id}';render()"><span class="grow"><b>${esc(e.title)}</b><br><span class="small muted">${new Date(e.start).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})} · ${evBoard(e.id).length} peserta</span></span>${(()=>{const b=evBoard(e.id);return b[0]?`<span class="small">🥇 ${esc(b[0].name)} · <b>${b[0].total}</b></span>`:''})()}<span class="muted">›</span></button>`).join('')}`:''}`}
+  else if(ARV==='skd'){body=papanSKD()}
   else if(ARV==='nasional'){body=!ok?needDb:`<div class="arsec"><h2>Ranking Nasional</h2></div><p class="small muted">Poin = jumlah skor dari semua event Arena yang diikuti. Seri diurutkan dari skor terbaik, lalu TKP, TIU, TWK.</p>${rankTable(nas,'Belum ada skor Arena.',null,1)}`}
   else if(ARV==='mingguan'){const we=new Date(ws+6*864e5);body=!ok?needDb:`<div class="arsec"><h2>Ranking Mingguan</h2></div><p class="small muted">Poin dari event minggu ini (${new Date(ws).toLocaleDateString('id-ID',{day:'numeric',month:'short'})} – ${we.toLocaleDateString('id-ID',{day:'numeric',month:'short'})}). Diatur ulang setiap Senin pukul 00.00.</p>${rankTable(wk,'Belum ada event yang diikuti minggu ini.',null,1)}`}
   else if(ARV==='hadiah'){const withPrize=evs.filter(e=>e.prize&&evStatus(e)!=='done');const past=evs.filter(e=>e.prize&&evStatus(e)==='done').reverse().slice(0,5);
@@ -6432,10 +6447,12 @@ const snapOf = (rows) => ({ metadata: { fromCache: false }, docs: rows.map((o) =
 const arenaSubs = { akbar: [], scores: [] };
 async function muatArena() {
   try {
-    const [{ data: ev }, { data: sc }] = await Promise.all([
+    const [{ data: ev }, { data: sc }, { data: pp }] = await Promise.all([
       jnip.sb.from('arena_events').select('*').order('mulai'),
       jnip.sb.from('arena_scores').select('*'),
+      jnip.sb.rpc('papan_skd'),
     ]);
+    if (Array.isArray(pp)) { const was = CLOUD.papan; CLOUD.papan = pp; if (!was && typeof cur === 'function' && (cur() === 'arena' || cur() === 'akbar') && !EX) { const y = scrollY; render(); scrollTo(0, y); } }
     const akbar = (ev || []).map((e) => ({ id: e.id, title: e.judul, start: Date.parse(e.mulai), win: e.akses_jam || 3, prize: e.hadiah || '', created: Date.parse(e.created_at) || 0,
       qs: (e.soal_ids || []).map((sid) => sidIdx.get(Number(sid))).filter((i) => i != null) }));
     const by = {};
