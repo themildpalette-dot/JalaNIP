@@ -1913,7 +1913,7 @@ let LS=null;
 function startLearn(o){
   let pool;
   if(o.wrong){pool=shuffle(wrongList(o.cat)).sort((a,b)=>(S.wrong[b].n-S.wrong[a].n))}
-  else{const seen=S.seen||{};pool=shuffle(visIdx().filter(i=>(!o.cat||Q[i].cat===o.cat)&&(!o.sub||Q[i].sub===o.sub))).sort((a,b)=>(seen[a]||0)-(seen[b]||0))}
+  else{const seen=S.seen||{};pool=shuffle(visIdx().filter(i=>(!o.cat||Q[i].cat===o.cat)&&(!o.sub||Q[i].sub===o.sub))).sort((a,b)=>(seen[a]||0)-(seen[b]||0));pool=pool.filter(i=>qPool(i)==='lt').concat(pool.filter(i=>qPool(i)!=='lt'))}
   if(isTrial()&&!trialTotLeft()){trialLock('total');return}
   if(isTrial()&&!o.wrong){const T=trialT(),u={};pool=pool.filter(i=>{const s=Q[i].sub,n=(T.sub[s]||0)+(u[s]||0);if(n>=TRIAL_LIM.materi)return false;u[s]=(u[s]||0)+1;return true});if(!pool.length){trialLock('materi');return}}
   const qs=pool.slice(0,isTrial()?Math.min(o.n||10,trialTotLeft()):(o.n||10));
@@ -5515,10 +5515,14 @@ const PKG={
 /* Onboarding Des 2026: tryout mini cek skor untuk pengguna baru */
 PKG.cek={name:'Cek Skor SKD',n:{twk:3,tiu:4,tkp:3},min:10,desc:'10 soal campuran · 10 menit'};
 function pkgMin(p){return p.min||Math.round(Object.values(p.n).reduce((a,b)=>a+b,0)*S.secPerQ/60)}
+/* Des 2026: bank soal dibagi dua tetap per soal: ±55% khusus tryout/battle, ±45% khusus latihan per materi */
+function qPool(i){const q=Q[i];const k=q&&q.sid!=null?Number(q.sid):i+100000;return (Math.imul(k,2654435761)>>>0)%100<55?'to':'lt'}
 function pickQs(cat,n,pool){
   const seen=S.seen||{};
   const cand=(pool||Q.map((q,i)=>i)).filter(i=>Q[i]&&Q[i].cat===cat&&!Q[i].hidden);
-  return shuffle(cand).sort((a,b)=>(seen[a]||0)-(seen[b]||0)).slice(0,n);
+  const srt=a=>shuffle(a).sort((x,y)=>(seen[x]||0)-(seen[y]||0));
+  const A=cand.filter(i=>qPool(i)==='to');
+  return srt(A).concat(A.length<n?srt(cand.filter(i=>qPool(i)!=='to')):[]).slice(0,n);
 }
 /* ===================== EXAM ===================== */
 function startExam(opt){
