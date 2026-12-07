@@ -858,6 +858,16 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .btlin{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(110deg,#0f2f6b,#1c4fb8);color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:14px}.btlin h2{color:#fff;margin:0}
 .btlst{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.btlst span{display:flex;gap:6px;align-items:center}.btlst b{width:22px;height:22px;border-radius:50%;background:#ffd24d;color:#0f2147;display:grid;place-items:center;font-size:12px}
 .btlc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}.btlc.open{border:2px solid #f2b705;box-shadow:0 10px 24px rgba(242,183,5,.15)}.btlc h3{margin:8px 0 8px;font-size:17px}
+.lvbtns{display:flex;flex-direction:column;gap:8px}.btlin .lvalt{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.lvn{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lvn .btn{display:flex;flex-direction:column;gap:2px;padding:14px 8px}.lvn .btn span{font-size:12px;font-weight:600;opacity:.7}
+.lvvs{display:flex;align-items:stretch;gap:10px;margin-top:12px}.lvvs>span{align-self:center;font-weight:900;color:#d39b00;font-size:18px}
+.lvsc{flex:1;min-width:0;text-align:center;border:1px solid var(--line);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}.lvsc.me{border-color:#9cc0f2;background:rgba(30,111,217,.06)}.lvsc.wait{border-style:dashed}
+.lvsc .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;margin:0;font-size:17px}.lvsc b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvq{background:#c8d3e3!important}
+.lvt{font-size:30px;font-weight:900;color:var(--ink,#0f2f6b);line-height:1.1}.lvwin{font-size:52px;text-align:center;line-height:1}
+.lvopp{display:flex;gap:10px;align-items:center}.lvopp>.grow{flex:1;min-width:0}.lvopp .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;margin:0;font-size:13px}
+.lvbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}.lvbar i{display:block;height:100%;background:linear-gradient(90deg,#f2b705,#e08a00);border-radius:99px;transition:width .4s}
+.lvoppw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.lvcd{text-align:center;padding:10px 0}.lvcd>b{display:block;font-size:72px;font-weight:900;color:#1e6fd9;line-height:1.1;margin:8px 0}
 .btlk{font-weight:800;font-size:13px;background:#0f2f6b;color:#fff;border-radius:99px;padding:3px 10px}
 .btlb{margin-top:8px}.btlr{display:flex;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);flex-wrap:wrap}.btlr.me{background:rgba(30,111,217,.07);border-radius:10px}.btlr .n{width:26px;text-align:center;font-weight:800}
 .btlr .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;margin:0;border:0;font-size:14px}.btlr>b.grow{flex:1;min-width:0}.btlr .ppt{font-size:20px;min-width:48px;text-align:right}
@@ -2938,17 +2948,94 @@ function btlShareModal(k,total,st){modal(`<h2>${st==='ok'?'Skor battle tercatat'
 function btlBoard(b){const me=CLOUD.uid;return b.skor.length?b.skor.map((x,i)=>`<div class="btlr${x.user_id===me?' me':''}"><span class="n">${i===0?'👑':i+1}</span>${avatar(x.nama)}<b class="grow">${esc(x.nama||'Peserta')}${x.user_id===me?' <span class="ppyou">Kamu</span>':''}${x.user_id===b.user_id?' <span class="small muted">· penantang</span>':''}</b><span class="small muted">TWK ${x.twk} · TIU ${x.tiu} · TKP ${x.tkp}</span><b class="ppt">${x.total}</b></div>`).join(''):'<p class="small muted" style="margin:6px 0">Belum ada skor.</p>'}
 function btlCard(b,open){if(!b)return `<div class="card"><p class="muted" style="margin:0">Memuat tantangan…</p></div>`;if(b.none)return `<div class="card"><b>Tantangan ${esc(b.kode)} tidak ditemukan</b><p class="small muted" style="margin:6px 0 0">Periksa kembali link dari temanmu.</p></div>`;
  const me=CLOUD.uid,done=b.skor.some(x=>x.user_id===me),exp=Date.now()>Date.parse(b.berakhir),cr=b.skor.find(x=>x.user_id===b.user_id),mine=b.skor.find(x=>x.user_id===me);
- return `<div class="btlc${open?' open':''}"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="btlk">⚔️ Battle ${esc(b.kode)}</span><span class="small muted">${b.skor.length} peserta · ${exp?'sudah berakhir':'berakhir '+tglW(Date.parse(b.berakhir),{weekday:'short'})}</span></div>
+ return `<div class="btlc${open?' open':''}"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="btlk">${lvIsLive(b)?'⚡ Battle Live':'⚔️ Battle'} ${esc(b.kode)}</span><span class="small muted">${b.skor.length} peserta · ${exp?'sudah berakhir':'berakhir '+tglW(Date.parse(b.berakhir),{weekday:'short'})}</span></div>
   <h3>${b.user_id===me?'Tantangan buatanmu':'Tantangan dari '+esc(b.nama||'teman')}</h3>
-  ${!done&&!exp?`<p class="small" style="margin:0 0 10px">${(b.soal_ids||[]).length} soal SKD campuran.${cr?` Skor penantang: <b>${cr.total}</b>. Bisa kamu kalahkan?`:''}</p><button class="btn gold" onclick="btlStart('${b.kode}')">Terima tantangan</button>`:''}
+  ${!done&&!exp?(lvIsLive(b)?`<p class="small" style="margin:0 0 10px">Battle live ${(b.soal_ids||[]).length} soal. Masuk room lalu mulai bersamaan dengan lawan.</p><button class="btn gold" onclick="lvJoin('${b.kode}')">Masuk room</button>`:`<p class="small" style="margin:0 0 10px">${(b.soal_ids||[]).length} soal SKD campuran.${cr?` Skor penantang: <b>${cr.total}</b>. Bisa kamu kalahkan?`:''}</p><button class="btn gold" onclick="btlStart('${b.kode}')">Terima tantangan</button>`):''}
   <div class="btlb">${btlBoard(b)}</div>
-  ${done&&!exp?`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btn gold sm" style="text-decoration:none" href="${esc(btlWA(b.kode,mine?mine.total:''))}" target="_blank" rel="noopener">Tantang teman lain via WA</a><button class="btn line sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${btlLink(b.kode)}');toast('Link disalin')">Salin link</button></div>`:''}</div>`}
+  ${done&&!exp&&!lvIsLive(b)?`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btn gold sm" style="text-decoration:none" href="${esc(btlWA(b.kode,mine?mine.total:''))}" target="_blank" rel="noopener">Tantang teman lain via WA</a><button class="btn line sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${btlLink(b.kode)}');toast('Link disalin')">Salin link</button></div>`:''}</div>`}
 function battleView(){if(BTL.mine===null)setTimeout(btlMine,0);if(BTL.open&&(!BTL.cur||BTL.cur.kode!==BTL.open))setTimeout(()=>btlLoad(BTL.open),0);
- const intro=`<div class="btlin"><div class="grow"><h2>Battle Latihan</h2><p class="small" style="margin:4px 0 12px">Tantang temanmu mengerjakan 30 soal SKD yang sama, lalu adu skor.</p><div class="btlst"><span><b>1</b>Kerjakan 30 soal</span><span><b>2</b>Kirim link ke teman</span><span><b>3</b>Adu skor</span></div></div><button class="btn gold" onclick="btlNew()">${ic('swords',18,2)} Buat tantangan</button></div>`;
+ const intro=`<div class="btlin"><div class="grow"><h2>Battle Latihan</h2><p class="small" style="margin:4px 0 12px">Main bareng secara live, atau kirim tantangan 30 soal yang bisa dikerjakan kapan saja. Soalnya sama, skornya diadu.</p><div class="btlst"><span><b>1</b>Ajak teman</span><span><b>2</b>Kerjakan soal yang sama</span><span><b>3</b>Adu skor</span></div></div><div class="lvbtns"><button class="btn gold" onclick="lvNew()">⚡ Battle Live 1 lawan 1</button><button class="btn line lvalt" onclick="btlNew()">${ic('swords',18,2)} Tantangan lewat link</button></div></div>`;
  const kode=`<div class="btlcode"><b>Punya kode battle dari teman?</b><div class="row" style="gap:8px;flex-wrap:nowrap;margin-top:8px"><input id="btlK" maxlength="6" placeholder="Contoh: K7X2QP" style="text-transform:uppercase;letter-spacing:2px;font-weight:700" onkeydown="if(event.key==='Enter')btlKode()"><button class="btn" style="flex:none" onclick="btlKode()">Buka</button></div></div>`;
  const open=BTL.open?btlCard(BTL.cur&&BTL.cur.kode===BTL.open?BTL.cur:null,1):'';
  const list=BTL.mine===null?'<p class="small muted">Memuat tantanganmu…</p>':BTL.mine.filter(b=>b.kode!==BTL.open).map(b=>btlCard(b)).join('')||(open?'':'<div class="card"><p class="muted" style="margin:0">Belum ada tantangan. Buat satu dan kirim ke temanmu!</p></div>');
- return intro+kode+open+`<div class="arsec" style="margin-top:16px"><h2>Tantanganku</h2></div>`+list}
+ return intro+lvLobby()+kode+open+`<div class="arsec" style="margin-top:16px"><h2>Tantanganku</h2></div>`+list}
+/* ---- Battle Live 1 lawan 1 (real-time, Des 2026) ---- */
+const LV_SEC=60; // detik per soal, sama untuk kedua pemain
+let BLV=null; // {k,role,ch,n,qs,phase:'lobby'|'count'|'play'|'wait'|'done',opp:{nama,on,prog,done},full,startAt}
+const lvIsLive=b=>b&&b.berakhir&&b.created_at&&(Date.parse(b.berakhir)-Date.parse(b.created_at))<864e5;
+function lvLink(k){return location.origin+location.pathname+'?daftar#live-'+k}
+function lvWA(k){return 'https://wa.me/?text='+encodeURIComponent(`Ayo battle SKD live 1 lawan 1 di JalanNIP! Kita kerjakan soal yang sama bareng-bareng, skor dibuka di akhir. Masuk room: ${lvLink(k)}`)}
+function lvSplit(n){const a=Math.ceil(n/3),b=Math.round((n-a)/2);return {twk:a,tiu:b,tkp:n-a-b}}
+function lvNew(){if(isTrial()&&(S.btlMade||0)>=1){btlNew();return}
+ modal(`<h2>Battle Live 1 lawan 1</h2><p class="muted">Kamu dan temanmu masuk ke satu room, mulai bersamaan, dan mengerjakan soal yang sama. Selama mengerjakan kalian hanya melihat progres lawan. Skor dibuka setelah keduanya selesai.</p>
+ <div class="small" style="font-weight:700;margin:4px 0 8px">Pilih jumlah soal</div>
+ <div class="lvn">${[10,20,30].map(n=>`<button class="btn line" onclick="modal('');lvCreate(${n})"><b>${n} soal</b><span>${n} menit</span></button>`).join('')}</div>
+ <button class="btn line block" style="margin-top:12px" onclick="modal('')">Batal</button>`)}
+async function lvCreate(n){const sb=SBX();if(!sb){toast('Koneksi ke server belum siap.');return}if(!Q.length){toast('Soal masih dimuat, coba sebentar lagi.');return}
+ const sp=lvSplit(n),order=['twk','tiu','tkp'].flatMap(c=>pickQs(c,sp[c])).filter(i=>Q[i]&&Q[i].sid);if(order.length<n){toast('Soal belum lengkap dimuat.');return}
+ const end=new Date(Date.now()+3*3600e3).toISOString();let k='',err=null;
+ for(let t=0;t<4;t++){k=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');const r=await sb.from('battle').insert({kode:k,nama:btlNama(),soal_ids:order.map(i=>Q[i].sid),berakhir:end});err=r.error;if(!err)break;if(err.code!=='23505')break}
+ if(err){toast('Gagal membuat room. Coba lagi.');return}
+ S.btlMade=(S.btlMade||0)+1;save();BTL.mine=null;lvJoin(k)}
+async function lvJoin(k){const sb=SBX();if(!sb){toast('Masuk dulu untuk ikut battle live.');return}
+ lvLeave();ARV='battle';BTL.open=null;BLV={k,phase:'load',opp:{}};if(cur()==='arena')rvRe();else go('arena');
+ const [{data:b},{data:sk}]=await Promise.all([sb.from('battle').select('*').eq('kode',k).maybeSingle(),sb.from('battle_skor').select('*').eq('kode',k)]);
+ if(!BLV||BLV.k!==k)return;
+ if(!b){BLV={k,phase:'err',msg:'Room '+k+' tidak ditemukan. Periksa lagi link dari temanmu.'};return lvRe()}
+ const me=CLOUD.uid,mine=(sk||[]).find(x=>x.user_id===me);
+ if(mine||Date.now()>Date.parse(b.berakhir)){BLV=null;btlOpen(k);return}
+ const ix=new Map(Q.map((q,i)=>[q.sid,i])),qs=(b.soal_ids||[]).map(x=>ix.get(Number(x))).filter(i=>i!=null);
+ if(qs.length<(b.soal_ids||[]).length){BLV={k,phase:'err',msg:'Soal room ini belum termuat lengkap. Muat ulang halaman lalu buka link lagi.'};return lvRe()}
+ BLV={k,role:b.user_id===me?'host':'guest',host:b.nama||'Teman',qs,n:qs.length,phase:'lobby',opp:{}};
+ const ch=sb.channel('btl-'+k,{config:{presence:{key:me||('x'+Math.random())},broadcast:{self:false}}});BLV.ch=ch;
+ ch.on('presence',{event:'sync'},()=>lvSync()).on('broadcast',{event:'start'},({payload})=>lvGo(payload.delay))
+  .on('broadcast',{event:'prog'},({payload})=>{if(!BLV)return;BLV.opp.prog=payload.n;lvOppUI()})
+  .on('broadcast',{event:'done'},()=>{if(!BLV)return;BLV.opp.done=1;lvOppUI();lvResLoad()})
+  .on('broadcast',{event:'batal'},()=>{if(!BLV||BLV.phase!=='lobby')return;toast('Penantang membatalkan room.');lvLeave();rvRe()})
+  .subscribe(st=>{if(st==='SUBSCRIBED')lvTrack();else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&BLV&&BLV.phase==='lobby'){BLV.phase='err';BLV.msg='Gagal tersambung ke room live. Periksa koneksi internet lalu coba lagi.';lvRe()}});
+ lvRe()}
+function lvWhenReady(k,n){n=n||0;if(Q.length&&SBX()&&CLOUD.uid)return lvJoin(k);if(n>40){toast('Belum tersambung. Masuk dulu, lalu buka link battle lagi.');return}setTimeout(()=>lvWhenReady(k,n+1),500)}
+function lvTrack(){if(BLV&&BLV.ch)BLV.ch.track({nama:btlNama(),role:BLV.role,phase:BLV.phase,t:BLV.t0||(BLV.t0=Date.now())})}
+function lvSync(){if(!BLV||!BLV.ch)return;const st=BLV.ch.presenceState(),me=CLOUD.uid;
+ const all=Object.entries(st).map(([key,v])=>Object.assign({key},v[0]||{}));
+ if(BLV.phase==='lobby'&&BLV.role==='guest'){const others=all.filter(x=>x.key!==me&&x.role==='guest');const earlier=others.filter(x=>(x.t||0)<(BLV.t0||0));
+  if(earlier.length){BLV.phase='err';BLV.msg='Room ini sudah penuh. Battle live hanya untuk 2 orang.';lvLeave(true);return lvRe()}
+  const host=all.find(x=>x.role==='host');if(host&&host.phase&&host.phase!=='lobby'){BLV.phase='err';BLV.msg='Battle di room ini sudah dimulai tanpa kamu.';lvLeave(true);return lvRe()}}
+ const opp=all.filter(x=>x.key!==me).sort((a,b)=>(a.t||0)-(b.t||0))[0];
+ const was=BLV.opp.on;BLV.opp.on=!!opp;if(opp)BLV.opp.nama=opp.nama;
+ if(BLV.phase==='lobby')lvRe();else{if(was&&!opp&&!BLV.opp.done)toast('Lawan keluar dari room.');lvOppUI()}}
+function lvStart(){if(!BLV||BLV.role!=='host'||!BLV.opp.on||BLV.phase!=='lobby')return;BLV.ch.send({type:'broadcast',event:'start',payload:{delay:4000}});lvGo(4000)}
+function lvGo(delay){if(!BLV||BLV.phase!=='lobby')return;BLV.phase='count';lvTrack();const at=Date.now()+delay;
+ const tick=()=>{if(!BLV||BLV.phase!=='count')return;const s=Math.ceil((at-Date.now())/1000);if(s<=0){modal('');lvPlay();return}
+  modal(`<div class="lvcd"><div class="small muted">Battle live melawan <b>${esc(BLV.opp.nama||'lawan')}</b> dimulai dalam</div><b>${s}</b><div class="small muted">${BLV.n} soal · ${BLV.n} menit</div></div>`);setTimeout(tick,250)};tick()}
+function lvPlay(){if(!BLV)return;BLV.phase='play';lvTrack();BLV.opp.prog=BLV.opp.prog||0;startExam({battle:BLV.k,live:1,qs:BLV.qs,secs:BLV.n*LV_SEC})}
+function lvProg(){if(!BLV||!BLV.ch||!EX||!EX.live)return;const n=EX.ans.filter(a=>a!=null).length;if(n===BLV.sent)return;BLV.sent=n;BLV.ch.send({type:'broadcast',event:'prog',payload:{n}})}
+function lvOppHTML(){if(!BLV)return '';const o=BLV.opp,p=Math.round((o.prog||0)/BLV.n*100);
+ return `<div class="lvopp"><span>${avatar(o.nama||'?')}</span><div class="grow"><div class="small"><b>${esc(o.nama||'Lawan')}</b> ${o.done?'· sudah selesai':o.on===false?'· terputus':''}</div><div class="lvbar"><i style="width:${o.done?100:p}%"></i></div></div><b class="small">${o.done?'Selesai':(o.prog||0)+'/'+BLV.n}</b></div>`}
+function lvOppUI(){const el=$('#lvopp');if(el)el.innerHTML=lvOppHTML();if(BLV&&(BLV.phase==='wait'||BLV.phase==='done'))lvResUI()}
+function lvDone(h){if(!BLV)return;BLV.phase='wait';BLV.my=h;lvTrack();lvProg();
+ submitBattle(BLV.k,h).then(st=>{if(!BLV)return;if(BLV.ch)BLV.ch.send({type:'broadcast',event:'done',payload:{}});BLV.st=st;lvResLoad()});lvResUI()}
+async function lvResLoad(){if(!BLV||!BLV.my)return;const sb=SBX();if(!sb)return;const {data:sk}=await sb.from('battle_skor').select('*').eq('kode',BLV.k);if(!BLV)return;
+ BLV.skor=(sk||[]).sort((x,y)=>y.total-x.total);if(BLV.skor.length>=2){BLV.phase='done';lvTrack()}lvResUI();if(BLV.phase==='done'){BTL.mine=null;setTimeout(()=>lvLeave(),1500)}}
+function lvResUI(){if(!BLV||!BLV.my)return;const me=CLOUD.uid,sk=BLV.skor||[],mine=sk.find(x=>x.user_id===me)||{total:BLV.my.total,twk:BLV.my.proj.twk,tiu:BLV.my.proj.tiu,tkp:BLV.my.proj.tkp},op=sk.find(x=>x.user_id!==me);
+ const head=!op?`<h2>Menunggu ${esc(BLV.opp.nama||'lawan')} selesai…</h2><p class="muted">Skor kalian dibuka bersamaan setelah lawan selesai atau waktunya habis.</p><div id="lvopp">${lvOppHTML()}</div>`
+  :`<div class="lvwin">${mine.total>op.total?'🏆':mine.total===op.total?'🤝':'💪'}</div><h2 style="text-align:center">${mine.total>op.total?'Kamu menang!':mine.total===op.total?'Seri!':esc(op.nama||'Lawan')+' menang'}</h2>`;
+ const col=(x,nm,you)=>`<div class="lvsc${you?' me':''}">${avatar(nm)}<b>${esc(nm)}</b><div class="lvt">${x?x.total:'?'}</div><div class="small muted">${x?`TWK ${x.twk} · TIU ${x.tiu} · TKP ${x.tkp}`:'belum selesai'}</div></div>`;
+ modal(`${head}<div class="lvvs">${col(mine,btlNama(),1)}<span>VS</span>${col(op,(op&&op.nama)||BLV.opp.nama||'Lawan')}</div>
+  <div class="grid2" style="margin-top:14px"><button class="btn line" onclick="modal('')">Lihat pembahasan</button><button class="btn gold" onclick="modal('');lvNew()">Battle lagi</button></div>`)}
+function lvLeave(keep){if(!BLV)return;const sb=SBX();if(BLV.ch&&sb){try{sb.removeChannel(BLV.ch)}catch(e){}}BLV.ch=null;if(!keep&&BLV.phase!=='wait')BLV=null}
+function lvCancel(){if(BLV&&BLV.ch&&BLV.role==='host')BLV.ch.send({type:'broadcast',event:'batal',payload:{}});lvLeave();rvRe()}
+function lvRe(){if(cur()==='arena')rvRe()}
+function lvLobby(){if(!BLV)return '';
+ if(BLV.phase==='load')return `<div class="btlc open"><p class="muted" style="margin:0">Masuk ke room ${esc(BLV.k)}…</p></div>`;
+ if(BLV.phase==='err')return `<div class="btlc open"><b>Tidak bisa masuk room</b><p class="small muted" style="margin:6px 0 10px">${esc(BLV.msg||'')}</p><button class="btn line sm" onclick="BLV=null;rvRe()">Tutup</button></div>`;
+ if(BLV.phase!=='lobby')return '';const o=BLV.opp,host=BLV.role==='host';
+ return `<div class="btlc open lvroom"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="btlk">⚡ Battle Live ${esc(BLV.k)}</span><span class="small muted">${BLV.n} soal · ${BLV.n} menit · 1 lawan 1</span></div>
+  <h3>${host?'Room-mu sudah siap':'Battle live dari '+esc(BLV.host)}</h3>
+  <div class="lvvs lobby"><div class="lvsc me">${avatar(btlNama())}<b>${esc(btlNama())}</b><div class="small muted">Siap</div></div><span>VS</span><div class="lvsc${o.on?'':' wait'}">${o.on?avatar(o.nama):'<span class="av lvq">?</span>'}<b>${o.on?esc(o.nama):'Menunggu lawan…'}</b><div class="small muted">${o.on?'Sudah masuk room':'Belum masuk'}</div></div></div>
+  ${host?`${o.on?'':`<p class="small" style="margin:10px 0 6px">Kirim link ini ke temanmu. Biarkan halaman ini tetap terbuka sampai dia masuk.</p><div class="btllink"><input readonly value="${esc(lvLink(BLV.k))}" onclick="this.select()"><button class="btn line" onclick="navigator.clipboard&&navigator.clipboard.writeText('${lvLink(BLV.k)}');toast('Link disalin')">Salin</button></div>`}
+   <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${o.on?`<button class="btn gold" onclick="lvStart()">Mulai battle</button>`:`<a class="btn gold" style="text-decoration:none" href="${esc(lvWA(BLV.k))}" target="_blank" rel="noopener">Ajak via WhatsApp</a>`}<button class="btn line" onclick="lvCancel()">Batalkan room</button></div>`
+  :`<p class="small muted" style="margin:12px 0 0">${o.on?'Tunggu '+esc(BLV.host)+' menekan Mulai. Battle dimulai otomatis.':'Menunggu '+esc(BLV.host)+' kembali ke room…'}</p><button class="btn line sm" style="margin-top:10px" onclick="lvLeave();rvRe()">Keluar room</button>`}</div>`}
 function papanSide(){const m=papanMe(),full=S.hist.filter(h=>h.pkg==='full'),best=full.reduce((a,h)=>Math.max(a,h.total||0),0),pct=Math.round(best/550*100),R=44,C=2*Math.PI*R;
  let naik='';if(m){const prev=S.papanRank;if(prev&&prev>m.i+1)naik=`<span class="ppup">▲ Naik ${prev-(m.i+1)} posisi</span>`;if(prev!==m.i+1){S.papanRank=m.i+1;try{localStorage.setItem('jalannip_v1',JSON.stringify(S))}catch(e){}}}
  return `<div class="card2 ppside"><h3>Progres Tryoutmu</h3><div class="row" style="gap:18px;align-items:center;flex-wrap:nowrap;margin:14px 0 16px"><svg viewBox="0 0 110 110" width="118" height="118" style="flex:none"><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--line)" stroke-width="11"/><circle cx="55" cy="55" r="${R}" fill="none" stroke="#1e6fd9" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${best?pct+'%':'–'}</text></svg>
@@ -5467,7 +5554,7 @@ function go(v){if(location.hash!=='#'+v)location.hash=v;else render()}
 window.addEventListener('hashchange',render);
 function navTog(v){document.body.classList.toggle('navopen',!!v)}
 window.addEventListener('hashchange',()=>navTog(0));
-function cur(){const h=location.hash.slice(1);if(h.startsWith('battle-')){const k=h.slice(7).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);BTL.open=k;BTL.cur=null;ARV='battle';history.replaceState(null,'','#arena');setTimeout(()=>btlLoad(k),0);return 'arena'}return VIEWS[h]||h.startsWith('hasil-')||h.startsWith('materi-')||h.startsWith('skb-')?h:'beranda'}
+function cur(){const h=location.hash.slice(1);if(h.startsWith('live-')){const k=h.slice(5).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);history.replaceState(null,'','#arena');ARV='battle';setTimeout(()=>lvWhenReady(k),0);return 'arena'}if(h.startsWith('battle-')){const k=h.slice(7).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);BTL.open=k;BTL.cur=null;ARV='battle';history.replaceState(null,'','#arena');setTimeout(()=>btlLoad(k),0);return 'arena'}return VIEWS[h]||h.startsWith('hasil-')||h.startsWith('materi-')||h.startsWith('skb-')?h:'beranda'}
 let _lastV=null;
 function render(){
   setTimeout(fbDraw,0);setTimeout(trialDeco,0);
@@ -5765,27 +5852,27 @@ function pickQs(cat,n,pool){
 function startExam(opt){
   const freeCek=opt.pkg==='cek'&&!S.cekDone;if(isTrial()&&!opt.akbar&&!opt.battle&&!freeCek&&!trialTOLeft()){trialLock('tryout');return}
   let order,secs;
-  if(opt.battle){order=(opt.qs||[]).filter(i=>Q[i]);secs=order.length*S.secPerQ;}
+  if(opt.battle){order=(opt.qs||[]).filter(i=>Q[i]);secs=opt.secs||order.length*S.secPerQ;}
   else if(opt.akbar){const e=evList().find(x=>x.id===opt.akbar);if(!e)return;order=e.qs.filter(i=>Q[i]);secs=100*60;}
   else if(opt.focus){const wm=weakMap(5).filter(x=>x.r<.8).map(x=>x.c+'|'+x.s);
     let pool=Q.map((q,i)=>i).filter(i=>wm.includes(Q[i].cat+'|'+Q[i].sub));if(pool.length<10)pool=Q.map((q,i)=>i);
     order=['twk','tiu','tkp'].flatMap(c=>pickQs(c,8,pool));secs=order.length*S.secPerQ;}
   else{const p=PKG[opt.pkg||'mini'];const hp=p.hots?Q.map((q,i)=>i).filter(i=>Q[i].h):null;order=['twk','tiu','tkp'].flatMap(c=>p.n[c]?pickQs(c,p.n[c],hp):[]);secs=p.min?p.min*60:order.length*S.secPerQ}
-  if(!S.shuffle&&!opt.akbar){const co={twk:0,tiu:1,tkp:2};order.sort((a,b)=>co[Q[a].cat]-co[Q[b].cat]||a-b)}
+  if(!S.shuffle&&!opt.akbar&&!opt.live){const co={twk:0,tiu:1,tkp:2};order.sort((a,b)=>co[Q[a].cat]-co[Q[b].cat]||a-b)}
   const total=secs;
-  EX={battle:opt.battle||null,akbar:opt.akbar||null,pkg:opt.battle?'battle':opt.akbar?'akbar':(opt.pkg||'focus'),qs:order,ans:Array(order.length).fill(null),ragu:Array(order.length).fill(false),t:Array(order.length).fill(0),idx:0,enter:Date.now(),end:Date.now()+total*1000,focus:!!opt.focus,grid:false,freeCek};
+  EX={live:!!opt.live,battle:opt.battle||null,akbar:opt.akbar||null,pkg:opt.battle?'battle':opt.akbar?'akbar':(opt.pkg||'focus'),qs:order,ans:Array(order.length).fill(null),ragu:Array(order.length).fill(false),t:Array(order.length).fill(0),idx:0,enter:Date.now(),end:Date.now()+total*1000,focus:!!opt.focus,grid:false,freeCek};
   EX.tick=setInterval(()=>{const el=$('#timer');if(!EX)return;const left=(EX.end-Date.now())/1000;if(el){el.textContent=mmss(left);el.classList.toggle('low',left<120)}if(left<=0)finishExam(true)},500);
   renderExam();
 }
 function leaveQ(){EX.t[EX.idx]+=(Date.now()-EX.enter)/1000;EX.enter=Date.now()}
 function gotoQ(i){if(i<0||i>=EX.qs.length)return;leaveQ();EX.idx=i;EX.grid=false;renderExam()}
-function pick(k){EX.ans[EX.idx]=EX.ans[EX.idx]===k?null:k;renderExam()}
+function pick(k){EX.ans[EX.idx]=EX.ans[EX.idx]===k?null:k;renderExam();if(EX.live)lvProg()}
 function toggleRagu(){EX.ragu[EX.idx]=!EX.ragu[EX.idx];renderExam()}
 function renderExam(){
   const i=EX.idx,q=Q[EX.qs[i]],left=(EX.end-Date.now())/1000;
   const answered=EX.ans.filter(a=>a!=null).length;
   $('#shell').innerHTML=`<div class="exam-top"><div><div style="font-weight:800">Soal ${i+1} / ${EX.qs.length}</div><div class="small" style="opacity:.75">${answered} terjawab</div></div><div class="sp" style="flex:1"></div><div id="timer" class="timer ${left<120?'low':''}">${mmss(left)}</div></div>
-  <main>
+  <main>${EX.live?`<div id="lvopp" class="lvoppw">${lvOppHTML()}</div>`:''}
    ${EX.grid?`<div class="card"><div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Navigasi soal</h2><button class="btn line" style="padding:6px 12px" onclick="EX.grid=false;renderExam()">Tutup</button></div>
      ${['twk','tiu','tkp'].map(c=>`<div class="small muted" style="font-weight:700;margin:10px 0 6px">${CAT[c].name}</div><div class="qgrid">${EX.qs.map((qi,j)=>Q[qi].cat===c?`<button class="${EX.ragu[j]?'ragu':EX.ans[j]!=null?'done':''} ${j===i?'cur':''}" onclick="gotoQ(${j})">${j+1}</button>`:'').join('')}</div>`).join('')}
      <div class="legend"><span><i style="background:var(--ok)"></i>Terjawab</span><span><i style="background:var(--gold)"></i>Ragu-ragu</span><span><i style="background:#fff;border:1px solid var(--line)"></i>Kosong</span></div></div>`:''}
@@ -5812,14 +5899,14 @@ function finishExam(timeout){
   const h=Object.assign({id:Date.now().toString(36),date:Date.now(),pkg:EX.pkg,qs:EX.qs,ans:EX.ans,ragu:EX.ragu,t:EX.t.map(x=>Math.round(x)),focus:EX.focus,timeout},r);
   EX.qs.forEach((qi,i)=>{if(isGood(Q[qi],EX.ans[i]))markRight(qi);else markWrong(qi)});
   bump('q',EX.ans.filter(a=>a!=null).length);if(EX.pkg==='full'||EX.akbar)bump('full');
-  const bt=EX.battle;if(bt)h.battle=bt;
+  const bt=EX.battle,lv=EX.live;if(bt)h.battle=bt;
   const ak=EX.akbar;if(ak){h.akbar=ak;const e=evList().find(x=>x.id===ak);h.akTitle=e?e.title:'Arena'}
   S.hist.push(h);if(S.hist.length>40)S.hist=S.hist.slice(-40);if(EX.pkg==='cek')S.cekDone=1;if(isTrial()&&!ak&&!bt&&!EX.freeCek){const T=trialT();T.to++;EX.qs.forEach((qi,i)=>{if(i>=TRIAL_LIM.guru&&EX.ans[i]!=null&&!isGood(Q[qi],EX.ans[i]))T.wr++})}save();
   EX=null;go('hasil-'+h.id);
-  if(bt){submitBattle(bt,h).then(st=>btlShareModal(bt,h.total,st))}
+  if(lv)lvDone(h);else if(bt){submitBattle(bt,h).then(st=>btlShareModal(bt,h.total,st))}
   if(ak){submitAkbar(ak,{total:h.total,twk:h.proj.twk,tiu:h.proj.tiu,tkp:h.proj.tkp,pass:h.pass,at:Date.now()}).then(st=>{
     modal(`<h2>${st==='ok'?'Skor terkirim':'Skor tersimpan di perangkat'}</h2><p class="muted">${st==='ok'?'Skormu sudah masuk papan peringkat.':st==='dup'?'Kamu sudah pernah mengirim skor untuk event ini.':'Skor tidak bisa dikirim ke papan peringkat dari tampilan ini (akses tulis tidak tersedia). Hasilmu tetap tersimpan di Riwayat.'}</p><div class="grid2"><button class="btn line" onclick="modal('')">Lihat hasil</button><button class="btn gold" onclick="modal('');go('arena')">Papan peringkat</button></div>`)})}
-  if(timeout)setTimeout(()=>modal(`<h2>Waktu habis</h2><p class="muted">Tryout otomatis diakhiri dan dinilai.</p><button class="btn block" onclick="modal('')">Lihat hasil</button>`),50);
+  if(timeout&&!lv)setTimeout(()=>modal(`<h2>Waktu habis</h2><p class="muted">Tryout otomatis diakhiri dan dinilai.</p><button class="btn block" onclick="modal('')">Lihat hasil</button>`),50);
 }
 
 /* ===================== HASIL ===================== */
