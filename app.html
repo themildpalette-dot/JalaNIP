@@ -6536,7 +6536,9 @@ function trialIngat(paksa){if(!trialMepet())return;const hr=new Date().toLocaleD
  <div class="tlkb"><b>Akses Penuh, sekali bayar selamanya</b>${['Semua paket tryout tanpa batas','Pembahasan guru di semua soal','Latihan per materi tanpa batas','Riwayat dan perkembangan skor'].map(x=>`<span>${ic('check',15,2.4)}${x}</span>`).join('')}
  <div class="tlkp">${trialHrgHTML()}</div>${pr?`<p class="tlpr">${pr}</p>`:''}</div>
  <div class="grid2"><button class="btn line" onclick="modal('')">Nanti saja</button>${wa?`<a class="btn gold" style="text-align:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener" onclick="modal('')">Amankan Akses Penuh</a>`:`<button class="btn gold" onclick="modal('');toast('Hubungi admin untuk membuka Akses Penuh.')">Amankan Akses Penuh</button>`}</div></div>`)}
-function trialWA(){const a=window.JNIP_ACC;return a&&a.wa||''}
+function trialHrg(){return TRIAL_HARGA.habis?TRIAL_HARGA.normal:TRIAL_HARGA.promo}
+function trialWA(){const a=window.JNIP_ACC;if(!a||!a.waNum)return a&&a.wa||'';return waLink(a.waNum)+'?text='+encodeURIComponent(`Halo admin JalanNIP, saya mau BELI Akses Penuh seharga ${trialHrg()} (sekali bayar, selamanya). Username: ${(a.email||'').replace(/^@/,'')}. Mohon kirim QRIS / nomor rekeningnya.`)}
+const PAY_NOTE='Bayar via QRIS, BCA, atau SeaBank lewat WhatsApp admin. Akses dibuka setelah pembayaran diterima.'
 const LOCK_TXT={
  analisis:['Analisis lengkap terkunci','Kamu bisa melihat skor per subtes dan profil kemampuanmu. Dengan Akses Penuh, terbuka juga sub-materi terlemah, analisis jawaban, insight, rencana belajar 2 minggu, dan target skor yang disusun dari hasil tryout-mu.'],
  tryout:['Tryout trial sudah terpakai','Masa trial berisi 1 kali tryout. Dengan Akses Penuh kamu bisa mengerjakan semua paket tryout tanpa batas: SKD Lengkap, Mini, HOTS, dan per subtes.'],
@@ -6549,7 +6551,7 @@ function trialLock(k){const t=LOCK_TXT[k]||LOCK_TXT.tryout,wa=trialWA(),sl=trial
  modal(`<div class="tlk"><div class="tlki">${LOCK_I}</div><h2>${t[0]}</h2><p class="muted">${t[1]}</p>${sl?`<div class="tlsal">${sl} Pembahasan guru menjelaskan langkah demi langkah kenapa jawabanmu salah.</div>`:''}${hr!=null?`<p class="small muted" style="margin:-4px 0 10px">Masa trial tersisa <b>${hr} hari</b>.</p>`:''}
  <div class="tlkb"><b>Akses Penuh, sekali bayar selamanya</b>${['Semua paket tryout tanpa batas','Pembahasan guru di semua soal','Latihan per materi tanpa batas','Simulasi formasi tanpa batas','Riwayat dan perkembangan skor','Analisis kelemahan & rencana belajar 2 minggu'].map(x=>`<span>${ic('check',15,2.4)}${x}</span>`).join('')}
  <div class="tlkp">${trialHrgHTML()}</div></div>
- <div class="grid2"><button class="btn line" onclick="modal('')">Nanti saja</button>${wa?`<a class="btn gold" style="text-align:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Buka Akses Penuh</a>`:`<button class="btn gold" onclick="modal('');toast('Hubungi admin untuk membuka Akses Penuh.')">Buka Akses Penuh</button>`}</div></div>`)}
+ <div class="grid2"><button class="btn line" onclick="modal('')">Nanti saja</button>${wa?`<a class="btn gold" style="text-align:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Beli Akses Penuh · ${trialHrg()}</a>`:`<button class="btn gold" onclick="modal('');toast('Hubungi admin untuk membeli Akses Penuh.')">Beli Akses Penuh · ${trialHrg()}</button>`}</div><p class="small muted" style="margin:10px 0 0;text-align:center">${PAY_NOTE}</p></div>`)}
 function trialExp(qi,a,i){const q=Q[qi];if(isTrial()&&i>=TRIAL_LIM.guru)return `<div class="tlx"><span class="tlxi">${LOCK_I}</span><span class="grow"><b>Pembahasan terkunci di masa trial</b><br><span class="small muted">${a!=null&&!isGood(q,a)&&trialT().wr>=3?`Kamu sudah salah ${trialT().wr} soal tanpa tahu alasannya. `:''}Kunci jawaban sudah ditandai hijau. Pembahasan lengkap terbuka untuk ${TRIAL_LIM.guru} soal pertama.</span></span><button class="btn sm gold" onclick="trialLock('guru')">Buka</button></div>`;
  const w=bahasWait(qi);if(w)return w;
  return `<div class="exp">${esc(q.e)}</div>${guruBtn(qi)}${aiBtn(qi,a)}`}
@@ -6562,7 +6564,7 @@ function pelMsg(f,r){if(r.gagal)return `Skor <b>${r.U}</b> masih di bawah passin
  return `Perkiraan peringkatmu <b>#${fmt(r.rank)}</b> dari ±${fmt(r.lolosPG)} pelamar yang lolos passing grade. Kursinya cuma <b>${fmt(f.kuota)}</b>${r.rank>3*r.k?`, dan yang lanjut ke SKB hanya ${fmt(3*r.k)} orang`:''}.${r.tgt?` Perkiraan skor supaya masuk peringkat kuota: <b>±${r.tgt}</b> (kurang <b>${r.tgt-r.U} poin</b>).`:''}`}
 function incarBox(h){const f=incarF();if(!f||h.akbar)return '';const r=pelHit(f,h.total),[c,st]=pelStat(r),ratio=Math.round(f.peserta/Math.max(1,f.kuota));
  const trial=isTrial(),wa=trial?trialWA():null,hrg=TRIAL_HARGA.habis?TRIAL_HARGA.normal:TRIAL_HARGA.promo;
- const cta=trial?(wa?`<a class="btn gold" style="text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Kejar skornya: Akses Penuh ${hrg}</a>`:`<button class="btn gold" onclick="trialLock('tryout')">Kejar skornya: Akses Penuh ${hrg}</button>`):`<button class="btn" onclick="useScore('${h.id}')">${ic('target',17,2)} Simulasi lengkap</button>`;
+ const cta=trial?(wa?`<a class="btn gold" style="text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Kejar skornya: Beli Akses Penuh ${hrg}</a>`:`<button class="btn gold" onclick="trialLock('tryout')">Kejar skornya: Beli Akses Penuh ${hrg}</button>`):`<button class="btn" onclick="useScore('${h.id}')">${ic('target',17,2)} Simulasi lengkap</button>`;
  return `<div class="incar" id="incarC"><div class="ik">FORMASI INCARANMU</div><h2>${esc(f.jab)}</h2><div class="small muted">${esc(f.inst)}</div>
   <div class="im"><span>Kuota <b>${fmt(f.kuota)}</b></span><span>Pelamar ±<b>${fmt(f.peserta)}</b></span><span>Rasio <b>1 : ${fmt(ratio)}</b></span></div>
   <span class="ist ${c}">${st}</span><p>${pelMsg(f,r)}</p>
@@ -6587,8 +6589,8 @@ function trialOffer(h){if(!isTrial())return '';
   ${(()=>{const n=h.qs.filter((qi,i)=>i>=TRIAL_LIM.guru&&h.ans[i]!=null&&!isGood(Q[qi],h.ans[i])).length;return n?`<p class="tupsal">Di tryout ini kamu salah <b>${n} soal</b> yang pembahasannya masih terkunci.</p>`:''})()}
   <div class="tupb"><span>${ic('check',15,2.4)}Pembahasan guru untuk semua ${h.qs.length} soal tryout ini (sekarang baru ${Math.min(TRIAL_LIM.guru,h.qs.length)} soal)</span><span>${ic('check',15,2.4)}Tryout tanpa batas untuk memantau kenaikan skor</span><span>${ic('check',15,2.4)}Latihan ${CAT[w.c].name} per materi tanpa batas</span></div></div>
   <div class="tupR"><div class="tupp">${TRIAL_HARGA.habis?'':`<s>${TRIAL_HARGA.normal}</s>`}<b>${TRIAL_HARGA.habis?TRIAL_HARGA.normal:TRIAL_HARGA.promo}</b><span>sekali bayar, berlaku selamanya</span></div>
-  ${wa?`<a class="btn gold" style="text-align:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Buka Akses Penuh</a>`:`<button class="btn gold" onclick="trialLock('tryout')">Buka Akses Penuh</button>`}
-  <span class="small muted">Aktivasi lewat WhatsApp admin</span></div></div>`}
+  ${wa?`<a class="btn gold" style="text-align:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Beli Akses Penuh · ${trialHrg()}</a>`:`<button class="btn gold" onclick="trialLock('tryout')">Beli Akses Penuh · ${trialHrg()}</button>`}
+  <span class="small muted">${PAY_NOTE}</span></div></div>`}
 
 function trialRiwayat(){const tr=S.hist.slice().reverse();
  return `<h1 style="margin-bottom:6px">Riwayat</h1><div class="card tlpage"><div class="tlki">${LOCK_I}</div><h2>${LOCK_TXT.riwayat[0]}</h2><p class="muted">${LOCK_TXT.riwayat[1]}</p><button class="btn gold" onclick="trialLock('riwayat')">Buka dengan Akses Penuh</button></div>
