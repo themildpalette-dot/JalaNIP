@@ -933,6 +933,72 @@ body:has(#modal .bg) #fbk{display:none}
 [data-theme=dark] .sken{background:rgba(255,255,255,.03)}[data-theme=dark] .skest{background:#4a3d1f;color:#f6d58c}
 .skb3 button.on{border-color:var(--pri,#1e6fd9);background:var(--pri-soft,#e6f0fd)}.skstrip .skh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .jfull{margin:8px 0 0}.jfull summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--pri,#1e6fd9)}.jfull .jchips{max-height:260px;overflow:auto;margin-top:8px}
+
+/* ===== Hall of Fame & banner pemenang (desain podium) ===== */
+.lw2{position:relative;overflow:hidden;padding-right:96px;box-shadow:0 8px 22px -14px rgba(200,140,10,.55)}
+.lw2t{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:78px;height:78px;display:grid;place-items:center}
+.lw2t i{position:absolute;width:9px;height:4px;border-radius:2px;background:#f2c13a;opacity:.85}
+.hof2{position:relative;overflow:hidden;border-radius:26px;padding:22px 18px 18px;margin-bottom:16px;border:1px solid #d6e2f5;
+ background:repeating-conic-gradient(from 0deg at 50% -8%,rgba(255,255,255,.55) 0 6deg,rgba(255,255,255,0) 6deg 16deg),linear-gradient(180deg,#d9e7fd 0%,#eef4fe 48%,#f7f9fd 100%);box-shadow:0 18px 40px -26px rgba(30,70,140,.45)}
+.hcf{position:absolute;display:block;width:10px;height:5px;border-radius:2px;background:#f4c138;opacity:.9;pointer-events:none}
+svg.hcf{height:auto;background:none;border-radius:0}
+.hof2h{position:relative;text-align:center;margin:6px 0 16px}
+.hof2cr{display:block;width:50px;margin:0 auto -4px}
+.hof2t{display:flex;align-items:center;justify-content:center;gap:8px}
+.hof2t h2{margin:0;font-size:44px;line-height:1.05;font-weight:900;font-style:italic;letter-spacing:-.5px;color:#163a7a;text-shadow:0 2px 0 #fff}
+.hof2t .hl{width:40px;height:68px;flex:none}
+.hl.fl{transform:scaleX(-1)}
+.hof2rb{position:relative;display:inline-block;margin-top:6px;padding:0 26px}
+.hof2rb span{display:block;position:relative;z-index:1;padding:7px 20px;font-weight:700;font-style:italic;font-size:15px;color:#3a2a06;background:linear-gradient(180deg,#ffe58a,#f6c535);box-shadow:0 4px 10px -6px rgba(160,110,0,.6)}
+.hof2rb:before,.hof2rb:after{content:"";position:absolute;top:8px;width:34px;height:100%;background:#e7ad1f}
+.hof2rb:before{left:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
+.hof2rb:after{right:0;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+.hof2w{position:relative;margin-top:6px}
+.hof2d{display:flex;align-items:center;gap:12px;margin:4px 0 26px}
+.hof2d:before,.hof2d:after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,transparent,#8fa6cf)}
+.hof2d:after{background:linear-gradient(90deg,#8fa6cf,transparent)}
+.hof2d span{display:inline-flex;align-items:center;gap:10px;padding:9px 22px;border-radius:99px;background:#dce8fb;border:1px solid #bcd0f1;font-weight:800;font-size:16px;color:#14254a}
+.hof2d svg{color:#1b4fa8}
+.hof2p{position:relative;display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:16px;align-items:end;padding:58px 6px 0}
+.hof2c{display:flex;flex-direction:column;align-items:stretch}
+.hof2k{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border-radius:22px;padding:34px 12px 16px;border:2.5px solid;overflow:visible;z-index:1}
+.hof2c.r1 .hof2k{padding-top:46px;border-color:#f2c54a;background:linear-gradient(180deg,#fff2c4,#fffbea);box-shadow:0 0 0 5px rgba(255,214,90,.25),0 14px 30px -16px rgba(200,140,0,.6)}
+.hof2c.r2 .hof2k{border-color:#a8c0ea;background:linear-gradient(180deg,#e4edfc,#f7faff);box-shadow:0 12px 26px -18px rgba(40,80,160,.5)}
+.hof2c.r3 .hof2k{border-color:#eab9a3;background:linear-gradient(180deg,#fde6dc,#fff7f3);box-shadow:0 12px 26px -18px rgba(170,90,50,.5)}
+.hof2k.me{outline:3px solid #1e6fd9;outline-offset:3px}
+.hof2m{position:absolute;top:-30px;left:50%;transform:translateX(-50%)}
+.hof2c.r1 .hof2m{top:-34px}
+.hof2kc{position:absolute;top:-70px;left:50%;transform:translateX(-50%);width:54px}
+.hof2k .hl{position:absolute;top:32%;width:34px;height:60px;opacity:.55;z-index:-1}
+.hof2k .hl:not(.fl){left:10px}.hof2k .hl.fl{right:10px}
+.hof2k .av{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:800;border:0;width:52px;height:52px;font-size:22px;margin-top:4px;box-shadow:0 4px 10px -4px rgba(0,0,0,.25)}
+.hof2c.r1 .hof2k .av{width:58px;height:58px}
+.hof2n{font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hof2s{font-size:32px;font-weight:900;color:#0f1b2d;line-height:1.1}
+.hof2c.r1 .hof2s{font-size:36px}
+.hof2k .hofh1{font-size:13px;padding:5px 14px}
+.hofh1.sd{background:#3e9a6c}
+.hof2b{height:22px;margin:-10px 8px 0;border-radius:0 0 14px 14px;position:relative}
+.hof2c.r1 .hof2b{height:34px;margin:-12px 0 0;background:linear-gradient(180deg,#f7c843,#d99512);box-shadow:inset 0 3px 0 rgba(255,255,255,.5)}
+.hof2c.r2 .hof2b{background:linear-gradient(180deg,#d4dbe6,#a9b4c6);box-shadow:inset 0 3px 0 rgba(255,255,255,.6)}
+.hof2c.r3 .hof2b{background:linear-gradient(180deg,#efc2ab,#c98564);box-shadow:inset 0 3px 0 rgba(255,255,255,.5)}
+.hof2fl{height:16px;margin:-6px 0 0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(150,180,230,.55),rgba(255,255,255,0) 70%)}
+[data-theme=dark] .hof2{background:repeating-conic-gradient(from 0deg at 50% -8%,rgba(255,255,255,.04) 0 6deg,rgba(255,255,255,0) 6deg 16deg),linear-gradient(180deg,#14223d,#18243a 60%,#152033);border-color:#2a3b5a}
+[data-theme=dark] .hof2t h2{color:#dbe7ff;text-shadow:none}
+[data-theme=dark] .hof2d span{background:#1f3155;border-color:#33507f;color:#e3ecff}
+[data-theme=dark] .hof2d svg{color:#9cc1f2}
+[data-theme=dark] .hof2c.r1 .hof2k{background:linear-gradient(180deg,#3d3214,#2a2412)}
+[data-theme=dark] .hof2c.r2 .hof2k{background:linear-gradient(180deg,#233350,#1c273c)}
+[data-theme=dark] .hof2c.r3 .hof2k{background:linear-gradient(180deg,#3d2a22,#2a201b)}
+[data-theme=dark] .hof2s{color:#f2f5fb}
+@media(max-width:640px){.hof2{padding:16px 8px 14px;border-radius:20px}.hof2t h2{font-size:30px}.hof2t .hl{width:28px;height:48px}.hof2cr{width:40px}
+ .hof2rb{padding:0 18px}.hof2rb span{font-size:12px;padding:6px 10px}.hof2rb:before,.hof2rb:after{width:24px}
+ .hof2d span{font-size:13px;padding:7px 14px}.hof2d{margin-bottom:22px}
+ .hof2p{gap:6px;padding:46px 0 0}.hof2k{padding:28px 4px 10px;border-radius:16px;border-width:2px}.hof2c.r1 .hof2k{padding-top:38px}
+ .hof2k .hl{display:none}.hof2k .av{width:38px;height:38px;font-size:16px}.hof2c.r1 .hof2k .av{width:44px;height:44px}
+ .hof2n{font-size:12.5px}.hof2s{font-size:22px}.hof2c.r1 .hof2s{font-size:26px}.hof2k .hofh1{font-size:10.5px;padding:3px 7px;line-height:1.25}
+ .hof2kc{width:40px;top:-56px}.hof2m{top:-26px}.hof2c.r1 .hof2m{top:-30px}.hof2k .ppmed svg{width:42px;height:42px}
+ .lw2{padding-right:70px;flex-wrap:nowrap;gap:10px}.lw2 .ppmed,.lw2 .ppmed svg{width:42px;height:42px}.lw2t{right:6px;width:60px}.lw2t svg{width:44px;height:44px}}
 </style>
 </head>
 <body>
@@ -2729,14 +2795,28 @@ function ligaView(){const now=Date.now();
  const cta=me<0?`<div class="ppcta"><div class="grow"><b>Kamu belum ikut liga minggu ini</b><br><span class="small">Selesaikan SKD Lengkap sebelum Minggu 23.59 WIB. ${L.length?`Skor tertinggi sementara: <b>${L[0].total}</b>.`:'Belum ada peserta, kesempatan juara terbuka lebar!'}</span></div><button class="btn gold" onclick="go('tryout')">Ikut liga</button></div>`
   :`<div class="ppcta me"><div class="grow"><b>Kamu peringkat #${me+1} liga minggu ini</b><br><span class="small">${me>0?`Kurang ${L[me-1].total-L[me].total} poin untuk menyalip #${me}.`:'Kamu memimpin! Pertahankan sampai Minggu 23.59 WIB.'}</span></div><div class="row" style="gap:8px"><button class="btn line" onclick="shareBest()">📣 Bagikan</button><button class="btn" onclick="go('tryout')">Naikkan skor</button></div></div>`;
  return head+ligaHadiahBox()+cta+(L.length?`<div class="pplist">${L.map(ppRow).join('')}</div>`:'')}
-function hofView(){const H=CLOUD.hof;const head=`<div class="ligah"><div><h2>Hall of Fame</h2><span class="small muted">Juara 1–3 Liga Mingguan dari minggu ke minggu</span></div></div>`;
- if(!H)return head+`<div class="card"><p class="muted" style="margin:0">Memuat…</p></div>`;
- if(!H.length)return head+`<div class="card hofempty">${ppMed(0,64)}<b>Belum ada juara</b><p class="small muted" style="margin:6px 0 12px">Juara Liga pertama (7–13 Des 2026) diumumkan di sini pada Senin, 14 Des 2026. Juara 1 mendapat Akses Penuh gratis.</p><button class="btn gold" onclick="ARV='liga';render()">Lihat Liga Mingguan</button></div>`;
+function hofLaurel(c,flip){const P=[[33,72],[14,64],[5,40],[13,10]],B=(t,k)=>(1-t)**3*P[0][k]+3*(1-t)**2*t*P[1][k]+3*(1-t)*t*t*P[2][k]+t**3*P[3][k],D=(t,k)=>3*(1-t)**2*(P[1][k]-P[0][k])+6*(1-t)*t*(P[2][k]-P[1][k])+3*t*t*(P[3][k]-P[2][k]);let g='';
+ for(let n=0;n<7;n++){const t=.12+n*.13,x=B(t,0),y=B(t,1),a=Math.atan2(D(t,1),D(t,0))*180/Math.PI,sd=n%2?1:-1,r=a+90+sd*-38,ox=x+Math.cos((a+sd*90)*Math.PI/180)*5,oy=y+Math.sin((a+sd*90)*Math.PI/180)*5;g+=`<ellipse cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" rx="3.6" ry="8" transform="rotate(${r.toFixed(0)} ${ox.toFixed(1)} ${oy.toFixed(1)})" fill="${c}"/>`}
+ return `<svg class="hl${flip?' fl':''}" viewBox="0 0 44 76" aria-hidden="true"><path d="M33 72C14 64 5 40 13 10" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>${g}<ellipse cx="13" cy="6" rx="3.6" ry="7" fill="${c}"/></svg>`}
+const HOF_CROWN=`<svg viewBox="0 0 64 44" aria-hidden="true"><defs><linearGradient id="hcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a816"/></linearGradient></defs><path d="M6 36 3 10l15 12 14-19 14 19 15-12-3 26z" fill="url(#hcg)" stroke="#d98e0b" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="34" width="52" height="7" rx="3" fill="#f2b21b" stroke="#d98e0b" stroke-width="2"/><circle cx="3" cy="10" r="3" fill="#ffd34d"/><circle cx="32" cy="3" r="3" fill="#ffd34d"/><circle cx="61" cy="10" r="3" fill="#ffd34d"/><circle cx="32" cy="24" r="3.4" fill="#fff6d6"/></svg>`;
+const HOF_CAL=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.6"/></svg>`;
+function hofConf(){const P=[[6,30,0],[3,47,1],[3,74,0],[17,40,0],[90,36,1],[95,58,0],[84,50,0],[97,80,0],[22,64,0],[78,70,0],[48,92,0]];
+ return P.map(([x,y,c],k)=>c?`<svg class="hcf" style="left:${x}%;top:${y}%;width:34px" viewBox="0 0 40 20"><path d="M2 14c8-14 14 8 22-4s12-4 14-6" fill="none" stroke="#f6c33b" stroke-width="4" stroke-linecap="round"/></svg>`:`<i class="hcf" style="left:${x}%;top:${y}%;transform:rotate(${(k*47)%180}deg)"></i>`).join('')}
+function hofView(){const H=CLOUD.hof;
+ const head=`<div class="hof2h"><span class="hof2cr">${HOF_CROWN}</span><div class="hof2t">${hofLaurel('#e9b420')}<h2>Hall of Fame</h2>${hofLaurel('#e9b420',1)}</div><div class="hof2rb"><span>Juara 1–3 Liga Mingguan dari minggu ke minggu</span></div></div>`;
+ const wrap=b=>`<div class="hof2">${hofConf()}${head}${b}</div>`;
+ if(!H)return wrap(`<p class="muted" style="text-align:center;margin:10px 0 0">Memuat…</p>`);
+ if(!H.length)return wrap(`<div class="hofempty">${ppMed(0,64)}<b>Belum ada juara</b><p class="small muted" style="margin:6px 0 12px">Juara Liga pertama (7–13 Des 2026) diumumkan di sini pada Senin, 14 Des 2026. Juara 1 mendapat Akses Penuh gratis.</p><button class="btn gold" onclick="ARV='liga';render()">Lihat Liga Mingguan</button></div>`);
  const W={};H.forEach(x=>{(W[x.minggu]=W[x.minggu]||[]).push(x)});
- return head+Object.keys(W).sort().reverse().map(k=>{const ws=Date.parse(k+'T00:00:00+07:00'),L=W[k].sort((a,b)=>a.peringkat-b.peringkat);const ord=[L[1],L[0],L[2]].filter(Boolean);
-  return `<div class="hofw"><div class="hofh"><b>Minggu ${tglW(ws)} – ${tglW(ws+6*864e5,{year:'numeric'})}</b></div><div class="hofp">${ord.map(x=>`<div class="hofc r${x.peringkat}${x.saya?' me':''}">${ppMed(x.peringkat-1,x.peringkat===1?62:50)}${avatar(x.nama)}<b>${esc(x.nama)}${x.saya?' <span class="ppyou">Kamu</span>':''}</b><span class="ppt">${x.total}</span>${papanFor(x.fid)||''}${x.hadiah==='diberikan'?'<span class="hofh1">🎁 Dapat Akses Penuh</span>':x.hadiah==='menunggu'?'<span class="hofh1">🎁 Hadiah: Akses Penuh</span>':x.hadiah==='sudah_akses'?'<span class="hofh1" style="opacity:.75">Sudah Akses Penuh</span>':''}</div>`).join('')}</div>${(()=>{const pn=L.find(x=>x.peringkat>3&&x.hadiah==='diberikan');return pn?`<div class="small muted" style="text-align:center;margin-top:8px">Juara 1–3 sudah punya Akses Penuh, jadi hadiah dialihkan ke <b>${esc(pn.nama)}</b> (peringkat #${pn.peringkat}, skor ${pn.total}).</div>`:''})()}</div>`}).join('')}
+ const lc={1:'#f3c94f',2:'#b7c6dc',3:'#eab9a3'};
+ return wrap(Object.keys(W).sort().reverse().map(k=>{const ws=Date.parse(k+'T00:00:00+07:00'),L=W[k].sort((a,b)=>a.peringkat-b.peringkat);const ord=[L[1],L[0],L[2]].filter(x=>x&&x.peringkat<=3);
+  const badge=x=>x.hadiah==='diberikan'?'<span class="hofh1">🎁 Dapat Akses Penuh</span>':x.hadiah==='menunggu'?'<span class="hofh1">🎁 Hadiah: Akses Penuh</span>':x.hadiah==='sudah_akses'?'<span class="hofh1 sd">Sudah Akses Penuh</span>':'';
+  const pn=L.find(x=>x.peringkat>3&&x.hadiah==='diberikan');
+  return `<div class="hof2w"><div class="hof2d"><span>${HOF_CAL}Minggu ${tglW(ws)} – ${tglW(ws+6*864e5,{year:'numeric'})}</span></div>
+   <div class="hof2p">${ord.map(x=>`<div class="hof2c r${x.peringkat}"><div class="hof2k${x.saya?' me':''}">${x.peringkat===1?`<span class="hof2kc">${HOF_CROWN}</span>`:''}<span class="hof2m">${ppMed(x.peringkat-1,x.peringkat===1?58:48)}</span>${hofLaurel(lc[x.peringkat])}${hofLaurel(lc[x.peringkat],1)}${avatar(x.nama)}<b class="hof2n">${esc(x.nama)}${x.saya?' <span class="ppyou">Kamu</span>':''}</b><span class="hof2s">${x.total}</span>${papanFor(x.fid)||''}${badge(x)}</div><div class="hof2b"></div></div>`).join('')}</div><div class="hof2fl"></div>
+   ${pn?`<div class="small muted" style="text-align:center;margin-top:10px;position:relative">Juara 1–3 sudah punya Akses Penuh, jadi hadiah dialihkan ke <b>${esc(pn.nama)}</b> (peringkat #${pn.peringkat}, skor ${pn.total}).</div>`:''}</div>`}).join(''))}
 function ligaWin(){const g=(CLOUD.hof||[]).find(x=>x.saya&&x.hadiah==='diberikan'&&Date.now()-Date.parse(x.minggu+'T00:00:00+07:00')<21*864e5);
- if(g){const gs=Date.parse(g.minggu+'T00:00:00+07:00');return `<div class="ligawin">${ppMed(g.peringkat<=3?g.peringkat-1:0,56)}<div class="grow"><b>Selamat, kamu pemenang Liga Mingguan!</b><br><span class="small">Minggu ${tglW(gs)} – ${tglW(gs+6*864e5)} dengan skor ${g.total} (peringkat #${g.peringkat}). Akses Penuh sudah aktif di akunmu.</span></div></div>`}
+ if(g){const gs=Date.parse(g.minggu+'T00:00:00+07:00');return `<div class="ligawin lw2">${ppMed(g.peringkat<=3?g.peringkat-1:0,56)}<div class="grow"><b>Selamat, kamu pemenang Liga Mingguan!</b><br><span class="small">Minggu ${tglW(gs)} – ${tglW(gs+6*864e5)} dengan skor ${g.total} (peringkat #${g.peringkat}). Akses Penuh sudah aktif di akunmu.</span></div><span class="lw2t" aria-hidden="true"><i style="left:4px;top:14px"></i><i style="left:20px;top:52px;transform:rotate(60deg)"></i><i style="right:4px;top:8px;transform:rotate(-30deg)"></i><i style="right:10px;top:60px"></i><svg viewBox="0 0 64 64" width="58" height="58"><defs><linearGradient id="lwtg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#e9a513"/></linearGradient></defs><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="url(#lwtg)"/><path d="M18 12H9a9 9 0 0 0 10 12M46 12h9a9 9 0 0 1-10 12" fill="none" stroke="#e9a513" stroke-width="3.4"/><rect x="29" y="35" width="6" height="10" fill="#e9a513"/><rect x="20" y="45" width="24" height="5" rx="2" fill="#d48f0d"/><rect x="16" y="50" width="32" height="7" rx="2.5" fill="#b9780a"/><path d="M24 12v10" stroke="#fff6cc" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg></span></div>`}
  const w=(CLOUD.hof||[]).find(x=>x.saya&&x.peringkat===1&&x.hadiah==='menunggu');if(!w)return '';
  const a=window.JNIP_ACC||{},ws=Date.parse(w.minggu+'T00:00:00+07:00'),un=(a.email||'').replace(/^@/,''),num=a.waNum;
  const href=num?waLink(num)+'?text='+encodeURIComponent(`Halo admin JalanNIP, saya juara 1 Liga Mingguan (${tglW(ws)} – ${tglW(ws+6*864e5,{year:'numeric'})}) dengan skor ${w.total}. Username: ${un}. Saya mau klaim Akses Penuh gratis.`):'';
