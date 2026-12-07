@@ -2718,7 +2718,9 @@ function shareInfo(h){const o={};
  const pp=(CLOUD.papan||[]).findIndex(x=>x.saya);if(pp>=0)o.papan={rank:pp+1,of:CLOUD.papan.length};
  return o}
 function shareCaption(h,o){const site='jalanip.site';
- if(h.battle)return `Aku dapat ${h.total} di Battle SKD JalanNIP (30 soal). Berani adu skor? Kerjakan soal yang sama di sini: ${btlLink(h.battle)}`;
+ if(h.battle){const bt=o.bt,sk=bt?bt.skor:[],me=bt?bt.me:-1,op=sk.find((x,i)=>i!==me),n=h.qs.length;
+  const vs=op&&me>=0?(me===0?(op.total===h.total?`Seri ${h.total} vs ${op.total} lawan ${op.nama}`:`Aku menang ${h.total} vs ${op.total} lawan ${op.nama}`):`Skorku ${h.total}, peringkat ${me+1} dari ${sk.length}`):`Aku dapat ${h.total}`;
+  return `${vs} di Battle SKD JalanNIP (${n} soal)!`+(bt&&(bt.live||bt.exp)?` Ayo battle juga di ${site}`:` Berani adu skor? Kerjakan soal yang sama di sini: ${btlLink(h.battle)}`)}
  return `Skor tryout SKD-ku ${h.total}/550${h.pass?', lolos passing grade':''}${o.f?` · incaranku ${o.f.jab}`:''}. Kamu berapa? Coba tryout SKD gratis di ${site} #CPNS2026 #TryoutCPNS #SKDCPNS`}
 function wrapTxt(g,t,maxW){const w=String(t).split(' ');const L=[];let cur='';w.forEach(x=>{const n=cur?cur+' '+x:x;if(g.measureText(n).width>maxW&&cur){L.push(cur);cur=x}else cur=n});if(cur)L.push(cur);return L}
 function cvIcon(g,k,x,y,sz,col){g.save();g.translate(x,y);const u=sz/40;g.scale(u,u);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=3.2;g.lineCap='round';g.lineJoin='round';g.beginPath();
@@ -2735,6 +2737,9 @@ function cvSpark(g,x,y,r,a0,n){g.save();g.strokeStyle='#ffd24d';g.lineWidth=7;g.
 function cvCrown(g,x,y,w){g.save();g.translate(x,y);g.rotate(-.35);const h=w*.62;const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#ffe27a');gr.addColorStop(1,'#f2b705');g.fillStyle=gr;g.strokeStyle='#c98a00';g.lineWidth=4;g.beginPath();g.moveTo(0,h);g.lineTo(0,h*.25);g.lineTo(w*.28,h*.6);g.lineTo(w*.5,0);g.lineTo(w*.72,h*.6);g.lineTo(w,h*.25);g.lineTo(w,h);g.closePath();g.fill();g.stroke();[0,w*.5,w].forEach((cx,i)=>{g.beginPath();g.arc(cx,i===1?0:h*.25,w*.07,0,7);g.fill();g.stroke()});g.restore()}
 async function shareCard(id,extra){
   const h=S.hist.find(x=>x.id===id);if(!h)return;const o=shareInfo(h);const BT=!!h.battle;
+  if(BT){try{const sb=SBX();if(sb){const q=Promise.all([sb.from('battle').select('*').eq('kode',h.battle).maybeSingle(),sb.from('battle_skor').select('*').eq('kode',h.battle)]);const r=await Promise.race([q,new Promise(z=>setTimeout(()=>z(null),4000))]);
+   if(r){const b=r[0].data,sk=(r[1].data||[]).sort((x,y)=>y.total-x.total||Date.parse(x.created_at)-Date.parse(y.created_at));o.bt={live:lvIsLive(b),exp:b?Date.now()>Date.parse(b.berakhir):true,skor:sk,me:sk.findIndex(x=>x.user_id===CLOUD.uid)}}}}catch(e){}
+   if(!o.bt)o.bt={skor:[{nama:btlNama(),total:h.total,user_id:CLOUD.uid}],me:0,exp:false}}
   try{await Promise.race([Promise.all([document.fonts.load("700 60px Caveat"),document.fonts.load("italic 800 60px 'Plus Jakarta Sans'"),document.fonts.ready]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const g=cv.getContext('2d');const F_="'Plus Jakarta Sans',system-ui,sans-serif",NV='#10245e';
   // latar
@@ -2749,7 +2754,7 @@ async function shareCard(id,extra){
   const tg=BT?['Hasil','Battle SKD-ku!']:['Cek Kesiapan','SKD-mu!'];const tsc=Math.min(1,340/Math.max(g.measureText(tg[0]).width,g.measureText(tg[1]).width));g.scale(tsc,tsc);g.fillText(tg[0],-10,0);g.fillText(tg[1],10,58);
   g.strokeStyle='#ffd24d';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(-90,82);g.quadraticCurveTo(20,66,120,74);g.stroke();g.restore();
   // pill judul
-  g.font=`700 40px ${F_}`;const ttl=BT?'⚔️  Battle SKD · 30 Soal':(extra&&extra.title?extra.title:(h.pkg==='full'?'📄  Tryout SKD Lengkap · 110 Soal':((PKG[h.pkg]||{name:'Tryout SKD'}).name)));
+  g.font=`700 40px ${F_}`;const ttl=BT?`${o.bt.live?'⚡  Battle Live':'⚔️  Battle SKD'} · ${h.qs.length} Soal`:(extra&&extra.title?extra.title:(h.pkg==='full'?'📄  Tryout SKD Lengkap · 110 Soal':((PKG[h.pkg]||{name:'Tryout SKD'}).name)));
   const tW=g.measureText(ttl).width+90;g.fillStyle='rgba(255,255,255,.14)';rr(g,540-tW/2,212,tW,82,41);g.fill();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=3;g.stroke();g.fillStyle='#fff';g.textAlign='center';g.fillText(ttl,540,267);
   // kotak skor
   g.save();g.translate(445,470);g.rotate(-.035);g.shadowColor='rgba(10,30,90,.35)';g.shadowBlur=40;g.shadowOffsetY=14;g.fillStyle='#f4f8ff';rr(g,-300,-140,600,270,60);g.fill();g.shadowColor='transparent';g.strokeStyle='#fff';g.lineWidth=6;g.stroke();
@@ -2769,9 +2774,17 @@ async function shareCard(id,extra){
   const card=(y,hh)=>{g.save();g.shadowColor='rgba(10,30,90,.25)';g.shadowBlur=26;g.fillStyle='rgba(245,249,255,.97)';rr(g,48,y,470,hh,40);g.fill();g.restore()};
   const pillY=(y,txt)=>{g.save();g.shadowColor='rgba(10,30,90,.25)';g.shadowBlur=20;const yg=g.createLinearGradient(0,y,0,y+92);yg.addColorStop(0,'#ffe15a');yg.addColorStop(1,'#ffc928');g.fillStyle=yg;rr(g,48,y,470,92,46);g.fill();g.restore();cvIcon(g,'trophy',80,y+22,48,NV);g.fillStyle=NV;g.font=`800 40px ${F_}`;g.textAlign='left';g.fillText(txt,145,y+60)};
   let by=1135;g.textAlign='left';
-  if(BT){card(by,370);g.fillStyle=NV;g.font=`800 44px ${F_}`;wrapTxt(g,'Berani adu skor denganku?',400).forEach((t,i)=>g.fillText(t,85,by+70+i*52));
-   g.font=`600 31px ${F_}`;g.fillStyle='#33457a';wrapTxt(g,'Masuk Arena → Battle, lalu ketik kode:',400).forEach((t,i)=>g.fillText(t,85,by+190+i*40));
-   g.save();g.fillStyle='#ffd24d';rr(g,80,by+260,400,86,20);g.fill();g.setLineDash([10,8]);g.strokeStyle='#d39b00';g.lineWidth=4;g.stroke();g.restore();g.fillStyle=NV;g.font=`800 58px ${F_}`;g.fillText(h.battle,108,by+323);cvIcon(g,'copy',418,by+282,44,NV);}
+  if(BT){const sk=o.bt.skor,mi=o.bt.me,code=!o.bt.live&&!o.bt.exp;let rows=sk.slice(0,3).map((x,i)=>[x,i]);if(mi>=3)rows=[...sk.slice(0,2).map((x,i)=>[x,i]),[sk[mi],mi]];
+   const one=sk.length<2;if(one)rows.push([null,1]);const hh=136+rows.length*76+(code?118:8);card(by,hh);
+   const res=one?'Menunggu lawan…':mi===0?(sk[1]&&sk[1].total===sk[0].total?'Hasilnya seri!':'Aku juara battle!'):`Aku peringkat ${mi+1} dari ${sk.length}`;
+   g.fillStyle='#e5484d';g.font=`700 30px ${F_}`;g.textAlign='left';g.fillText(o.bt.live?'Hasil Battle Live':'Papan Battle',82,by+56);g.fillStyle=NV;g.font=`800 38px ${F_}`;g.fillText(res,82,by+96);
+   let y=by+124;rows.forEach(([x,i])=>{const me=x&&i===mi;if(me){g.fillStyle='#dceaff';rr(g,66,y,434,66,20);g.fill()}
+    if(!x){g.fillStyle='#c8d3e3';g.beginPath();g.arc(112,y+33,24,0,7);g.fill();g.fillStyle='#fff';g.font=`800 28px ${F_}`;g.textAlign='center';g.fillText('?',112,y+43);g.textAlign='left';g.fillStyle='#7586a8';g.font=`700 32px ${F_}`;g.fillText('Lawan belum selesai',150,y+44);y+=76;return}
+    const nm=String(x.nama||'Peserta');let hc=0;for(const c of nm)hc=(hc*31+c.charCodeAt(0))>>>0;g.fillStyle=AVC[hc%AVC.length];g.beginPath();g.arc(112,y+33,26,0,7);g.fill();g.fillStyle='#fff';g.font=`800 28px ${F_}`;g.textAlign='center';g.fillText((nm[0]||'?').toUpperCase(),112,y+43);
+    if(i===0&&!one)cvCrown(g,128,y-8,30);
+    g.textAlign='left';g.fillStyle=NV;g.font=`${me?800:700} 31px ${F_}`;let t=(i+1)+'. '+nm;while(g.measureText(t).width>232&&t.length>4)t=t.slice(0,-2)+'…';g.fillText(t,150,y+44);
+    g.textAlign='right';g.font=`italic 800 44px ${F_}`;g.fillText(String(x.total),482,y+48);g.textAlign='left';y+=76});
+   if(code){g.fillStyle='#33457a';g.font=`600 28px ${F_}`;g.fillText('Tantang aku, kode battle:',82,y+30);g.save();g.fillStyle='#ffd24d';rr(g,80,y+44,400,62,18);g.fill();g.setLineDash([10,8]);g.strokeStyle='#d39b00';g.lineWidth=4;g.stroke();g.restore();g.fillStyle=NV;g.font=`800 44px ${F_}`;g.fillText(h.battle,106,y+94);cvIcon(g,'copy',428,y+60,38,NV)}}
   else{if(o.f){g.font=`800 40px ${F_}`;const JL=wrapTxt(g,o.f.jab,400).slice(0,3);const hh=200+JL.length*48;card(by,hh);
     cvIcon(g,'target',82,by+30,34,'#e5484d');g.fillStyle='#e5484d';g.font=`700 30px ${F_}`;g.fillText('Incaranku',128,by+58);
     g.fillStyle=NV;g.font=`800 40px ${F_}`;JL.forEach((t,i)=>g.fillText(t,82,by+112+i*48));const dy=by+112+JL.length*48-14;
