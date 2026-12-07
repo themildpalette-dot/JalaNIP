@@ -858,6 +858,11 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .btlin{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(110deg,#0f2f6b,#1c4fb8);color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:14px}.btlin h2{color:#fff;margin:0}
 .btlst{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.btlst span{display:flex;gap:6px;align-items:center}.btlst b{width:22px;height:22px;border-radius:50%;background:#ffd24d;color:#0f2147;display:grid;place-items:center;font-size:12px}
 .btlc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}.btlc.open{border:2px solid #f2b705;box-shadow:0 10px 24px rgba(242,183,5,.15)}.btlc h3{margin:8px 0 8px;font-size:17px}
+.lvn.two{grid-template-columns:repeat(2,1fr)}.lvn .btn.on{border:2px solid #1e6fd9;background:rgba(30,111,217,.08);color:#1e6fd9}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:12px}
+.lvres{margin-top:12px;max-height:46vh;overflow:auto}.lvrr{display:flex;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);flex-wrap:wrap}.lvrr.me{background:rgba(30,111,217,.07);border-radius:10px}.lvrr.wait{opacity:.6}
+.lvrr .n{width:24px;text-align:center;font-weight:800}.lvrr .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;margin:0;font-size:14px}.lvrr>b.grow{flex:1;min-width:0}.lvt2{font-size:22px;font-weight:900;min-width:48px;text-align:right}
+.lvoppw .lvopp+.lvopp{margin-top:8px}
 .lvbtns{display:flex;flex-direction:column;gap:8px}.btlin .lvalt{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
 .lvn{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lvn .btn{display:flex;flex-direction:column;gap:2px;padding:14px 8px}.lvn .btn span{font-size:12px;font-weight:600;opacity:.7}
 .lvvs{display:flex;align-items:stretch;gap:10px;margin-top:12px}.lvvs>span{align-self:center;font-weight:900;color:#d39b00;font-size:18px}
@@ -2719,7 +2724,7 @@ function shareInfo(h){const o={};
  return o}
 function shareCaption(h,o){const site='jalanip.site';
  if(h.battle){const bt=o.bt,sk=bt?bt.skor:[],me=bt?bt.me:-1,op=sk.find((x,i)=>i!==me),n=h.qs.length;
-  const vs=op&&me>=0?(me===0?(op.total===h.total?`Seri ${h.total} vs ${op.total} lawan ${op.nama}`:`Aku menang ${h.total} vs ${op.total} lawan ${op.nama}`):`Skorku ${h.total}, peringkat ${me+1} dari ${sk.length}`):`Aku dapat ${h.total}`;
+  const vs=sk.length>2&&me>=0?(me===0?`Aku juara battle dari ${sk.length} pemain dengan skor ${h.total}`:`Skorku ${h.total}, peringkat ${me+1} dari ${sk.length} pemain`):op&&me>=0?(me===0?(op.total===h.total?`Seri ${h.total} vs ${op.total} lawan ${op.nama}`:`Aku menang ${h.total} vs ${op.total} lawan ${op.nama}`):`Skorku ${h.total}, peringkat ${me+1} dari ${sk.length}`):`Aku dapat ${h.total}`;
   return `${vs} di Battle SKD JalanNIP (${n} soal)!`+(bt&&(bt.live||bt.exp)?` Ayo battle juga di ${site}`:` Berani adu skor? Kerjakan soal yang sama di sini: ${btlLink(h.battle)}`)}
  return `Skor tryout SKD-ku ${h.total}/550${h.pass?', lolos passing grade':''}${o.f?` · incaranku ${o.f.jab}`:''}. Kamu berapa? Coba tryout SKD gratis di ${site} #CPNS2026 #TryoutCPNS #SKDCPNS`}
 function wrapTxt(g,t,maxW){const w=String(t).split(' ');const L=[];let cur='';w.forEach(x=>{const n=cur?cur+' '+x:x;if(g.measureText(n).width>maxW&&cur){L.push(cur);cur=x}else cur=n});if(cur)L.push(cur);return L}
@@ -2939,7 +2944,7 @@ async function btlMine(){const sb=SBX(),uid=CLOUD.uid;if(!sb||!uid||BTL.busy)ret
   if(!ks.length)BTL.mine=[];else{const [{data:bs},{data:sk}]=await Promise.all([sb.from('battle').select('*').in('kode',ks),sb.from('battle_skor').select('*').in('kode',ks)]);
    BTL.mine=(bs||[]).map(x=>Object.assign({},x,{skor:(sk||[]).filter(s=>s.kode===x.kode).sort((p,q)=>q.total-p.total)})).sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at))}}
  catch(e){BTL.mine=[]}BTL.busy=false;if(cur()==='arena')rvRe()}
-function btlKode(){const el=$('#btlK');const k=((el&&el.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==6){toast('Kode battle terdiri dari 6 huruf/angka.');return}btlOpen(k)}
+function btlKode(){const el=$('#btlK');const k=((el&&el.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==6){toast('Kode battle terdiri dari 6 huruf/angka.');return}lvJoin(k)}
 function btlOpen(k){BTL.open=k;BTL.cur=null;ARV='battle';if(cur()==='arena')rvRe();else go('arena');btlLoad(k)}
 function btlNew(){if(!Q.length){toast('Soal masih dimuat, coba sebentar lagi.');return}
  if(isTrial()&&(S.btlMade||0)>=1){modal(`<h2>Batas tantangan trial</h2><p class="muted">Akun trial bisa membuat 1 tantangan. Kamu tetap bisa menerima tantangan dari teman tanpa batas.</p><div class="grid2"><button class="btn line" onclick="modal('')">Tutup</button><button class="btn gold" onclick="modal('');trialLock('tryout')">Akses Penuh</button></div>`);return}
@@ -2967,74 +2972,86 @@ function btlCard(b,open){if(!b)return `<div class="card"><p class="muted" style=
   <div class="btlb">${btlBoard(b)}</div>
   ${done&&!exp&&!lvIsLive(b)?`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btn gold sm" style="text-decoration:none" href="${esc(btlWA(b.kode,mine?mine.total:''))}" target="_blank" rel="noopener">Tantang teman lain via WA</a><button class="btn line sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${btlLink(b.kode)}');toast('Link disalin')">Salin link</button></div>`:''}</div>`}
 function battleView(){if(BTL.mine===null)setTimeout(btlMine,0);if(BTL.open&&(!BTL.cur||BTL.cur.kode!==BTL.open))setTimeout(()=>btlLoad(BTL.open),0);
- const intro=`<div class="btlin"><div class="grow"><h2>Battle Latihan</h2><p class="small" style="margin:4px 0 12px">Main bareng secara live, atau kirim tantangan 30 soal yang bisa dikerjakan kapan saja. Soalnya sama, skornya diadu.</p><div class="btlst"><span><b>1</b>Ajak teman</span><span><b>2</b>Kerjakan soal yang sama</span><span><b>3</b>Adu skor</span></div></div><div class="lvbtns"><button class="btn gold" onclick="lvNew()">⚡ Battle Live 1 lawan 1</button><button class="btn line lvalt" onclick="btlNew()">${ic('swords',18,2)} Tantangan lewat link</button></div></div>`;
- const kode=`<div class="btlcode"><b>Punya kode battle dari teman?</b><div class="row" style="gap:8px;flex-wrap:nowrap;margin-top:8px"><input id="btlK" maxlength="6" placeholder="Contoh: K7X2QP" style="text-transform:uppercase;letter-spacing:2px;font-weight:700" onkeydown="if(event.key==='Enter')btlKode()"><button class="btn" style="flex:none" onclick="btlKode()">Buka</button></div></div>`;
+ const intro=`<div class="btlin"><div class="grow"><h2>Battle Latihan</h2><p class="small" style="margin:4px 0 12px">Main bareng secara real-time: 1 lawan 1 atau room grup sampai 5 orang. Semua mulai bersamaan, soalnya sama, skornya diadu.</p><div class="btlst"><span><b>1</b>Buat room &amp; ajak teman</span><span><b>2</b>Mulai bersamaan</span><span><b>3</b>Adu skor</span></div></div><button class="btn gold" onclick="lvNew()">⚡ Buat room battle</button></div>`;
+ const kode=`<div class="btlcode"><b>Punya kode room dari teman?</b><div class="row" style="gap:8px;flex-wrap:nowrap;margin-top:8px"><input id="btlK" maxlength="6" placeholder="Contoh: K7X2QP" style="text-transform:uppercase;letter-spacing:2px;font-weight:700" onkeydown="if(event.key==='Enter')btlKode()"><button class="btn" style="flex:none" onclick="btlKode()">Buka</button></div></div>`;
  const open=BTL.open?btlCard(BTL.cur&&BTL.cur.kode===BTL.open?BTL.cur:null,1):'';
- const list=BTL.mine===null?'<p class="small muted">Memuat tantanganmu…</p>':BTL.mine.filter(b=>b.kode!==BTL.open).map(b=>btlCard(b)).join('')||(open?'':'<div class="card"><p class="muted" style="margin:0">Belum ada tantangan. Buat satu dan kirim ke temanmu!</p></div>');
- return intro+lvLobby()+kode+open+`<div class="arsec" style="margin-top:16px"><h2>Tantanganku</h2></div>`+list}
-/* ---- Battle Live 1 lawan 1 (real-time, Des 2026) ---- */
-const LV_SEC=60; // detik per soal, sama untuk kedua pemain
-let BLV=null; // {k,role,ch,n,qs,phase:'lobby'|'count'|'play'|'wait'|'done',opp:{nama,on,prog,done},full,startAt}
+ const list=BTL.mine===null?'<p class="small muted">Memuat tantanganmu…</p>':BTL.mine.filter(b=>b.kode!==BTL.open).map(b=>btlCard(b)).join('')||(open?'':'<div class="card"><p class="muted" style="margin:0">Belum ada battle. Buat room dan ajak temanmu!</p></div>');
+ return intro+lvLobby()+kode+open+`<div class="arsec" style="margin-top:16px"><h2>Riwayat battle</h2></div>`+list}
+/* ---- Battle Live real-time: 1 lawan 1 atau room grup maks 5 orang (Des 2026) ---- */
+const LV_SEC=60; // detik per soal, sama untuk semua pemain
+let BLV=null; // {k,role,ch,n,qs,max,phase:'load'|'lobby'|'count'|'play'|'wait'|'done'|'err',pl:{uid:{nama,prog,done,on,t}},ps:[uid peserta saat mulai]}
+let LVC={max:2,n:10};
 const lvIsLive=b=>b&&b.berakhir&&b.created_at&&(Date.parse(b.berakhir)-Date.parse(b.created_at))<864e5;
 function lvLink(k){return location.origin+location.pathname+'?daftar#live-'+k}
-function lvWA(k){return 'https://wa.me/?text='+encodeURIComponent(`Ayo battle SKD live 1 lawan 1 di JalanNIP! Kita kerjakan soal yang sama bareng-bareng, skor dibuka di akhir. Masuk room: ${lvLink(k)}`)}
+function lvWA(k){const g=BLV&&BLV.max>2;return 'https://wa.me/?text='+encodeURIComponent(`Ayo battle SKD live${g?' bareng (maks '+BLV.max+' orang)':' 1 lawan 1'} di JalanNIP! Kita kerjakan soal yang sama bersamaan, skor dibuka di akhir. Masuk room: ${lvLink(k)} (kode ${k})`)}
 function lvSplit(n){const a=Math.ceil(n/3),b=Math.round((n-a)/2);return {twk:a,tiu:b,tkp:n-a-b}}
-function lvNew(){if(isTrial()&&(S.btlMade||0)>=1){btlNew();return}
- modal(`<h2>Battle Live 1 lawan 1</h2><p class="muted">Kamu dan temanmu masuk ke satu room, mulai bersamaan, dan mengerjakan soal yang sama. Selama mengerjakan kalian hanya melihat progres lawan. Skor dibuka setelah keduanya selesai.</p>
- <div class="small" style="font-weight:700;margin:4px 0 8px">Pilih jumlah soal</div>
- <div class="lvn">${[10,20,30].map(n=>`<button class="btn line" onclick="modal('');lvCreate(${n})"><b>${n} soal</b><span>${n} menit</span></button>`).join('')}</div>
- <button class="btn line block" style="margin-top:12px" onclick="modal('')">Batal</button>`)}
-async function lvCreate(n){const sb=SBX();if(!sb){toast('Koneksi ke server belum siap.');return}if(!Q.length){toast('Soal masih dimuat, coba sebentar lagi.');return}
+function lvNew(){if(isTrial()&&(S.btlMade||0)>=1){modal(`<h2>Batas room akun trial</h2><p class="muted">Akun trial bisa membuat 1 room battle. Kamu tetap bisa ikut room buatan teman tanpa batas.</p><div class="grid2"><button class="btn line" onclick="modal('')">Tutup</button><button class="btn gold" onclick="modal('');trialLock('tryout')">Akses Penuh</button></div>`);return}
+ const opt=(k,v,t,sub)=>`<button class="btn line${LVC[k]===v?' on':''}" onclick="LVC.${k}=${v};lvNew()"><b>${t}</b><span>${sub}</span></button>`;
+ modal(`<h2>Buat room Battle Live</h2><p class="muted">Semua pemain masuk room, mulai bersamaan, dan mengerjakan soal yang sama. Selama mengerjakan hanya progres yang terlihat. Skor dibuka setelah semua selesai.</p>
+ <div class="small" style="font-weight:700;margin:4px 0 8px">Jumlah pemain</div>
+ <div class="lvn two">${opt('max',2,'1 lawan 1','2 orang')}${opt('max',5,'Room grup','maks 5 orang')}</div>
+ <div class="small" style="font-weight:700;margin:14px 0 8px">Jumlah soal</div>
+ <div class="lvn">${[10,20,30].map(n=>opt('n',n,n+' soal',n+' menit')).join('')}</div>
+ <div class="grid2" style="margin-top:16px"><button class="btn line" onclick="modal('')">Batal</button><button class="btn gold" onclick="modal('');lvCreate(LVC.n,LVC.max)">Buat room</button></div>`)}
+async function lvCreate(n,max){const sb=SBX();if(!sb){toast('Koneksi ke server belum siap.');return}if(!Q.length){toast('Soal masih dimuat, coba sebentar lagi.');return}
  const sp=lvSplit(n),order=['twk','tiu','tkp'].flatMap(c=>pickQs(c,sp[c])).filter(i=>Q[i]&&Q[i].sid);if(order.length<n){toast('Soal belum lengkap dimuat.');return}
  const end=new Date(Date.now()+3*3600e3).toISOString();let k='',err=null;
  for(let t=0;t<4;t++){k=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');const r=await sb.from('battle').insert({kode:k,nama:btlNama(),soal_ids:order.map(i=>Q[i].sid),berakhir:end});err=r.error;if(!err)break;if(err.code!=='23505')break}
  if(err){toast('Gagal membuat room. Coba lagi.');return}
- S.btlMade=(S.btlMade||0)+1;save();BTL.mine=null;lvJoin(k)}
-async function lvJoin(k){const sb=SBX();if(!sb){toast('Masuk dulu untuk ikut battle live.');return}
- lvLeave();ARV='battle';BTL.open=null;BLV={k,phase:'load',opp:{}};if(cur()==='arena')rvRe();else go('arena');
+ S.btlMade=(S.btlMade||0)+1;save();BTL.mine=null;lvJoin(k,max)}
+function lvWhenReady(k,n){n=n||0;if(Q.length&&SBX()&&CLOUD.uid)return lvJoin(k);if(n>40){toast('Belum tersambung. Masuk dulu, lalu buka link battle lagi.');return}setTimeout(()=>lvWhenReady(k,n+1),500)}
+async function lvJoin(k,max){const sb=SBX();if(!sb){toast('Masuk dulu untuk ikut battle.');return}
+ lvLeave();ARV='battle';BTL.open=null;BLV={k,phase:'load',pl:{}};if(cur()==='arena')rvRe();else go('arena');
  const [{data:b},{data:sk}]=await Promise.all([sb.from('battle').select('*').eq('kode',k).maybeSingle(),sb.from('battle_skor').select('*').eq('kode',k)]);
  if(!BLV||BLV.k!==k)return;
- if(!b){BLV={k,phase:'err',msg:'Room '+k+' tidak ditemukan. Periksa lagi link dari temanmu.'};return lvRe()}
+ if(!b){BLV={k,phase:'err',msg:'Room '+k+' tidak ditemukan. Periksa lagi kode atau link dari temanmu.'};return lvRe()}
  const me=CLOUD.uid,mine=(sk||[]).find(x=>x.user_id===me);
- if(mine||Date.now()>Date.parse(b.berakhir)){BLV=null;btlOpen(k);return}
+ if(mine||Date.now()>Date.parse(b.berakhir)||!lvIsLive(b)){BLV=null;btlOpen(k);return}
  const ix=new Map(Q.map((q,i)=>[q.sid,i])),qs=(b.soal_ids||[]).map(x=>ix.get(Number(x))).filter(i=>i!=null);
  if(qs.length<(b.soal_ids||[]).length){BLV={k,phase:'err',msg:'Soal room ini belum termuat lengkap. Muat ulang halaman lalu buka link lagi.'};return lvRe()}
- BLV={k,role:b.user_id===me?'host':'guest',host:b.nama||'Teman',qs,n:qs.length,phase:'lobby',opp:{}};
- const ch=sb.channel('btl-'+k,{config:{presence:{key:me||('x'+Math.random())},broadcast:{self:false}}});BLV.ch=ch;
- ch.on('presence',{event:'sync'},()=>lvSync()).on('broadcast',{event:'start'},({payload})=>lvGo(payload.delay))
-  .on('broadcast',{event:'prog'},({payload})=>{if(!BLV)return;BLV.opp.prog=payload.n;lvOppUI()})
-  .on('broadcast',{event:'done'},()=>{if(!BLV)return;BLV.opp.done=1;lvOppUI();lvResLoad()})
-  .on('broadcast',{event:'batal'},()=>{if(!BLV||BLV.phase!=='lobby')return;toast('Penantang membatalkan room.');lvLeave();rvRe()})
-  .subscribe(st=>{if(st==='SUBSCRIBED')lvTrack();else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&BLV&&BLV.phase==='lobby'){BLV.phase='err';BLV.msg='Gagal tersambung ke room live. Periksa koneksi internet lalu coba lagi.';lvRe()}});
+ const host=b.user_id===me;BLV={k,role:host?'host':'guest',host:b.nama||'Teman',hid:b.user_id,qs,n:qs.length,max:host?(max||2):0,phase:'lobby',pl:{},t0:Date.now()};
+ const ch=sb.channel('btl-'+k,{config:{presence:{key:me},broadcast:{self:false}}});BLV.ch=ch;
+ ch.on('presence',{event:'sync'},()=>lvSync()).on('broadcast',{event:'start'},({payload})=>lvGo(payload.delay,payload.ps))
+  .on('broadcast',{event:'prog'},({payload})=>{if(!BLV)return;const p=BLV.pl[payload.u]||(BLV.pl[payload.u]={});p.prog=payload.n;lvOppUI()})
+  .on('broadcast',{event:'done'},({payload})=>{if(!BLV)return;const p=BLV.pl[payload.u]||(BLV.pl[payload.u]={});p.done=1;lvOppUI();lvResLoad()})
+  .on('broadcast',{event:'batal'},()=>{if(!BLV||BLV.phase!=='lobby')return;toast('Pembuat room membatalkan battle.');lvLeave();rvRe()})
+  .subscribe(st=>{if(st==='SUBSCRIBED')lvTrack();else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&BLV&&BLV.phase==='lobby'){BLV.phase='err';BLV.msg='Gagal tersambung ke room. Periksa koneksi internet lalu coba lagi.';lvRe()}});
  lvRe()}
-function lvWhenReady(k,n){n=n||0;if(Q.length&&SBX()&&CLOUD.uid)return lvJoin(k);if(n>40){toast('Belum tersambung. Masuk dulu, lalu buka link battle lagi.');return}setTimeout(()=>lvWhenReady(k,n+1),500)}
-function lvTrack(){if(BLV&&BLV.ch)BLV.ch.track({nama:btlNama(),role:BLV.role,phase:BLV.phase,t:BLV.t0||(BLV.t0=Date.now())})}
+function lvTrack(){if(BLV&&BLV.ch)BLV.ch.track({nama:btlNama(),role:BLV.role,phase:BLV.phase,t:BLV.t0,max:BLV.max||undefined})}
 function lvSync(){if(!BLV||!BLV.ch)return;const st=BLV.ch.presenceState(),me=CLOUD.uid;
- const all=Object.entries(st).map(([key,v])=>Object.assign({key},v[0]||{}));
- if(BLV.phase==='lobby'&&BLV.role==='guest'){const others=all.filter(x=>x.key!==me&&x.role==='guest');const earlier=others.filter(x=>(x.t||0)<(BLV.t0||0));
-  if(earlier.length){BLV.phase='err';BLV.msg='Room ini sudah penuh. Battle live hanya untuk 2 orang.';lvLeave(true);return lvRe()}
-  const host=all.find(x=>x.role==='host');if(host&&host.phase&&host.phase!=='lobby'){BLV.phase='err';BLV.msg='Battle di room ini sudah dimulai tanpa kamu.';lvLeave(true);return lvRe()}}
- const opp=all.filter(x=>x.key!==me).sort((a,b)=>(a.t||0)-(b.t||0))[0];
- const was=BLV.opp.on;BLV.opp.on=!!opp;if(opp)BLV.opp.nama=opp.nama;
- if(BLV.phase==='lobby')lvRe();else{if(was&&!opp&&!BLV.opp.done)toast('Lawan keluar dari room.');lvOppUI()}}
-function lvStart(){if(!BLV||BLV.role!=='host'||!BLV.opp.on||BLV.phase!=='lobby')return;BLV.ch.send({type:'broadcast',event:'start',payload:{delay:4000}});lvGo(4000)}
-function lvGo(delay){if(!BLV||BLV.phase!=='lobby')return;BLV.phase='count';lvTrack();const at=Date.now()+delay;
+ const all=Object.entries(st).map(([key,v])=>Object.assign({key},v[0]||{}));const host=all.find(x=>x.role==='host');
+ if(host&&host.max)BLV.max=host.max;
+ if(BLV.phase==='lobby'&&BLV.role==='guest'&&host){
+  if(host.phase&&host.phase!=='lobby'){BLV.phase='err';BLV.msg='Battle di room ini sudah dimulai tanpa kamu.';lvLeave(true);return lvRe()}
+  const guests=all.filter(x=>x.role==='guest').sort((a,b)=>(a.t||0)-(b.t||0)||(a.key<b.key?-1:1));const pos=guests.findIndex(x=>x.key===me);
+  if(BLV.max&&pos>=BLV.max-1){BLV.phase='err';BLV.msg=`Room ini sudah penuh (maks ${BLV.max} orang).`;lvLeave(true);return lvRe()}}
+ const seen=new Set();all.forEach(x=>{if(x.key===me)return;seen.add(x.key);const p=BLV.pl[x.key]||(BLV.pl[x.key]={});p.nama=x.nama;p.on=true;p.t=x.t;p.host=x.role==='host'});
+ Object.entries(BLV.pl).forEach(([u,p])=>{if(!seen.has(u)&&p.on){p.on=false;if(BLV.phase==='play'&&!p.done&&(!BLV.ps||BLV.ps.includes(u)))toast((p.nama||'Pemain')+' keluar dari room.')}});
+ if(BLV.phase==='lobby'){Object.keys(BLV.pl).forEach(u=>{if(!BLV.pl[u].on)delete BLV.pl[u]});lvRe()}else{lvOppUI();if(BLV.phase==='wait')lvResLoad()}}
+const lvOthers=()=>BLV?Object.entries(BLV.pl).filter(([u])=>!BLV.ps||BLV.ps.includes(u)):[];
+function lvStart(){if(!BLV||BLV.role!=='host'||BLV.phase!=='lobby')return;const ps=[CLOUD.uid,...Object.keys(BLV.pl).filter(u=>BLV.pl[u].on)].slice(0,BLV.max);if(ps.length<2)return;
+ BLV.ch.send({type:'broadcast',event:'start',payload:{delay:4000,ps}});lvGo(4000,ps)}
+function lvGo(delay,ps){if(!BLV||BLV.phase!=='lobby')return;if(ps&&!ps.includes(CLOUD.uid)){BLV.phase='err';BLV.msg='Battle dimulai, tapi kamu tidak termasuk pemain room ini.';lvLeave(true);return lvRe()}
+ BLV.ps=ps||null;BLV.phase='count';lvTrack();const at=Date.now()+delay,nO=lvOthers().length;
  const tick=()=>{if(!BLV||BLV.phase!=='count')return;const s=Math.ceil((at-Date.now())/1000);if(s<=0){modal('');lvPlay();return}
-  modal(`<div class="lvcd"><div class="small muted">Battle live melawan <b>${esc(BLV.opp.nama||'lawan')}</b> dimulai dalam</div><b>${s}</b><div class="small muted">${BLV.n} soal · ${BLV.n} menit</div></div>`);setTimeout(tick,250)};tick()}
-function lvPlay(){if(!BLV)return;BLV.phase='play';lvTrack();BLV.opp.prog=BLV.opp.prog||0;startExam({battle:BLV.k,live:1,qs:BLV.qs,secs:BLV.n*LV_SEC})}
-function lvProg(){if(!BLV||!BLV.ch||!EX||!EX.live)return;const n=EX.ans.filter(a=>a!=null).length;if(n===BLV.sent)return;BLV.sent=n;BLV.ch.send({type:'broadcast',event:'prog',payload:{n}})}
-function lvOppHTML(){if(!BLV)return '';const o=BLV.opp,p=Math.round((o.prog||0)/BLV.n*100);
- return `<div class="lvopp"><span>${avatar(o.nama||'?')}</span><div class="grow"><div class="small"><b>${esc(o.nama||'Lawan')}</b> ${o.done?'· sudah selesai':o.on===false?'· terputus':''}</div><div class="lvbar"><i style="width:${o.done?100:p}%"></i></div></div><b class="small">${o.done?'Selesai':(o.prog||0)+'/'+BLV.n}</b></div>`}
+  modal(`<div class="lvcd"><div class="small muted">Battle live ${nO>1?'bersama <b>'+nO+' pemain lain</b>':'melawan <b>'+esc((lvOthers()[0]||[,{}])[1].nama||'lawan')+'</b>'} dimulai dalam</div><b>${s}</b><div class="small muted">${BLV.n} soal · ${BLV.n} menit</div></div>`);setTimeout(tick,250)};tick()}
+function lvPlay(){if(!BLV)return;BLV.phase='play';lvTrack();startExam({battle:BLV.k,live:1,qs:BLV.qs,secs:BLV.n*LV_SEC})}
+function lvProg(){if(!BLV||!BLV.ch||!EX||!EX.live)return;const n=EX.ans.filter(a=>a!=null).length;if(n===BLV.sent)return;BLV.sent=n;BLV.ch.send({type:'broadcast',event:'prog',payload:{u:CLOUD.uid,n}})}
+function lvOppHTML(){if(!BLV)return '';return lvOthers().map(([u,o])=>{const p=Math.round((o.prog||0)/BLV.n*100);
+ return `<div class="lvopp">${avatar(o.nama||'?')}<div class="grow"><div class="small"><b>${esc(o.nama||'Pemain')}</b> ${o.done?'· selesai':o.on===false?'· terputus':''}</div><div class="lvbar"><i style="width:${o.done?100:p}%"></i></div></div><b class="small">${o.done?'Selesai':(o.prog||0)+'/'+BLV.n}</b></div>`}).join('')}
 function lvOppUI(){const el=$('#lvopp');if(el)el.innerHTML=lvOppHTML();if(BLV&&(BLV.phase==='wait'||BLV.phase==='done'))lvResUI()}
 function lvDone(h){if(!BLV)return;BLV.phase='wait';BLV.my=h;lvTrack();lvProg();
- submitBattle(BLV.k,h).then(st=>{if(!BLV)return;if(BLV.ch)BLV.ch.send({type:'broadcast',event:'done',payload:{}});BLV.st=st;lvResLoad()});lvResUI()}
+ submitBattle(BLV.k,h).then(st=>{if(!BLV)return;if(BLV.ch)BLV.ch.send({type:'broadcast',event:'done',payload:{u:CLOUD.uid}});BLV.st=st;lvResLoad()});lvResUI()}
 async function lvResLoad(){if(!BLV||!BLV.my)return;const sb=SBX();if(!sb)return;const {data:sk}=await sb.from('battle_skor').select('*').eq('kode',BLV.k);if(!BLV)return;
- BLV.skor=(sk||[]).sort((x,y)=>y.total-x.total);if(BLV.skor.length>=2){BLV.phase='done';lvTrack()}lvResUI();if(BLV.phase==='done'){BTL.mine=null;setTimeout(()=>lvLeave(),1500)}}
-function lvResUI(){if(!BLV||!BLV.my)return;const me=CLOUD.uid,sk=BLV.skor||[],mine=sk.find(x=>x.user_id===me)||{total:BLV.my.total,twk:BLV.my.proj.twk,tiu:BLV.my.proj.tiu,tkp:BLV.my.proj.tkp},op=sk.find(x=>x.user_id!==me);
- const head=!op?`<h2>Menunggu ${esc(BLV.opp.nama||'lawan')} selesai…</h2><p class="muted">Skor kalian dibuka bersamaan setelah lawan selesai atau waktunya habis.</p><div id="lvopp">${lvOppHTML()}</div>`
-  :`<div class="lvwin">${mine.total>op.total?'🏆':mine.total===op.total?'🤝':'💪'}</div><h2 style="text-align:center">${mine.total>op.total?'Kamu menang!':mine.total===op.total?'Seri!':esc(op.nama||'Lawan')+' menang'}</h2>`;
- const col=(x,nm,you)=>`<div class="lvsc${you?' me':''}">${avatar(nm)}<b>${esc(nm)}</b><div class="lvt">${x?x.total:'?'}</div><div class="small muted">${x?`TWK ${x.twk} · TIU ${x.tiu} · TKP ${x.tkp}`:'belum selesai'}</div></div>`;
- modal(`${head}<div class="lvvs">${col(mine,btlNama(),1)}<span>VS</span>${col(op,(op&&op.nama)||BLV.opp.nama||'Lawan')}</div>
+ BLV.skor=(sk||[]).sort((x,y)=>y.total-x.total||Date.parse(x.created_at)-Date.parse(y.created_at));const got=new Set(BLV.skor.map(x=>x.user_id));
+ const pend=lvOthers().filter(([u,o])=>!got.has(u)&&o.on!==false);if(!pend.length&&BLV.phase!=='done'){BLV.phase='done';lvTrack();BTL.mine=null;setTimeout(()=>lvLeave(),1500)}lvResUI()}
+function lvResUI(){if(!BLV||!BLV.my)return;const me=CLOUD.uid,sk=BLV.skor||[{user_id:me,nama:btlNama(),total:BLV.my.total,twk:BLV.my.proj.twk,tiu:BLV.my.proj.tiu,tkp:BLV.my.proj.tkp}];
+ const got=new Set(sk.map(x=>x.user_id)),pend=lvOthers().filter(([u])=>!got.has(u)),fin=BLV.phase==='done',ri=sk.findIndex(x=>x.user_id===me),tie=sk.length>1&&ri===0&&sk[1].total===sk[0].total;
+ const head=!fin?`<h2>Menunggu pemain lain selesai…</h2><p class="muted">Skor dibuka bersamaan setelah semua pemain selesai atau waktunya habis.</p>`
+  :`<div class="lvwin">${ri===0?(tie?'🤝':'🏆'):'💪'}</div><h2 style="text-align:center">${ri===0?(tie?'Seri di puncak!':'Kamu juara!'):`Peringkat ${ri+1} dari ${sk.length}`}</h2>`;
+ const row=(x,i)=>`<div class="lvrr${x.user_id===me?' me':''}"><span class="n">${fin?(i===0?'👑':i+1):'·'}</span>${avatar(x.nama)}<b class="grow">${esc(x.nama||'Peserta')}${x.user_id===me?' <span class="ppyou">Kamu</span>':''}</b>${fin?`<span class="small muted">TWK ${x.twk} · TIU ${x.tiu} · TKP ${x.tkp}</span><b class="lvt2">${x.total}</b>`:`<b class="small" style="color:var(--ok)">Selesai ✓</b>`}</div>`;
+ const wait=pend.map(([u,o])=>`<div class="lvrr wait"><span class="n">·</span>${avatar(o.nama||'?')}<b class="grow">${esc(o.nama||'Pemain')}</b><span class="small muted">${o.on===false?'terputus':(o.prog||0)+'/'+BLV.n+' dijawab'}</span></div>`).join('');
+ modal(`${head}<div class="lvres">${(fin?sk:sk.slice().sort((a,b)=>a.user_id===me?-1:b.user_id===me?1:0)).map(row).join('')}${wait}</div>
   <div class="grid2" style="margin-top:14px"><button class="btn line" onclick="modal('')">Lihat pembahasan</button><button class="btn gold" onclick="modal('');lvNew()">Battle lagi</button></div>`)}
 function lvLeave(keep){if(!BLV)return;const sb=SBX();if(BLV.ch&&sb){try{sb.removeChannel(BLV.ch)}catch(e){}}BLV.ch=null;if(!keep&&BLV.phase!=='wait')BLV=null}
 function lvCancel(){if(BLV&&BLV.ch&&BLV.role==='host')BLV.ch.send({type:'broadcast',event:'batal',payload:{}});lvLeave();rvRe()}
@@ -3042,13 +3059,16 @@ function lvRe(){if(cur()==='arena')rvRe()}
 function lvLobby(){if(!BLV)return '';
  if(BLV.phase==='load')return `<div class="btlc open"><p class="muted" style="margin:0">Masuk ke room ${esc(BLV.k)}…</p></div>`;
  if(BLV.phase==='err')return `<div class="btlc open"><b>Tidak bisa masuk room</b><p class="small muted" style="margin:6px 0 10px">${esc(BLV.msg||'')}</p><button class="btn line sm" onclick="BLV=null;rvRe()">Tutup</button></div>`;
- if(BLV.phase!=='lobby')return '';const o=BLV.opp,host=BLV.role==='host';
- return `<div class="btlc open lvroom"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="btlk">⚡ Battle Live ${esc(BLV.k)}</span><span class="small muted">${BLV.n} soal · ${BLV.n} menit · 1 lawan 1</span></div>
-  <h3>${host?'Room-mu sudah siap':'Battle live dari '+esc(BLV.host)}</h3>
-  <div class="lvvs lobby"><div class="lvsc me">${avatar(btlNama())}<b>${esc(btlNama())}</b><div class="small muted">Siap</div></div><span>VS</span><div class="lvsc${o.on?'':' wait'}">${o.on?avatar(o.nama):'<span class="av lvq">?</span>'}<b>${o.on?esc(o.nama):'Menunggu lawan…'}</b><div class="small muted">${o.on?'Sudah masuk room':'Belum masuk'}</div></div></div>
-  ${host?`${o.on?'':`<p class="small" style="margin:10px 0 6px">Kirim link ini ke temanmu. Biarkan halaman ini tetap terbuka sampai dia masuk.</p><div class="btllink"><input readonly value="${esc(lvLink(BLV.k))}" onclick="this.select()"><button class="btn line" onclick="navigator.clipboard&&navigator.clipboard.writeText('${lvLink(BLV.k)}');toast('Link disalin')">Salin</button></div>`}
-   <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${o.on?`<button class="btn gold" onclick="lvStart()">Mulai battle</button>`:`<a class="btn gold" style="text-decoration:none" href="${esc(lvWA(BLV.k))}" target="_blank" rel="noopener">Ajak via WhatsApp</a>`}<button class="btn line" onclick="lvCancel()">Batalkan room</button></div>`
-  :`<p class="small muted" style="margin:12px 0 0">${o.on?'Tunggu '+esc(BLV.host)+' menekan Mulai. Battle dimulai otomatis.':'Menunggu '+esc(BLV.host)+' kembali ke room…'}</p><button class="btn line sm" style="margin-top:10px" onclick="lvLeave();rvRe()">Keluar room</button>`}</div>`}
+ if(BLV.phase!=='lobby')return '';const host=BLV.role==='host',max=BLV.max||2,ps=Object.entries(BLV.pl).filter(([,p])=>p.on).sort((a,b)=>(b[1].host-a[1].host)||((a[1].t||0)-(b[1].t||0))),nIn=ps.length+1;
+ const slot=(nm,sub,me)=>`<div class="lvsc${me?' me':''}">${avatar(nm)}<b>${esc(nm)}</b><div class="small muted">${sub}</div></div>`;
+ const empty=()=>`<div class="lvsc wait"><span class="av lvq">?</span><b>Kosong</b><div class="small muted">Menunggu…</div></div>`;
+ const slots=[slot(btlNama(),host?'Pembuat room':'Kamu',1),...ps.map(([,p])=>slot(p.nama||'Pemain',p.host?'Pembuat room':'Sudah masuk')),...Array(Math.max(0,max-nIn)).fill(0).map(empty)];
+ return `<div class="btlc open lvroom"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="btlk">⚡ Room ${esc(BLV.k)}</span><span class="small muted">${max===2?'1 lawan 1':'Grup maks '+max+' orang'} · ${BLV.n} soal · ${BLV.n} menit</span></div>
+  <h3>${host?'Room-mu sudah siap':'Room battle dari '+esc(BLV.host)} <span class="small muted" style="font-weight:600">· ${nIn}/${max} pemain</span></h3>
+  ${max===2?`<div class="lvvs lobby">${slots[0]}<span>VS</span>${slots[1]}</div>`:`<div class="lvgrid">${slots.join('')}</div>`}
+  ${host?`${nIn<max?`<p class="small" style="margin:10px 0 6px">Bagikan link atau kode <b>${esc(BLV.k)}</b> ke temanmu. Biarkan halaman ini tetap terbuka sampai mereka masuk.</p><div class="btllink"><input readonly value="${esc(lvLink(BLV.k))}" onclick="this.select()"><button class="btn line" onclick="navigator.clipboard&&navigator.clipboard.writeText('${lvLink(BLV.k)}');toast('Link disalin')">Salin</button></div>`:''}
+   <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${nIn>=2?`<button class="btn gold" onclick="lvStart()">Mulai battle (${nIn} pemain)</button>`:''}${nIn<max?`<a class="btn ${nIn>=2?'line':'gold'}" style="text-decoration:none" href="${esc(lvWA(BLV.k))}" target="_blank" rel="noopener">Ajak via WhatsApp</a>`:''}<button class="btn line" onclick="lvCancel()">Batalkan room</button></div>`
+  :`<p class="small muted" style="margin:12px 0 0">${ps.some(([,p])=>p.host)?'Tunggu '+esc(BLV.host)+' menekan Mulai. Battle dimulai otomatis.':'Menunggu '+esc(BLV.host)+' kembali ke room…'}</p><button class="btn line sm" style="margin-top:10px" onclick="lvLeave();rvRe()">Keluar room</button>`}</div>`}
 function papanSide(){const m=papanMe(),full=S.hist.filter(h=>h.pkg==='full'),best=full.reduce((a,h)=>Math.max(a,h.total||0),0),pct=Math.round(best/550*100),R=44,C=2*Math.PI*R;
  let naik='';if(m){const prev=S.papanRank;if(prev&&prev>m.i+1)naik=`<span class="ppup">▲ Naik ${prev-(m.i+1)} posisi</span>`;if(prev!==m.i+1){S.papanRank=m.i+1;try{localStorage.setItem('jalannip_v1',JSON.stringify(S))}catch(e){}}}
  return `<div class="card2 ppside"><h3>Progres Tryoutmu</h3><div class="row" style="gap:18px;align-items:center;flex-wrap:nowrap;margin:14px 0 16px"><svg viewBox="0 0 110 110" width="118" height="118" style="flex:none"><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--line)" stroke-width="11"/><circle cx="55" cy="55" r="${R}" fill="none" stroke="#1e6fd9" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${best?pct+'%':'–'}</text></svg>
