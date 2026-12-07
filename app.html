@@ -2890,9 +2890,8 @@ function hofView(){const H=CLOUD.hof;
 function ligaWin(){const g=(CLOUD.hof||[]).find(x=>x.saya&&x.hadiah==='diberikan'&&Date.now()-Date.parse(x.minggu+'T00:00:00+07:00')<21*864e5);
  if(g){const gs=Date.parse(g.minggu+'T00:00:00+07:00');return `<div class="ligawin lw2">${ppMed(g.peringkat<=3?g.peringkat-1:0,56)}<div class="grow"><b>Selamat, kamu pemenang Liga Mingguan!</b><br><span class="small">Minggu ${tglW(gs)} – ${tglW(gs+6*864e5)} dengan skor ${g.total} (peringkat #${g.peringkat}). Akses Penuh sudah aktif di akunmu.</span></div><span class="lw2t" aria-hidden="true"><i style="left:4px;top:14px"></i><i style="left:20px;top:52px;transform:rotate(60deg)"></i><i style="right:4px;top:8px;transform:rotate(-30deg)"></i><i style="right:10px;top:60px"></i><svg viewBox="0 0 64 64" width="58" height="58"><defs><linearGradient id="lwtg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#e9a513"/></linearGradient></defs><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="url(#lwtg)"/><path d="M18 12H9a9 9 0 0 0 10 12M46 12h9a9 9 0 0 1-10 12" fill="none" stroke="#e9a513" stroke-width="3.4"/><rect x="29" y="35" width="6" height="10" fill="#e9a513"/><rect x="20" y="45" width="24" height="5" rx="2" fill="#d48f0d"/><rect x="16" y="50" width="32" height="7" rx="2.5" fill="#b9780a"/><path d="M24 12v10" stroke="#fff6cc" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg></span></div>`}
  const w=(CLOUD.hof||[]).find(x=>x.saya&&x.peringkat===1&&x.hadiah==='menunggu');if(!w)return '';
- const a=window.JNIP_ACC||{},ws=Date.parse(w.minggu+'T00:00:00+07:00'),un=(a.email||'').replace(/^@/,''),num=a.waNum;
- const href=num?waLink(num)+'?text='+encodeURIComponent(`Halo admin JalanNIP, saya juara 1 Liga Mingguan (${tglW(ws)} – ${tglW(ws+6*864e5,{year:'numeric'})}) dengan skor ${w.total}. Username: ${un}. Saya mau klaim Akses Penuh gratis.`):'';
- return `<div class="ligawin">${ppMed(0,56)}<div class="grow"><b>Selamat, kamu juara 1 Liga Mingguan!</b><br><span class="small">Minggu ${tglW(ws)} – ${tglW(ws+6*864e5)} dengan skor ${w.total}. Klaim hadiah Akses Penuh gratis ke admin.</span></div>${href?`<a class="btn gold" style="text-decoration:none" href="${esc(href)}" target="_blank" rel="noopener">Klaim hadiah</a>`:''}</div>`}
+ const ws=Date.parse(w.minggu+'T00:00:00+07:00');
+ return `<div class="ligawin">${ppMed(0,56)}<div class="grow"><b>Selamat, kamu juara 1 Liga Mingguan!</b><br><span class="small">Minggu ${tglW(ws)} – ${tglW(ws+6*864e5)} dengan skor ${w.total}. Akses Penuh-mu sedang diaktifkan otomatis oleh sistem. Muat ulang halaman sebentar lagi untuk melihatnya.</span></div></div>`}
 function ligaSide(){const now=Date.now(),st=now<LIGA_MULAI,we=st?LIGA_MULAI:wibWeek(now)+7*864e5,L=CLOUD.liga||[];
  return `<div class="card2 ligaside"><h3>🏆 Liga Mingguan</h3><div class="sub">Juara 1 tiap minggu dapat <b>Akses Penuh gratis</b></div><div class="lgcd">${st?'Dimulai dalam':'Berakhir dalam'}<b data-cd="${we}">${cdText(we-now)}</b></div>
   ${!st&&L.length?L.slice(0,3).map((x,i)=>`<div class="tp"><span class="n r${i+1}">${i+1}</span>${avatar(x.nama)}<b>${esc(x.nama)}</b><span class="pt">${x.total}</span></div>`).join(''):''}
@@ -5752,7 +5751,7 @@ function pkgMin(p){return p.min||Math.round(Object.values(p.n).reduce((a,b)=>a+b
 function qPool(i){const q=Q[i];const k=q&&q.sid!=null?Number(q.sid):i+100000;return (Math.imul(k,2654435761)>>>0)%100<55?'to':'lt'}
 function pickQs(cat,n,pool){
   const seen=S.seen||{};
-  const cand=(pool||Q.map((q,i)=>i)).filter(i=>Q[i]&&Q[i].cat===cat&&!Q[i].hidden);
+  const cand=(pool||Q.map((q,i)=>i)).filter(i=>Q[i]&&Q[i].cat===cat&&!Q[i].hidden&&SUBST[Q[i].sub]!=='luar');/* Des 2026: tryout & battle hanya pakai materi yang ada di kisi-kisi SKD 2026 (KepmenPANRB 674/2026) */
   const srt=a=>shuffle(a).sort((x,y)=>(seen[x]||0)-(seen[y]||0));
   const A=cand.filter(i=>qPool(i)==='to');
   return srt(A).concat(A.length<n?srt(cand.filter(i=>qPool(i)!=='to')):[]).slice(0,n);
