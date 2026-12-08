@@ -6351,7 +6351,7 @@ function fLok(f){const p=fPen(f);if(p)return penLabel(p);if(f.lok)return f.lok;c
   return PUSAT}
 /* ---- unit penempatan 2026 (diekstrak dari lampiran resmi, file penempatan-2026.json) ---- */
 let PEN=null,PENst=0,PENC=new Map();
-const PENK=[['hutan',/Kehutanan/i],['bpkp',/Badan Pengawasan Keuangan/i],['bkkbn',/BKKBN|Kemendukbangga/i],['bgn',/Badan Gizi/i],['bssn',/Badan Siber/i],['kkp',/Kelautan dan Perikanan/i],['dikdasmen',/Pendidikan Dasar dan Menengah/i],['kop',/^Kementerian Koperasi/i],['diktisaintek',/Pendidikan Tinggi, Sains/i]];
+const PENK=[['hutan',/Kehutanan/i],['bpkp',/Badan Pengawasan Keuangan/i],['bkkbn',/BKKBN|Kemendukbangga/i],['bgn',/Badan Gizi/i],['bssn',/Badan Siber/i],['kkp',/Kelautan dan Perikanan/i],['dikdasmen',/Pendidikan Dasar dan Menengah/i],['kop',/^Kementerian Koperasi/i],['diktisaintek',/Pendidikan Tinggi, Sains/i],['bps',/^Badan Pusat Statistik$/i]];
 const PEN_T={c:'unit pusat',w:'level wilayah',u:'',p:'',k:'','?':'lokasi kantor belum terpetakan'};
 function penLoad(){if(PENst)return;PENst=1;fetch('penempatan-2026.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{PEN=d;PENst=2;PENC=new Map();if(document.querySelector('.flist'))fRefresh()}).catch(()=>{PENst=3;if(document.querySelector('.flist'))fRefresh()})}
 const penN=t=>String(t||'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\bsumber daya manusia\b/g,'sdm');
@@ -6367,11 +6367,9 @@ function penLabel(p){if(p.allC)return 'Unit pusat · DKI Jakarta';const pv=[...p
 function penIn(p,pi){let n=0,w=0;p.u.forEach(([ui,c])=>{const U=PEN.units[ui];if(U[1].includes(pi)){if(U[1].length>1)w+=c;else n+=c}});return {n,w}}
 function penOK1(f,l){const pi=l.p,p=fPen(f);
   if(p)return penLocN(p,l)>0;
-  if(!f.off&&NASW.test(f.inst||''))return true;
   if(PEN&&fLok(f)===PEN.prov[pi])return l.k==='all';
   return !!F.lokX&&l.k==='all'&&!f.off}
 function penOK(f){if(!F.loks.length)return true;return F.loks.some(l=>penOK1(f,l))}
-const NASW=/^Badan Pusat Statistik$/;
 function penLocN(p,l){let n=0;p.u.forEach(([ui,c])=>{const U=PEN.units[ui];if(U[1].length===1&&U[1][0]===l.p&&(l.k==='all'||U[2]===l.k))n+=c});return n}
 function penLocKab(p,l){const m=new Map();p.u.forEach(([ui,c])=>{const U=PEN.units[ui];if(U[1].length===1&&U[1][0]===l.p&&(l.k==='all'||U[2]===l.k)){const k=U[2]||(U[3]==='c'?'Unit pusat':'Tingkat provinsi');m.set(k,(m.get(k)||0)+c)}});return [...m].sort((a,b)=>b[1]-a[1])}
 function locSeats(f){if(!F.loks.length)return null;const p=fPen(f);if(!p)return null;return F.loks.reduce((t,l)=>t+penLocN(p,l),0)}
@@ -6383,7 +6381,7 @@ function lokAdd(){const D=fD();if(D.prov==='all'||D.prov==null)return;const l={p
 function lokDel(i){const D=fD();D.loks.splice(i,1);fRefresh()}
 function penFilterHTML(D){if(PENst===0)penLoad();
   if(!PEN)return `<label class="f">Lokasi Penempatan</label><div class="small muted" style="padding:6px 2px">${PENst===3?'Data lokasi penempatan gagal dimuat. Coba muat ulang halaman.':'Memuat data lokasi penempatan…'}</div>`;
-  const cnt=new Array(PEN.prov.length).fill(0);allF().forEach(f=>{const p=fPen(f);if(p)p.p1.forEach(i=>cnt[i]++);else if(!f.off&&NASW.test(f.inst||''))cnt.forEach((_,i)=>cnt[i]++)});
+  const cnt=new Array(PEN.prov.length).fill(0);allF().forEach(f=>{const p=fPen(f);if(p)p.p1.forEach(i=>cnt[i]++);});
   const og=Object.entries(PEN.isl).map(([g,ids])=>`<optgroup label="${esc(g)}">${ids.map(i=>`<option value="${i}" ${String(D.prov)===String(i)?'selected':''}>${esc(PEN.prov[i])}${cnt[i]?` (${cnt[i]})`:''}</option>`).join('')}</optgroup>`).join('');
   const L=D.loks||[];let kabSel='';if(D.prov!=='all'&&D.prov!=null){const pi=+D.prov;const ks=[...new Set(PEN.units.filter(U=>U[2]&&U[1].length===1&&U[1][0]===pi).map(U=>U[2]))].sort((a,b)=>a.replace(/^(Kabupaten|Kota) /,'').localeCompare(b.replace(/^(Kabupaten|Kota) /,''),'id'));
     kabSel=ks.length?`<select style="margin-top:8px" onchange="fD().kab=this.value"><option value="all">Semua kab/kota di ${esc(PEN.prov[pi])}</option>${ks.map(k=>`<option ${D.kab===k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
@@ -6587,7 +6585,7 @@ function fCard(f){
   return `<div class="fcard lvk${nod?'n':f.lvl} ${F.sel===f.id?'sel':''}" role="button" tabindex="0" onclick="fDetail('${f.id}')" onkeydown="if(event.key==='Enter')fDetail('${f.id}')"><span class="tile" style="background:${bg};color:${fg}">${ic(ci,30,1.8)}</span>
    <span class="bd"><span class="tt"><b>${esc(f.jab)}</b><span class="fp lvc lvbig lv${nod?'n':f.lvl}" title="${esc(lvlNote(f))}"><i></i>${nod?'Belum ada data':LVL[f.lvl]}</span>${isNew?'<span class="fp new">Baru</span>':''}${isUpd?'<span class="fp upd">Diperbarui</span>':''}${f.pri?'<span class="fp pr">Prioritas 2026</span>':''}<span class="fp jj">${esc(jjL)}</span>${f.res?`<span class="fp ok">${DOK[f.inst]?'Kuota resmi · PDF':'Kuota resmi'}</span>`:''}${f.off?'<span class="fp off">Belum tercantum 2026</span>':''}${f.custom?'<span class="fp ok">Data kamu</span>':''}${f.cloud?'<span class="fp ok">Data resmi</span>':''}${m&&m.ok?'<span class="fp ok">✓ Jurusanmu</span>':''}</span>
    <span class="fpend">${esc(f.pend)}</span>
-   <span class="in" style="display:block">${esc(f.inst)}${(()=>{if(F.loks.length&&!fPen(f)&&!f.off&&NASW.test(f.inst))return ` · <span class="lk">${ic('pin',14,2)}${F.loks.map(l=>esc(lokLab(l))).join(', ')}: kantor BPS provinsi & kab/kota (kursi per lokasi belum dimuat)</span>`;const p=F.loks.length&&fPen(f);if(!p)return fLok(f)!==f.inst?` · <span class="lk">${ic('pin',14,2)}${esc(fLok(f))}</span>`:'';return F.loks.filter(l=>penLocN(p,l)>0).map(l=>{const kb=penLocKab(p,l);return ` · <span class="lk">${ic('pin',14,2)}${esc(lokLab(l))}${kb.length&&l.k==='all'?': '+kb.slice(0,3).map(([k,n])=>esc(k.replace(/^Kabupaten /,'Kab. '))+' ('+fmt(n)+')').join(', ')+(kb.length>3?` +${kb.length-3} lainnya`:''):''}</span>`}).join('')})()}</span>
+   <span class="in" style="display:block">${esc(f.inst)}${(()=>{const p=F.loks.length&&fPen(f);if(!p)return fLok(f)!==f.inst?` · <span class="lk">${ic('pin',14,2)}${esc(fLok(f))}</span>`:'';return F.loks.filter(l=>penLocN(p,l)>0).map(l=>{const kb=penLocKab(p,l);return ` · <span class="lk">${ic('pin',14,2)}${esc(lokLab(l))}${kb.length&&l.k==='all'?': '+kb.slice(0,3).map(([k,n])=>esc(k.replace(/^Kabupaten /,'Kab. '))+' ('+fmt(n)+')').join(', ')+(kb.length>3?` +${kb.length-3} lainnya`:''):''}</span>`}).join('')})()}</span>
    <span class="mt">${(()=>{const ls=locSeats(f);return ls!=null?`<span>${ic('home',17,1.9)}Kursi di lokasi ini: <b>${fmt(ls)}</b> <small class="muted">(nasional ${fmt(f.kuota)})</small></span>`:`<span>${ic('home',17,1.9)}Kuota${f.res?'':' (est.)'}: <b>${fmt(f.kuota)}</b></span>`})()}<span>${ic('users',17,1.9)}Peserta${f.est?' (estimasi)':''}: <b>${fmt(f.peserta)}</b></span><span>${ic('bars',17,2.2)}Rasio: <b>1 : ${fmt(ratio)}</b></span><span class="thpc" title="${f.gaji?'Estimasi gaji sesuai SSCASN BKN':'Perkiraan THP saat CPNS (hitungan JalanNIP)'}">${ic('wallet',17,2)}${f.gaji?'Gaji':'THP ±'} <b>${f.gaji?gajiTxt(f):thpTxt(f)}</b></span></span>
    <span class="acts"><button class="fact fav ${isFav(f.id)?'on':''}" onclick="togFav('${f.id}',event)">${ic('heart',15,2)}${isFav(f.id)?'Favorit':'Simpan'}</button><button class="fact ${inCmp(f.id)?'on':''}" onclick="togCmp('${f.id}',event)">${ic('swap',15,2)}${inCmp(f.id)?'Dibandingkan':'Bandingkan'}</button><button class="fact" onclick="event.stopPropagation();selF('${f.id}')">${ic('target',15,2)}Simulasikan</button></span></span>
    <span class="go">${ic('chevr',18,2.2)}</span></div>`;
