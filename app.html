@@ -892,7 +892,7 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .tlx{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px dashed #e2c46b;border-radius:12px;background:#fffbea;font-size:13.5px}
 [data-theme=dark] .tlx{background:#2a2414;border-color:#6b5a26}
 .tlk{text-align:center}.tlk h2{margin:8px 0 6px}.tlki{width:58px;height:58px;border-radius:18px;background:#fff3c4}.tlki svg{width:30px;height:30px}
-.byld{width:42px;height:42px;border-radius:50%;border:4px solid rgba(30,111,217,.2);border-top-color:#1e6fd9;margin:4px auto 12px;animation:bysp 1s linear infinite}@keyframes bysp{to{transform:rotate(360deg)}}.seumur{display:inline-flex;align-items:center;gap:6px;background:#e7f7ee;color:#137a43;border:1px solid #b9e6cc;border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:700;margin-top:6px;line-height:1.3}.seumur svg{flex:none}.seumur.dk{background:rgba(255,255,255,.14);color:#b8f5cf;border-color:rgba(255,255,255,.28);margin:4px 0 2px}[data-theme=dark] .seumur{background:rgba(34,160,91,.16);color:#6fdc9f;border-color:rgba(34,160,91,.4)}.tlkb{text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0;display:grid;gap:6px;font-size:14px}.tlkb span{display:flex;align-items:center;gap:8px}.tlkb span svg{color:#22a05b;flex:none}
+.byf{display:block;text-align:left;font-weight:700;font-size:13.5px;margin-top:10px}.byf input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:500;background:var(--card);color:inherit}.byld{width:42px;height:42px;border-radius:50%;border:4px solid rgba(30,111,217,.2);border-top-color:#1e6fd9;margin:4px auto 12px;animation:bysp 1s linear infinite}@keyframes bysp{to{transform:rotate(360deg)}}.seumur{display:inline-flex;align-items:center;gap:6px;background:#e7f7ee;color:#137a43;border:1px solid #b9e6cc;border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:700;margin-top:6px;line-height:1.3}.seumur svg{flex:none}.seumur.dk{background:rgba(255,255,255,.14);color:#b8f5cf;border-color:rgba(255,255,255,.28);margin:4px 0 2px}[data-theme=dark] .seumur{background:rgba(34,160,91,.16);color:#6fdc9f;border-color:rgba(34,160,91,.4)}.tlkb{text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0;display:grid;gap:6px;font-size:14px}.tlkb span{display:flex;align-items:center;gap:8px}.tlkb span svg{color:#22a05b;flex:none}
 .tlkp{margin-top:6px;font-size:13px;color:var(--muted)}.tlkp b{font-size:20px;color:var(--ink)}.tlkp span{background:#fff3c4;color:#7a5600;border-radius:999px;padding:2px 8px;font-weight:700;font-size:11.5px}
 .tlpage{text-align:center;padding:26px 18px}.tlpage .tlki{margin:0 auto}
 /* ===== info CPNS dengan gambar ===== */
@@ -6674,13 +6674,27 @@ function trialWA(){const a=window.JNIP_ACC;if(!a||!a.waNum)return a&&a.wa||'';re
 let PAY_NOTE='Bayar via QRIS, BCA, atau SeaBank lewat WhatsApp admin. Akses dibuka setelah pembayaran diterima.';
 /* ---- Pembayaran otomatis via Mayar (Edge Function "bayar") ---- */
 let BAYAR_ON=null; // null = belum dicek, true = Mayar aktif, false = pakai WhatsApp admin
-async function bayarFn(aksi){const sb=SBX();if(!sb)return {error:'nokon'};try{const {data,error}=await sb.functions.invoke('bayar',{body:{aksi}});if(error){let st=error.context&&error.context.status,b=null;try{b=await error.context.json()}catch(e){}return {error:(b&&b.error)||'gagal',status:st}}return data||{}}catch(e){return {error:'gagal'}}}
+async function bayarFn(aksi,ext){const sb=SBX();if(!sb)return {error:'nokon'};try{const {data,error}=await sb.functions.invoke('bayar',{body:Object.assign({aksi},ext||{})});if(error){let st=error.context&&error.context.status,b=null;try{b=await error.context.json()}catch(e){}return {error:(b&&b.error)||'gagal',status:st}}return data||{}}catch(e){return {error:'gagal'}}}
 async function bayarCekAktif(){if(BAYAR_ON!==null||!isTrial())return;const r=await bayarFn('ping');BAYAR_ON=r.status!==503&&r.error!=='nokon';if(BAYAR_ON){PAY_NOTE='Bayar langsung lewat QRIS, transfer bank, atau e-wallet. Akses Penuh aktif otomatis begitu pembayaran berhasil.';if(typeof render==='function')render()}}
 function beliKlik(e){if(BAYAR_ON===false)return true;e.preventDefault();beliOnline();return false}
 const waAlt=()=>{const wa=trialWA();return wa?`<a class="lnk small" href="${esc(wa)}" target="_blank" rel="noopener" onclick="modal('')">Ada kendala? Bayar lewat WhatsApp admin</a>`:''};
-async function beliOnline(){modal(`<div class="tlk"><div class="byld"></div><h2>Menyiapkan pembayaran…</h2><p class="muted">Kamu akan diarahkan ke halaman pembayaran Mayar. Pilih QRIS, transfer bank, atau e-wallet.</p></div>`);
- const r=await bayarFn('buat');
+function beliOnline(err){let d={};try{d=JSON.parse(localStorage.getItem('jnip_pembeli')||'{}')}catch(e){}
+ const em=d.email||(window.JNIP_ACC&&/@/.test(JNIP_ACC.gmail||'')?JNIP_ACC.gmail:'');
+ modal(`<div class="tlk"><h2>Bayar Akses Penuh</h2><p class="muted">Bukti pembayaran dikirim ke email ini. Nomor WhatsApp dipakai kalau ada kendala pembayaran.</p>
+ <label class="byf">Email<input id="byEm" type="email" autocomplete="email" inputmode="email" placeholder="nama@gmail.com" value="${esc(em)}"></label>
+ <label class="byf">Nomor WhatsApp<input id="byHp" type="tel" autocomplete="tel" inputmode="tel" placeholder="0812xxxxxxxx" value="${esc(d.hp||'')}"></label>
+ ${err?`<p class="small" style="color:#d64545;margin:6px 0 0">${esc(err)}</p>`:''}
+ <div class="tlkp" style="margin-top:12px">${trialHrgHTML()}</div>
+ <div class="grid2" style="margin-top:14px"><button class="btn line" onclick="modal('')">Batal</button><button class="btn gold" onclick="beliKirim()">Lanjut bayar</button></div>
+ <p style="margin:12px 0 0;text-align:center">${waAlt()}</p></div>`)}
+async function beliKirim(){const email=($('#byEm')||{}).value.trim(),hp=($('#byHp')||{}).value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email))return beliOnline('Email belum benar.');
+ if(!/^(\+?62|0)8\d{8,12}$/.test(hp.replace(/[\s-]/g,'')))return beliOnline('Nomor WhatsApp belum benar (contoh 0812xxxxxxxx).');
+ try{localStorage.setItem('jnip_pembeli',JSON.stringify({email,hp}))}catch(e){}
+ modal(`<div class="tlk"><div class="byld"></div><h2>Menyiapkan pembayaran…</h2><p class="muted">Kamu akan diarahkan ke halaman pembayaran Mayar. Pilih QRIS, transfer bank, atau e-wallet.</p></div>`);
+ const r=await bayarFn('buat',{email,hp});
  if(r.status==='paid'){bayarSukses();return}
+ if(r.perlu){beliOnline(r.error);return}
  if(r.link){try{sessionStorage.setItem('jnip_bayar','1')}catch(e){}location.href=r.link;return}
  if(r.status===503||r.error==='nokon'){BAYAR_ON=false;const wa=trialWA();modal('');if(wa)window.open(wa,'_blank','noopener');return}
  modal(`<div class="tlk"><h2>Pembayaran belum bisa dibuka</h2><p class="muted">${esc(r.error&&r.error!=='gagal'?r.error:'Koneksi bermasalah. Coba lagi sebentar.')}</p><div class="grid2"><button class="btn line" onclick="modal('')">Tutup</button><button class="btn gold" onclick="beliOnline()">Coba lagi</button></div><p style="margin:12px 0 0;text-align:center">${waAlt()}</p></div>`)}
@@ -6916,6 +6930,7 @@ addEventListener('pagehide', () => { if (syncT) { clearTimeout(syncT); jnip.save
 window.JNIP = jnip;
 window.JNIP_ACC = {
   email: '@' + (UNAME || 'peserta'),
+  gmail: /@jalannip\.app$/.test(user.email || '') ? '' : (user.email || ''),
   selamanya: !!(profile && !profile.is_trial && profile.akses_sampai && new Date(profile.akses_sampai).getFullYear() >= 2099),
   sampai: profile && !profile.is_trial && profile.akses_sampai && new Date(profile.akses_sampai).getFullYear() < 2099 ? new Date(profile.akses_sampai).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '',
   trial: !!(profile && profile.is_trial && !profile.is_admin),

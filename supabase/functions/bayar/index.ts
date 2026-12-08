@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
   if (body.aksi === "buat") {
     if (penuh) return json({ status: "paid" });
     // pakai lagi tagihan yang masih berlaku (< 20 jam) supaya tidak dobel
-    const { data: lama } = await adm.from("pembayaran").select("id,mayar_id,amount,link,created_at").eq("user_id", user.id).eq("status", "pending")
+    const { data: lama } = await adm.from("pembayaran").select("id,mayar_id,amount,link,created_at").eq("user_id", user.id).eq("status", "pending").not("catatan", "is", null)
       .gt("created_at", new Date(Date.now() - 20 * 3600e3).toISOString()).order("created_at", { ascending: false }).limit(1);
     if (lama && lama[0]?.link) {
       if ((await cekOrder(lama[0])) === "paid") return json({ status: "paid" });
@@ -65,27 +65,32 @@ Deno.serve(async (req) => {
     const { data: pr } = await adm.rpc("promo_status");
     const amount = Number(pr && pr.sisa > 0 ? pr.harga_promo : pr?.harga_normal) || 150000;
     const uname = prof?.username || (user.email || "").replace(/@jalannip\.app$/, "");
-    const email = user.email && !/@jalannip\.app$/.test(user.email) ? user.email : undefined;
+    // data pembeli untuk halaman bayar & bukti pembayaran Mayar
+    const email = String(body.email || (user.email && !/@jalannip\.app$/.test(user.email) ? user.email : "")).trim().toLowerCase();
+    let hp = String(body.hp || "").replace(/\D/g, "");
+    if (hp.startsWith("62")) hp = "0" + hp.slice(2);
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)) return json({ error: "Isi email yang aktif untuk bukti pembayaran.", perlu: "email" }, 400);
+    if (!/^08\d{8,12}$/.test(hp)) return json({ error: "Isi nomor WhatsApp yang aktif (contoh 0812xxxxxxx).", perlu: "hp" }, 400);
     const { data: row, error: e1 } = await adm.from("pembayaran").insert({ user_id: user.id, amount }).select("id").single();
     if (e1 || !row) return json({ error: "Gagal membuat tagihan." }, 500);
     const isi: Record<string, unknown> = {
       name: "Akses Penuh JalanNIP (seumur hidup)",
       amount,
-      ...(email ? { email } : {}),
+      email,
+      mobile: hp,
       description: `Akses Penuh JalanNIP Academy seumur hidup untuk @${uname}. Sekali bayar, bukan langganan.`,
       redirectUrl: APP + "?bayar=cek",
       expiredAt: new Date(Date.now() + 24 * 3600e3).toISOString(),
-      extraData: { pembayaran_id: row.id, user_id: user.id },
     };
     let { ok, j } = await mayar("/payments/create", { method: "POST", body: JSON.stringify(isi) });
     // sebagian akun Mayar tidak mendukung redirectUrl: ulangi tanpa itu
     if (!ok && /redirect/i.test(JSON.stringify(j))) { delete isi.redirectUrl; ({ ok, j } = await mayar("/payments/create", { method: "POST", body: JSON.stringify(isi) })); }
     const d = j?.data || {};
     if (!ok || !d.link) {
-      await adm.from("pembayaran").update({ status: "gagal", catatan: String(j?.messages || "").slice(0, 200) }).eq("id", row.id);
+      await adm.from("pembayaran").update({ status: "gagal", catatan: JSON.stringify(j || {}).slice(0, 300) }).eq("id", row.id);
       return json({ error: "Halaman pembayaran belum bisa dibuat. Coba lagi atau hubungi admin." }, 502);
     }
-    await adm.from("pembayaran").update({ mayar_id: d.id, link: d.link }).eq("id", row.id);
+    await adm.from("pembayaran").update({ mayar_id: d.id, link: d.link, catatan: (email + " " + hp).slice(0, 200) }).eq("id", row.id);
     return json({ link: d.link, amount });
   }
   return json({ error: "Aksi tidak dikenal." }, 400);

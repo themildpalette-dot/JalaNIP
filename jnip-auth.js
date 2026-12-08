@@ -209,7 +209,8 @@ export function createJNIP(cfg) {
     box().innerHTML = `${brand}<div class="pend">${ico("clock")}</div><h1>${trial ? "Masa trial berakhir" : habis ? "Masa akses habis" : "Menunggu persetujuan"}</h1>
       <p>Akun <b>@${h(un)}</b> ${trial ? "sudah menyelesaikan masa trial 7 hari. Buka akses penuh cukup Rp59.000, sekali bayar dan berlaku seumur hidup, bukan langganan bulanan. Bayar langsung lewat QRIS, transfer bank, atau e-wallet, dan akses aktif otomatis. Progres belajarmu tetap tersimpan." : habis ? "sudah melewati masa aktifnya. Hubungi admin untuk memperpanjang akses. Progres belajarmu tetap tersimpan." : "sudah terdaftar dan sedang menunggu persetujuan admin. Begitu admin menyetujui, halaman ini otomatis terbuka."}</p>
       ${cfg.infoAktivasi ? `<div class="msg">${h(cfg.infoAktivasi)}</div>` : ""}
-      ${trial ? `<button class="go" id="jn-bayar">Bayar sekarang, aktif otomatis ${ico("arrow")}</button>` : ""}
+      ${trial ? `<div id="jn-byf" hidden><label for="jn-em">Email untuk bukti pembayaran</label><div class="fld">${ico("at")}<input id="jn-em" type="email" autocomplete="email" inputmode="email" placeholder="nama@gmail.com" value="${h(/@jalannip\.app$/.test(user.email || "") ? "" : user.email || "")}"></div><label for="jn-hp">Nomor WhatsApp</label><div class="fld">${ico("user")}<input id="jn-hp" type="tel" autocomplete="tel" inputmode="tel" placeholder="0812xxxxxxxx"></div></div>
+      <button class="go" id="jn-bayar">Bayar sekarang, aktif otomatis ${ico("arrow")}</button>` : ""}
       ${wa ? `<a class="${trial ? "alt" : "go"}" href="https://wa.me/${wa}?text=${teks}" target="_blank" rel="noopener">${ico("chat")} ${trial ? "Bayar lewat WhatsApp admin" : "Hubungi admin via WhatsApp"}</a>` : ""}
       <button class="${wa || trial ? "alt" : "go"}" id="jn-cek">Cek status sekarang</button>
       <button class="alt" id="jn-out">Keluar dari akun</button><div id="jn-msg"></div>`;
@@ -220,11 +221,17 @@ export function createJNIP(cfg) {
       if (manual) { if (trial) { const r = await bayar("cek"); if (r.status === "paid") return cek(false); } msg(trial ? "Pembayaran belum terdeteksi. Halaman ini terbuka otomatis begitu pembayaranmu berhasil." : "Akunmu belum disetujui. Halaman ini akan terbuka otomatis setelah admin menyetujui."); }
     };
     // pembayaran otomatis via Mayar (Edge Function "bayar")
-    const bayar = async (aksi) => { try { const { data, error } = await sb.functions.invoke("bayar", { body: { aksi } }); if (error) { let b = null; try { b = await error.context.json(); } catch (e) {} return { error: (b && b.error) || "gagal", status: error.context && error.context.status }; } return data || {}; } catch (e) { return { error: "gagal" }; } };
+    const bayar = async (aksi, ext) => { try { const { data, error } = await sb.functions.invoke("bayar", { body: { aksi, ...(ext || {}) } }); if (error) { let b = null; try { b = await error.context.json(); } catch (e) {} return { error: (b && b.error) || "gagal", status: error.context && error.context.status }; } return data || {}; } catch (e) { return { error: "gagal" }; } };
     const bb = box().querySelector("#jn-bayar");
     if (bb) bb.onclick = async () => {
+      const f = box().querySelector("#jn-byf");
+      if (f.hidden) { f.hidden = false; try { const d = JSON.parse(localStorage.getItem("jnip_pembeli") || "{}"); if (d.email && !box().querySelector("#jn-em").value) box().querySelector("#jn-em").value = d.email; if (d.hp) box().querySelector("#jn-hp").value = d.hp; } catch (e) {} box().querySelector("#jn-em").focus(); return; }
+      const email = box().querySelector("#jn-em").value.trim(), hp = box().querySelector("#jn-hp").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return msg("Email belum benar.", true);
+      if (!/^(\+?62|0)8\d{8,12}$/.test(hp.replace(/[\s-]/g, ""))) return msg("Nomor WhatsApp belum benar (contoh 0812xxxxxxxx).", true);
+      try { localStorage.setItem("jnip_pembeli", JSON.stringify({ email, hp })); } catch (e) {}
       bb.disabled = true; msg("Menyiapkan halaman pembayaran…");
-      const r = await bayar("buat");
+      const r = await bayar("buat", { email, hp });
       if (r.status === "paid") return cek(true);
       if (r.link) { location.href = r.link; return; }
       bb.disabled = false;
