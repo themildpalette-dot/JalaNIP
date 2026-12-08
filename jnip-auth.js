@@ -101,7 +101,7 @@ export function createJNIP(cfg) {
       #jnip-gate .foot a{color:#1f55c8;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-left:4px}
       #jnip-gate .msg{font-size:13.5px;margin-top:14px;padding:10px 12px;border-radius:10px;background:#eef4ff;color:#1e3f7a;line-height:1.45}
       #jnip-gate .err{background:#fdecec;color:#9a1f1f}
-      #jnip-gate button.alt{width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;background:#eef3fb;color:#0b3f91;margin-top:10px;cursor:pointer}
+      #jnip-gate a.alt{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box}#jnip-gate a.alt svg{width:18px;height:18px}#jnip-gate button.alt,#jnip-gate a.alt{width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;background:#eef3fb;color:#0b3f91;margin-top:10px;cursor:pointer}
       #jnip-gate a.go{text-decoration:none;box-sizing:border-box}#jnip-gate .pend{width:64px;height:64px;border-radius:18px;background:#eef4ff;color:#1f55c8;display:grid;place-items:center;margin-bottom:14px}#jnip-gate .pend svg{width:32px;height:32px}#jnip-gate .pk{border:1.5px solid #e3e8ef;border-radius:14px;padding:14px;margin-top:10px;cursor:pointer}#jnip-gate .pk.on{border-color:#1f63e0;background:#eef4ff}
       #jnip-gate .pk b{display:block}#jnip-gate .pk .hr{font-size:20px;font-weight:800;color:#0b3f91}
     </style>${SCENE}<div class="bx" id="jnip-bx"></div>`;
@@ -174,17 +174,34 @@ export function createJNIP(cfg) {
     const teks = encodeURIComponent(`Halo admin Jalan NIP Academy, saya ingin ${habis && profile.is_trial ? "membuka akses penuh untuk" : habis ? "memperpanjang" : "mengaktifkan"} akun dengan username: ${un}`);
     const trial = habis && profile.is_trial;
     box().innerHTML = `${brand}<div class="pend">${ico("clock")}</div><h1>${trial ? "Masa trial berakhir" : habis ? "Masa akses habis" : "Menunggu persetujuan"}</h1>
-      <p>Akun <b>@${h(un)}</b> ${trial ? "sudah menyelesaikan masa trial 7 hari. Buka akses penuh cukup Rp59.000, sekali bayar dan berlaku seumur hidup, bukan langganan bulanan. Hubungi admin lewat tombol di bawah. Progres belajarmu tetap tersimpan." : habis ? "sudah melewati masa aktifnya. Hubungi admin untuk memperpanjang akses. Progres belajarmu tetap tersimpan." : "sudah terdaftar dan sedang menunggu persetujuan admin. Begitu admin menyetujui, halaman ini otomatis terbuka."}</p>
+      <p>Akun <b>@${h(un)}</b> ${trial ? "sudah menyelesaikan masa trial 7 hari. Buka akses penuh cukup Rp59.000, sekali bayar dan berlaku seumur hidup, bukan langganan bulanan. Bayar langsung lewat QRIS, transfer bank, atau e-wallet, dan akses aktif otomatis. Progres belajarmu tetap tersimpan." : habis ? "sudah melewati masa aktifnya. Hubungi admin untuk memperpanjang akses. Progres belajarmu tetap tersimpan." : "sudah terdaftar dan sedang menunggu persetujuan admin. Begitu admin menyetujui, halaman ini otomatis terbuka."}</p>
       ${cfg.infoAktivasi ? `<div class="msg">${h(cfg.infoAktivasi)}</div>` : ""}
-      ${wa ? `<a class="go" href="https://wa.me/${wa}?text=${teks}" target="_blank" rel="noopener">${ico("chat")} Hubungi admin via WhatsApp</a>` : ""}
-      <button class="${wa ? "alt" : "go"}" id="jn-cek">Cek status sekarang</button>
+      ${trial ? `<button class="go" id="jn-bayar">Bayar sekarang, aktif otomatis ${ico("arrow")}</button>` : ""}
+      ${wa ? `<a class="${trial ? "alt" : "go"}" href="https://wa.me/${wa}?text=${teks}" target="_blank" rel="noopener">${ico("chat")} ${trial ? "Bayar lewat WhatsApp admin" : "Hubungi admin via WhatsApp"}</a>` : ""}
+      <button class="${wa || trial ? "alt" : "go"}" id="jn-cek">Cek status sekarang</button>
       <button class="alt" id="jn-out">Keluar dari akun</button><div id="jn-msg"></div>`;
     const msg = (t, err) => { box().querySelector("#jn-msg").innerHTML = `<div class="msg ${err ? "err" : ""}">${h(t)}</div>`; };
     const cek = async (manual) => {
       const { profile: p } = await getProfile();
       if (isActive(p)) { clearInterval(pollT); unmount(); resolve({ user, profile: p }); return; }
-      if (manual) msg("Akunmu belum disetujui. Halaman ini akan terbuka otomatis setelah admin menyetujui.");
+      if (manual) { if (trial) { const r = await bayar("cek"); if (r.status === "paid") return cek(false); } msg(trial ? "Pembayaran belum terdeteksi. Halaman ini terbuka otomatis begitu pembayaranmu berhasil." : "Akunmu belum disetujui. Halaman ini akan terbuka otomatis setelah admin menyetujui."); }
     };
+    // pembayaran otomatis via Mayar (Edge Function "bayar")
+    const bayar = async (aksi) => { try { const { data, error } = await sb.functions.invoke("bayar", { body: { aksi } }); if (error) { let b = null; try { b = await error.context.json(); } catch (e) {} return { error: (b && b.error) || "gagal", status: error.context && error.context.status }; } return data || {}; } catch (e) { return { error: "gagal" }; } };
+    const bb = box().querySelector("#jn-bayar");
+    if (bb) bb.onclick = async () => {
+      bb.disabled = true; msg("Menyiapkan halaman pembayaran…");
+      const r = await bayar("buat");
+      if (r.status === "paid") return cek(true);
+      if (r.link) { location.href = r.link; return; }
+      bb.disabled = false;
+      msg(r.status === 503 ? "Pembayaran otomatis belum aktif. Silakan bayar lewat WhatsApp admin." : (r.error && r.error !== "gagal" ? r.error : "Halaman pembayaran belum bisa dibuka. Coba lagi."), true);
+    };
+    if (trial && /[?&]bayar=cek\b/.test(location.search)) {
+      history.replaceState(null, "", location.pathname + location.hash);
+      msg("Mengecek pembayaranmu… biasanya hanya beberapa detik.");
+      let n = 0; const t = async () => { const r = await bayar("cek"); if (r.status === "paid") return cek(true); if (++n < 40) setTimeout(t, 3000); else msg("Pembayaran belum terdeteksi. Kalau sudah membayar, tekan Cek status sekarang dalam 1–2 menit."); }; t();
+    }
     clearInterval(pollT); pollT = setInterval(() => cek(false), 20000);
     box().querySelector("#jn-cek").onclick = () => cek(true);
     box().querySelector("#jn-out").onclick = async () => { clearInterval(pollT); await sb.auth.signOut(); showAuth("masuk", resolve); };
