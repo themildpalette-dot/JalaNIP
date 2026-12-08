@@ -1124,9 +1124,9 @@ img.tillu.chr{width:auto;max-width:100%;height:220px;object-fit:contain}
 .bhero::after,.thero::after,.fhero::after,.rwh::after,.dhero::after{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.18),rgba(255,255,255,0));pointer-events:none}
 .bhero>*,.thero>*,.fhero>*,.rwh>*,.dhero>*{position:relative;z-index:1}
 .dback{margin-bottom:10px}.pchero .pptr{width:120px;margin:-6px 0}
-.bhero img.art.chr{align-self:flex-end;margin-bottom:-26px;height:230px}.thero{align-items:end}.thero .tright{align-self:end;margin-bottom:-26px}.thero img.tillu.chr{height:240px;margin:0 0 0 auto}
-@media(max-width:1100px){.bhero img.art.chr{height:180px}}
-@media(max-width:640px){.bhero img.art.chr{height:170px;margin:8px auto -20px}}
+.bhero img.art.chr{align-self:flex-end;margin-bottom:-26px;height:auto;max-height:230px;max-width:42%}.thero{align-items:end}.thero .tright{align-self:end;margin-bottom:-26px}.thero img.tillu.chr{height:240px;margin:0 0 0 auto}
+@media(max-width:1100px){.bhero img.art.chr{max-height:180px}}
+@media(max-width:640px){.bhero img.art.chr{max-height:190px;max-width:100%;margin:8px auto -20px}}
 @media(max-width:700px){.bhero,.thero,.fhero,.rwh,.dhero{padding:20px 18px}.pchero .pptr{position:relative;top:auto;right:auto;width:84px}}
 </style>
 </head>
@@ -2627,7 +2627,7 @@ async function pdfMateri(k,btn){if(btn){btn.disabled=true;btn.querySelector('.gr
     const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120,130,140);doc.text('JalanNIP - alat latihan mandiri, tidak berafiliasi dengan BKN atau KemenPAN-RB.  Hal. '+i+'/'+n,M,291)}
     const blob=doc.output('blob');const dl=await claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename:'materi-skd-'+(k==='all'?'lengkap':k)+'.pdf',data:blob});modal('');toast('PDF materi tersimpan.')}
   catch(e){if(btn){btn.disabled=false;btn.querySelector('.grow b').textContent=e&&e.code==='declined'?'Dibatalkan':'Tidak bisa menyimpan di tampilan ini'}}}
-const ART_STUDY=`<img class="art chr" src="asn-baca.webp" alt="">`;
+const ART_STUDY=`<img class="art chr" src="raka-aca-baca.webp" alt="">`;
 
 const TREE_ST=[[0,'Benih','Baru ditanam. Mulai baca satu bab hari ini.'],[.1,'Bertunas','Tunas pertama muncul. Pertahankan kebiasaan belajarmu.'],[.25,'Tunas muda','Daunnya makin banyak. Tambah latihan soal.'],[.45,'Pohon muda','Batangnya mulai kokoh. Perkuat topik yang masih lemah.'],[.65,'Pohon tumbuh','Cabangnya menyebar. Kamu sudah di jalur yang benar.'],[.85,'Pohon rindang','Rindang dan berbuah. Jaga terus sampai hari ujian.']];
 function treeStage(p){let k=0;TREE_ST.forEach((t,i)=>{if(p>=t[0])k=i});return k}
@@ -2657,7 +2657,7 @@ function treeCard(p){const k=treeStage(p);const nx=TREE_ST[k+1];
   <div class="small muted">${TREE_ST[k][2]}${nx?` Capai ${Math.round(nx[0]*100)}% untuk menjadi <b>${nx[1].toLowerCase()}</b>.`:''}</div></div></div>`}
 function donut(p){const r=38,C=2*Math.PI*r;return `<svg viewBox="0 0 100 100" width="104" height="104"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="11"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="#1e6fd9" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor" font-family="Plus Jakarta Sans,system-ui,sans-serif">${Math.round(p*100)}%</text></svg>`}
 
-const ART_PRAC=`<img class="art chr" src="asn-ide.webp" alt="">`;
+const ART_PRAC=`<img class="art chr" src="raka-aca-modul.webp" alt="">`;
 let LV={tab:'all',sort:'rek'};
 function subTotal(s){return Q.filter(q=>q.sub===s&&!q.hidden).length}
 function catAcc(c){let p=0,m=0;subList().filter(x=>x.c===c).forEach(x=>{const a=subAcc(x.s);if(a!=null){p+=a;m++}});return m?p/m:null}
@@ -2831,7 +2831,7 @@ async function shareCard(id,extra){
    const rk=extra&&extra.rank?`#${extra.rank} dari ${extra.of}`:o.liga?`#${o.liga.rank} Liga Mingguan`:o.papan?`#${o.papan.rank} Peringkat SKD`:null;
    if(rk)pillY(by,rk);else if(!o.f){const st=streak();pillY(by,st?`${st} hari beruntun`:`Target SKD ${S.target||450}`)}}
   // karakter
-  try{const im=new Image();im.src='asn-duo.webp';await im.decode();const ih=575,iw=im.width*ih/im.height;g.drawImage(im,1080-iw+30,1690-ih,iw,ih)}catch(e){}
+  try{const im=new Image();im.src='raka-aca-semangat.webp';await im.decode();const ih=575,iw=im.width*ih/im.height;g.drawImage(im,1080-iw+30,1690-ih,iw,ih)}catch(e){}
   // footer
   g.fillStyle='#ffc928';g.beginPath();g.moveTo(0,1640);g.quadraticCurveTo(420,1570,1080,1610);g.lineTo(1080,1920);g.lineTo(0,1920);g.closePath();g.fill();
   g.save();g.shadowColor='rgba(120,80,0,.25)';g.shadowBlur=24;g.fillStyle='#fff8e6';rr(g,30,1660,1020,230,56);g.fill();g.restore();
@@ -3225,7 +3225,7 @@ function vAkbar(){
    ${CLOUD.admin?`<div class="adm-c">${ART_CAL}<h3>Buat Kompetisi Sendiri</h3><p class="small muted" style="margin:8px 0 14px;max-width:190px">Atur jadwal, soal, dan hadiah event Arena.</p><a class="bblue" style="text-decoration:none;padding:11px 20px" href="#admin">${ic('zap',17,2)}Buat Event</a></div>`:''}
   </aside>`;
   return `<div class="arl${ARV==='liga'?' lg':''}"><div>
-  ${['skd','liga','battle','hof'].includes(ARV)?`<section class="pphero"><span class="pptr">${PP_TROPHY}</span><div class="tx"><span class="ppbadge">${ic('swords',16,2)}Arena Latihan</span><h1>Uji kemampuanmu, bersaing, dan <em>naik peringkat!</em></h1><p>Kerjakan SKD Lengkap, skor terbaikmu langsung masuk papan peringkat bersama pejuang NIP lainnya.</p></div><img src="asn-duo.webp" alt=""></section>`:`<section class="arhero2"><div class="tx"><span class="arbadge">${ic('trophy',17,2)}Kompetisi SKD</span><h1>Arena</h1><p>Paket SKD lengkap yang sama untuk semua peserta, dibuka di jam tertentu, dengan papan peringkat bersama.</p></div>${ART_TROPHY}</section>`}
+  ${['skd','liga','battle','hof'].includes(ARV)?`<section class="pphero"><span class="pptr">${PP_TROPHY}</span><div class="tx"><span class="ppbadge">${ic('swords',16,2)}Arena Latihan</span><h1>Uji kemampuanmu, bersaing, dan <em>naik peringkat!</em></h1><p>Kerjakan SKD Lengkap, skor terbaikmu langsung masuk papan peringkat bersama pejuang NIP lainnya.</p></div><img src="raka-aca-semangat.webp" alt=""></section>`:`<section class="arhero2"><div class="tx"><span class="arbadge">${ic('trophy',17,2)}Kompetisi SKD</span><h1>Arena</h1><p>Paket SKD lengkap yang sama untuk semua peserta, dibuka di jam tertentu, dengan papan peringkat bersama.</p></div>${ART_TROPHY}</section>`}
   <div class="arst"${['skd','liga','battle','hof'].includes(ARV)?' style="display:none"':''}>
    <div><span class="ico" style="background:#e6f0fd;color:#1e6fd9">${ic('users',22,2)}</span><div><b>${hist.length}</b><span>Event diikuti</span></div></div>
    <div><span class="ico" style="background:#fff3d6;color:#f0a417">${ic('crown',22,1.6)}</span><div><b>${best||'–'}</b><span>Skor terbaik</span></div></div>
@@ -4751,7 +4751,7 @@ function searchModal(){modal(`<h2>Cari</h2><input type="text" id="msq" placehold
 /* ===================== TRYOUT (TAMPILAN BARU) ===================== */
 let TV={mode:'list',flt:'all'};
 const PKGMETA={cek:{ic:'zap',bg:'#fdf3dc',fg:'#c9931a',grp:'sim'},full:{ic:'laptop',bg:'#fdf3dc',fg:'#a06d00',grp:'sim'},mini:{ic:'zap',bg:'#fdf3dc',fg:'#c9931a',grp:'sim'},hots:{ic:'brain',bg:'#fbe9e4',fg:'#a5503a',grp:'sim'},twk:{ic:'book',bg:'#e6eef6',fg:'#1d4e7a',grp:'sub'},tiu:{ic:'calc',bg:'#e6eef6',fg:'#1d4e7a',grp:'sub'},tkp:{ic:'users',bg:'#e6eef6',fg:'#1d4e7a',grp:'sub'}};
-const tryIllu=`<img class="tillu chr" src="asn-semangat.webp" alt="">`;
+const tryIllu=`<img class="tillu chr" src="raka-aca-laptop.webp" alt="">`;
 function vTryout(){
   const seenK=Object.keys(S.seen||{}).filter(i=>Q[i]);const seen=seenK.length;const done={twk:0,tiu:0,tkp:0};seenK.forEach(i=>done[Q[i].cat]++);
   const vis=Q.filter(q=>!q.hidden).length||1;const pr=Math.min(100,Math.round(seen/vis*100));
