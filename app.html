@@ -1127,6 +1127,7 @@ img.tillu.chr{width:auto;max-width:100%;height:220px;object-fit:contain}
 .bhero img.art.chr{align-self:flex-end;margin-bottom:-26px;height:auto;max-height:230px;max-width:42%}.thero{align-items:end}.thero .tright{align-self:end;margin-bottom:-26px}.thero img.tillu.chr{height:240px;margin:0 0 0 auto}
 @media(max-width:1100px){.bhero img.art.chr{max-height:180px}}
 @media(max-width:640px){.bhero img.art.chr{max-height:190px;max-width:100%;margin:8px auto -20px}}
+.pkhero{background:linear-gradient(115deg,#1c4fb8 0%,#3f6fd6 55%,#f0a65a 115%)!important;border:0!important;color:#fff;box-shadow:0 10px 30px rgba(28,79,184,.18)}.pkhero h1{color:#fff!important}.pkhero p{color:#e6eeff!important}.pkhero .pkhi{background:#fff;color:#1e6fd9}@media(min-width:701px){.pkduo{height:176px}}@media(max-width:700px){.pkhero{padding-bottom:150px!important}.pkduo{height:140px!important}}
 @media(max-width:700px){.bhero,.thero,.fhero,.rwh,.dhero{padding:20px 18px}.pchero .pptr{position:relative;top:auto;right:auto;width:84px}}
 </style>
 </head>
@@ -5597,7 +5598,7 @@ function pkDonut(parts){const T=parts.reduce((a,p)=>a+p.n,0)||1,R=54,L=2*Math.PI
 function pkLatih(sub){if(typeof startLearn==='function')startLearn({sub})}
 function vKelemahan(){
  const h=pkLast();
- const head=(t1,t2)=>`<div class="pkhero"><span class="pkhi">${ic('bars',30,2.6)}</span><div class="pkht"><h1>Peta Kelemahan Tryout</h1><p>Analisis hasil tryout terakhirmu: bagian yang sudah kuat, yang perlu dikejar, dan rencana belajarnya.</p></div>${t1||''}${t2||''}<img class="pkduo" src="asn-belajar.webp" alt=""></div>`;
+ const head=(t1,t2)=>`<div class="pkhero"><span class="pkhi">${ic('bars',30,2.6)}</span><div class="pkht"><h1>Peta Kelemahan Tryout</h1><p>Analisis hasil tryout terakhirmu: bagian yang sudah kuat, yang perlu dikejar, dan rencana belajarnya.</p></div>${t1||''}${t2||''}<img class="pkduo" src="raka-aca-laptop.webp" alt=""></div>`;
  if(!h)return `<div class="pk">${head()}<div class="pkc pkempty">${ic('target',40,2)}<h2>Belum ada data tryout</h2><p class="muted">Kerjakan satu tryout SKD Lengkap (110 soal). Setelah selesai, peta kelemahanmu muncul di sini lengkap dengan rencana belajar 2 minggu.</p><button class="btn gold" onclick="go('tryout')">${ic('play',18,2.4)} Mulai Tryout</button></div></div>`;
  const cats=['twk','tiu','tkp'],P=h.proj,r={},gap={};cats.forEach(c=>{r[c]=CAT[c].max?P[c]/CAT[c].max:0;gap[c]=Math.max(0,S.pg[c]-P[c])});
  const fail=cats.filter(c=>gap[c]>0).sort((a,b)=>r[a]-r[b]),prio=fail[0]||cats.slice().sort((a,b)=>r[a]-r[b])[0];
