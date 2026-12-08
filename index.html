@@ -366,6 +366,13 @@ p{margin:0}
 .promo-bar b{background:#fff;color:#b91c1c;border-radius:999px;padding:1px 9px;font-weight:800}
 .promo-bar a{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .promo-bar.habis{background:#1f2937}.promo-bar.habis b{color:#1f2937}
+.promo-bar #promoTeks{display:flex;flex-direction:column;align-items:center;gap:2px}
+.promo-bar .pb-big{font-size:24px;font-weight:900;letter-spacing:.5px;line-height:1.15}
+.promo-bar .pb-big b{display:inline-block;font-size:30px;background:#ffd24d;color:#7f1d1d;border-radius:12px;padding:0 12px;margin:0 3px;animation:pbDenyut 1.2s ease-in-out infinite}
+.promo-bar .pb-sm{font-size:13px;font-weight:600;opacity:.95}
+@keyframes pbDenyut{50%{transform:scale(1.12)}}
+.kuota .kq-atas b{font-size:18px;font-weight:900;color:#b91c1c;white-space:nowrap}.kuota .kq-atas b em{font-style:normal;font-size:24px;background:#dc2626;color:#fff;border-radius:10px;padding:0 10px;margin:0 2px}
+#bilahSisa{font-style:normal;font-weight:900;color:#fff;background:#dc2626;border-radius:8px;padding:2px 8px;font-size:13px}
 .kuota{background:#fff5f5;border:1px solid #fecaca;border-radius:14px;padding:12px 14px;margin:0 0 14px;text-align:left}
 .kq-atas{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14px;color:#7f1d1d}
 .kq-atas b{font-size:15px}.kq-atas span{font-size:12.5px;color:#991b1b}
@@ -742,14 +749,14 @@ p{margin:0}
     var bar=document.getElementById('promoBar'),t=document.getElementById('promoTeks');
     if(habis){bar.classList.add('habis');t.innerHTML='Promo '+hp+' sudah berakhir'+(d.lewat?' ('+tg+')':' karena kuota habis')+'. Harga saat ini '+hn+'.';}
     else{var hm=rp(d.harga_normal-d.harga_promo),tgS=tg.replace(/Desember|November/,function(m){return m.slice(0,3)});
-      t.innerHTML=(d.sisa<=3?'Tinggal <b>'+d.sisa+' kuota terakhir</b>':'<b>Sisa '+d.sisa+' dari '+d.kuota+'</b> kuota')+' harga '+hp+' (hemat '+hm+'). Naik ke '+hn+' setelah '+tgS+(sh?', '+sh:'')+'.';
+      t.innerHTML='<span class="pb-big">🔥 SISA <b>'+d.sisa+'</b> KUOTA LAGI!</span><span class="pb-sm">Harga '+hp+' (hemat '+hm+'). Naik ke '+hn+' setelah '+tgS+(sh?', '+sh:'')+'.</span>';
       document.getElementById('promoLink').textContent='Amankan harga promo';}
     bar.hidden=false;geser();
     var kb=document.getElementById('kuotaBox');kb.hidden=false;if(habis)kb.classList.add('habis');
-    document.getElementById('kuotaTeks').textContent=habis?'Promo sudah berakhir':'Sisa '+d.sisa+' dari '+d.kuota+' kuota promo';
+    document.getElementById('kuotaTeks').innerHTML=habis?'Promo sudah berakhir':'🔥 SISA <em>'+d.sisa+'</em> KUOTA LAGI';
     document.getElementById('kuotaSub').textContent=habis?(d.lewat?'Berakhir '+tg:'Kuota habis'):'Hemat '+rp(d.harga_normal-d.harga_promo)+' · sampai '+tg;
     document.getElementById('kuotaIsi').style.width=(habis?100:Math.round((d.kuota-d.sisa)/Math.max(1,d.kuota)*100))+'%';
-    document.getElementById('bilahSisa').textContent=habis?'':'sisa '+d.sisa+' kuota';
+    document.getElementById('bilahSisa').textContent=habis?'':'SISA '+d.sisa+' KUOTA';
     if(habis){
       ['hrgCoret','bilahCoret'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
       document.getElementById('hrgRp').textContent=hn;document.getElementById('bilahRp').textContent=hn;var hl=document.getElementById('hrgLangkah');if(hl)hl.textContent=hn;
