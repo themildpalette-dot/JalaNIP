@@ -178,7 +178,7 @@ export function createJNIP(cfg) {
       ${cfg.infoAktivasi ? `<div class="msg">${h(cfg.infoAktivasi)}</div>` : ""}
       ${trial ? `<div id="jn-byf" hidden><label for="jn-em">Email untuk bukti pembayaran</label><div class="fld">${ico("at")}<input id="jn-em" type="email" autocomplete="email" inputmode="email" placeholder="nama@gmail.com" value="${h(/@jalannip\.app$/.test(user.email || "") ? "" : user.email || "")}"></div><label for="jn-hp">Nomor WhatsApp</label><div class="fld">${ico("user")}<input id="jn-hp" type="tel" autocomplete="tel" inputmode="tel" placeholder="0812xxxxxxxx"></div></div>
       <button class="go" id="jn-bayar">Bayar sekarang, aktif otomatis ${ico("arrow")}</button>` : ""}
-      ${wa ? `<a class="${trial ? "alt" : "go"}" href="https://wa.me/${wa}?text=${teks}" target="_blank" rel="noopener">${ico("chat")} ${trial ? "Bayar lewat WhatsApp admin" : "Hubungi admin via WhatsApp"}</a>` : ""}
+      ${wa && !trial ? `<a class="go" href="https://wa.me/${wa}?text=${teks}" target="_blank" rel="noopener">${ico("chat")} Hubungi admin via WhatsApp</a>` : ""}
       <button class="${wa || trial ? "alt" : "go"}" id="jn-cek">Cek status sekarang</button>
       <button class="alt" id="jn-out">Keluar dari akun</button><div id="jn-msg"></div>`;
     const msg = (t, err) => { box().querySelector("#jn-msg").innerHTML = `<div class="msg ${err ? "err" : ""}">${h(t)}</div>`; };
@@ -202,7 +202,7 @@ export function createJNIP(cfg) {
       if (r.status === "paid") return cek(true);
       if (r.link) { location.href = r.link; return; }
       bb.disabled = false;
-      msg(r.status === 503 ? "Pembayaran otomatis belum aktif. Silakan bayar lewat WhatsApp admin." : (r.error && r.error !== "gagal" ? r.error : "Halaman pembayaran belum bisa dibuka. Coba lagi."), true);
+      msg(r.status === 503 ? "Pembayaran sedang dalam perbaikan. Coba lagi beberapa saat lagi." : (r.error && r.error !== "gagal" ? r.error : "Halaman pembayaran belum bisa dibuka. Coba lagi."), true);
     };
     if (trial && /[?&]bayar=cek\b/.test(location.search)) {
       history.replaceState(null, "", location.pathname + location.hash);
