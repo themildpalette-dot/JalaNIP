@@ -392,7 +392,7 @@ A.vcToggle = async (k, on) => { const { error } = await sb.from("vouchers").upda
 A.vcDel = async (k) => { if (!confirm(`Hapus voucher ${k}?`)) return; const { error } = await sb.from("vouchers").delete().eq("kode", k); flash(error ? error.message : "Voucher dihapus.", !error); route(); };
 
 // ---------------- Bank soal ----------------
-const SUBS = { twk: ["Pilar Negara", "Implementasi Pancasila", "Nasionalisme", "Integritas", "Bela Negara", "Bahasa Negara", "Gagasan Utama"], tiu: ["Verbal – Analogi", "Verbal – Sinonim", "Verbal – Antonim", "Verbal – Silogisme", "Verbal – Pola Kalimat", "Analitis", "Figural", "Numerik – Deret", "Numerik – Hitungan", "Numerik – Soal Cerita", "Numerik – Perbandingan Kuantitas", "Numerik – Tabel"], tkp: ["Pelayanan Publik", "Jejaring Kerja", "Sosial Budaya", "Teknologi Informasi", "Profesionalisme", "Anti Radikalisme"] };
+const SUBS = { twk: ["Pilar Negara", "Implementasi Pancasila", "Nasionalisme", "Integritas", "Bela Negara", "Bahasa Negara", "Gagasan Utama"], tiu: ["Verbal – Analogi", "Verbal – Sinonim", "Verbal – Antonim", "Verbal – Silogisme", "Verbal – Pola Kalimat", "Analitis", "Figural", "Numerik – Deret", "Numerik – Hitungan", "Numerik – Soal Cerita", "Numerik – Kecukupan Data", "Numerik – Tabel Pernyataan", "Verbal – Penalaran Induktif", "Numerik – Perbandingan Kuantitas", "Numerik – Tabel"], tkp: ["Pelayanan Publik", "Jejaring Kerja", "Sosial Budaya", "Teknologi Informasi", "Profesionalisme", "Anti Radikalisme"] };
 let SQ = "", SK = "all", SH = "all", SP = 0;
 async function soal() {
   let q = sb.from("soal").select("id,kategori,sub_materi,level,soal,hidden", { count: "exact" }).order("id", { ascending: false }).range(SP * 50, SP * 50 + 49);
