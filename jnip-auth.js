@@ -95,6 +95,9 @@ export function createJNIP(cfg) {
       #jnip-gate .hint{font-size:12.5px;color:#6b7686;margin:6px 0 0}
       #jnip-gate .row{display:flex;justify-content:flex-end;margin-top:10px}
       #jnip-gate .lnk{background:none;border:0;padding:4px 0;color:#1f55c8;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer}
+      #jnip-gate .gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:1.5px solid #dfe6ef;border-radius:12px;padding:14px;font:inherit;font-size:17px;font-weight:700;background:#fff;color:#1d2a3c;cursor:pointer;margin-top:18px;box-shadow:0 2px 8px rgba(15,40,90,.06)}
+      #jnip-gate .gbtn:hover{border-color:#9fc0ef;background:#f7faff}
+      #jnip-gate details.old{margin-top:18px;border-top:1px solid #e8edf3;padding-top:14px}#jnip-gate details.old summary{cursor:pointer;color:#4b5768;font-size:14.5px;font-weight:600;list-style:none;text-align:center}#jnip-gate details.old summary::-webkit-details-marker{display:none}#jnip-gate details.old summary::after{content:" ▾"}#jnip-gate details.old[open] summary::after{content:" ▴"}
       #jnip-gate .go{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;padding:15px;font:inherit;font-size:17px;font-weight:700;background:#0b3f91;color:#fff;margin-top:20px;cursor:pointer;transition:background .15s}
       #jnip-gate .go:hover{background:#0a3478}#jnip-gate .go:disabled{opacity:.55;cursor:default}
       #jnip-gate .foot{border-top:1px solid #e8edf3;margin-top:26px;padding-top:18px;text-align:center;color:#4b5768;font-size:15px}
@@ -121,43 +124,73 @@ export function createJNIP(cfg) {
   }
   const isActive = (p) => !!p && (p.is_admin || (p.akses_sampai && new Date(p.akses_sampai) > new Date()));
 
+  const GICON = `<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+  async function google(msg) {
+    const back = location.origin + location.pathname + location.search.replace(/[?&]daftar\b/, "").replace(/^&/, "?");
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back, queryParams: { prompt: "select_account" } } });
+    if (error) msg(/provider is not enabled|Unsupported provider/i.test(error.message) ? "Login Google belum diaktifkan. Hubungi admin JalanNIP." : error.message, true);
+  }
+
   function showAuth(mode, resolve, note) {
     const daftar = mode === "daftar";
     box().innerHTML = `${brand}<h1>${daftar ? "Buat Akun" : "Masuk ke Akun"}</h1>
-      <p>${daftar ? "Buat akun untuk mulai persiapan CPNS-mu di JalanNIP Academy." : "Lanjutkan persiapan CPNS-mu di JalanNIP Academy."}</p>
-      ${daftar ? `<label for="jn-nama">Nama</label><div class="fld">${ico("user")}<input id="jn-nama" autocomplete="name" placeholder="Masukkan nama kamu"></div>` : ""}
-      <label for="jn-user">Username</label><div class="fld">${ico(daftar ? "at" : "user")}<input id="jn-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan username kamu"></div>
-      ${daftar ? `<div class="hint">3–20 karakter: huruf kecil, angka, titik, atau garis bawah.</div>` : ""}
-      <label for="jn-pass">Kata sandi</label><div class="fld">${ico("lock")}<input id="jn-pass" type="password" autocomplete="${daftar ? "new-password" : "current-password"}" placeholder="${daftar ? "Minimal 8 karakter" : "Masukkan kata sandi"}"><button type="button" class="eye" id="jn-eye" aria-label="Tampilkan kata sandi">${ico("eyeoff")}</button></div>
-      ${daftar ? `<label>Tahu JalanNIP dari mana? <span class="wajib">*</span></label><div class="src" id="jn-src" role="radiogroup" aria-label="Tahu JalanNIP dari mana">${SUMBER.map((x) => `<button type="button" role="radio" aria-checked="false" data-v="${x}">${x}</button>`).join("")}</div>` : `<div class="row"><button type="button" class="lnk" id="jn-lupa">Lupa kata sandi?</button></div>`}
-      <button class="go" id="jn-go">${daftar ? "Daftar" : "Masuk"} ${ico("arrow")}</button>
+      <p>${daftar ? "Daftar cukup dengan akun Google, tanpa kata sandi baru. Setelah itu kamu tinggal memilih username." : "Lanjutkan persiapan CPNS-mu di JalanNIP Academy."}</p>
+      <button type="button" class="gbtn" id="jn-g">${GICON}<span>${daftar ? "Daftar dengan Google" : "Masuk dengan Google"}</span></button>
+      ${daftar ? "" : `<details class="old"${note ? " open" : ""}><summary>Akun lama dengan username</summary>
+      <label for="jn-user">Username</label><div class="fld">${ico("user")}<input id="jn-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan username kamu"></div>
+      <label for="jn-pass">Kata sandi</label><div class="fld">${ico("lock")}<input id="jn-pass" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi"><button type="button" class="eye" id="jn-eye" aria-label="Tampilkan kata sandi">${ico("eyeoff")}</button></div>
+      <div class="row"><button type="button" class="lnk" id="jn-lupa">Lupa kata sandi?</button></div>
+      <button class="go" id="jn-go">Masuk ${ico("arrow")}</button></details>`}
       <div id="jn-msg">${note ? `<div class="msg">${h(note)}</div>` : ""}</div>
       <div class="foot">${daftar ? "Sudah punya akun?" : "Belum punya akun?"}<a id="jn-sw">${daftar ? "Masuk di sini" : "Daftar sekarang"}</a></div>`;
     const msg = (t, err) => { box().querySelector("#jn-msg").innerHTML = `<div class="msg ${err ? "err" : ""}">${h(t)}</div>`; };
     box().querySelector("#jn-sw").onclick = () => showAuth(daftar ? "masuk" : "daftar", resolve);
+    box().querySelector("#jn-g").onclick = () => google(msg);
+    if (daftar) return;
     const pass = box().querySelector("#jn-pass"), eye = box().querySelector("#jn-eye");
     eye.onclick = () => { const show = pass.type === "password"; pass.type = show ? "text" : "password"; eye.innerHTML = ico(show ? "eye" : "eyeoff"); eye.setAttribute("aria-label", show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"); };
-    let sumber = "";
-    box().querySelectorAll("#jn-src button").forEach((b) => b.onclick = () => { sumber = b.dataset.v; box().querySelectorAll("#jn-src button").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false")); box().querySelector("#jn-src").classList.remove("err"); });
-    const lupa = box().querySelector("#jn-lupa");
-    if (lupa) lupa.onclick = () => msg(cfg.lupaSandi || "Hubungi admin Jalan NIP Academy dan sebutkan username-mu. Admin akan mengatur kata sandi baru untukmu.");
+    box().querySelector("#jn-lupa").onclick = () => msg(cfg.lupaSandi || "Hubungi admin Jalan NIP Academy dan sebutkan username-mu. Admin akan mengatur kata sandi baru untukmu.");
     const go = async () => {
       const btn = box().querySelector("#jn-go"); btn.disabled = true;
       const user = box().querySelector("#jn-user").value.trim().toLowerCase(), password = pass.value;
       try {
-        if (daftar) {
-          const nama = box().querySelector("#jn-nama").value.trim();
-          if (!USER_RE.test(user)) throw new Error("Username harus 3–20 karakter: huruf kecil, angka, titik, atau garis bawah.");
-          if (password.length < 8) throw new Error("Kata sandi minimal 8 karakter.");
-          if (!sumber) { box().querySelector("#jn-src").classList.add("err"); throw new Error("Pilih dulu dari mana kamu tahu JalanNIP."); }
-          const { data, error } = await sb.auth.signUp({ email: toEmail(user), password, options: { data: { nama, username: user, sumber } } });
-          if (error) throw new Error(/already|registered|exists/i.test(error.message) ? "Username sudah dipakai. Coba yang lain." : error.message);
-          if (!data.session) { showAuth("masuk", resolve, "Akun dibuat. Silakan masuk."); return; }
-        } else {
-          if (!user) throw new Error("Isi username dulu.");
-          const { error } = await sb.auth.signInWithPassword({ email: toEmail(user), password });
-          if (error) throw new Error("Username atau kata sandi salah.");
-        }
+        if (!user) throw new Error("Isi username dulu.");
+        const { error } = await sb.auth.signInWithPassword({ email: toEmail(user), password });
+        if (error) throw new Error("Username atau kata sandi salah.");
+        await afterLogin(resolve);
+      } catch (err) { msg(err.message || "Terjadi kesalahan.", true); btn.disabled = false; }
+    };
+    box().querySelector("#jn-go").onclick = go;
+    box().querySelectorAll("input").forEach((el) => el.onkeydown = (e) => { if (e.key === "Enter") go(); });
+  }
+
+  // Akun Google baru: pilih username (tampil di papan peringkat & battle) + sumber
+  function showLengkapi(resolve, user, profile) {
+    const md = user.user_metadata || {};
+    const saran = String(md.full_name || md.name || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "").slice(0, 16);
+    box().innerHTML = `${brand}<h1>Lengkapi akun</h1>
+      <p>Masuk sebagai <b>${h(user.email)}</b>. Pilih username yang akan tampil di papan peringkat dan battle. Email-mu tidak ditampilkan ke pengguna lain.</p>
+      <label for="jn-nama">Nama</label><div class="fld">${ico("user")}<input id="jn-nama" autocomplete="name" value="${h(profile?.nama || md.full_name || md.name || "")}" placeholder="Masukkan nama kamu"></div>
+      <label for="jn-user">Username</label><div class="fld">${ico("at")}<input id="jn-user" autocapitalize="none" spellcheck="false" value="${h(saran.length >= 3 ? saran : "")}" placeholder="contoh: budi.cpns"></div>
+      <div class="hint">3–20 karakter: huruf kecil, angka, titik, atau garis bawah. Tidak bisa diganti lagi.</div>
+      <label>Tahu JalanNIP dari mana? <span class="wajib">*</span></label><div class="src" id="jn-src" role="radiogroup" aria-label="Tahu JalanNIP dari mana">${SUMBER.map((x) => `<button type="button" role="radio" aria-checked="false" data-v="${x}">${x}</button>`).join("")}</div>
+      <button class="go" id="jn-go">Mulai belajar ${ico("arrow")}</button>
+      <div id="jn-msg"></div>
+      <div class="foot">Bukan akunmu?<a id="jn-out">Ganti akun Google</a></div>`;
+    const msg = (t, err) => { box().querySelector("#jn-msg").innerHTML = `<div class="msg ${err ? "err" : ""}">${h(t)}</div>`; };
+    let sumber = "";
+    box().querySelectorAll("#jn-src button").forEach((b) => b.onclick = () => { sumber = b.dataset.v; box().querySelectorAll("#jn-src button").forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false")); box().querySelector("#jn-src").classList.remove("err"); });
+    box().querySelector("#jn-out").onclick = async () => { await sb.auth.signOut(); showAuth("masuk", resolve); };
+    const go = async () => {
+      const btn = box().querySelector("#jn-go"); btn.disabled = true;
+      const u = box().querySelector("#jn-user").value.trim().toLowerCase(), nama = box().querySelector("#jn-nama").value.trim();
+      try {
+        if (!USER_RE.test(u)) throw new Error("Username harus 3–20 karakter: huruf kecil, angka, titik, atau garis bawah.");
+        if (!sumber) { box().querySelector("#jn-src").classList.add("err"); throw new Error("Pilih dulu dari mana kamu tahu JalanNIP."); }
+        const { data, error } = await sb.rpc("lengkapi_akun", { p_username: u, p_sumber: sumber, p_nama: nama });
+        if (error) throw new Error(error.message);
+        if (data === "dipakai") throw new Error("Username sudah dipakai. Coba yang lain.");
+        if (data === "format") throw new Error("Username harus 3–20 karakter: huruf kecil, angka, titik, atau garis bawah.");
         await afterLogin(resolve);
       } catch (err) { msg(err.message || "Terjadi kesalahan.", true); btn.disabled = false; }
     };
@@ -212,11 +245,14 @@ export function createJNIP(cfg) {
   }
 
   async function afterLogin(resolve) {
-    const { user, profile } = await getProfile();
+    let { user, profile } = await getProfile();
+    // profil dibuat trigger saat akun Google pertama kali masuk; tunggu sebentar bila belum ada
+    for (let i = 0; user && !profile && i < 5; i++) { await new Promise((r) => setTimeout(r, 600)); ({ user, profile } = await getProfile()); }
     if (!user) return showAuth(/[?&]daftar\b/.test(location.search) ? "daftar" : "masuk", resolve);
     // akun admin hanya melihat konsol admin
     // akun admin: login di halaman yang sama, lalu langsung ke Konsol Admin (kecuali membuka pratinjau ?app=1)
     if (profile?.is_admin && !new URLSearchParams(location.search).has("app")) { location.replace(cfg.adminUrl || "admin.html"); return; }
+    if (profile && !profile.username && !profile.is_admin) return showLengkapi(resolve, user, profile);
     if (isActive(profile)) { unmount(); resolve({ user, profile }); return; }
     showPending(resolve, user, profile);
   }
