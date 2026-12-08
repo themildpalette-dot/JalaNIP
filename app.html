@@ -4504,6 +4504,9 @@ const slugSub=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|
 /* Kisi-kisi SKD 2026 (KepmenPANRB 674/2026): label tampilan & status sub-materi. Kunci sub tetap sama agar soal lama terhubung. */
 const SUBL={'Pilar Negara':'Empat Konsensus Negara','Bahasa Negara':'Bahasa Indonesia','Teknologi Informasi':'Adaptasi terhadap Perkembangan TIK'};
 const SUBST={'Numerik – Kecukupan Data':'baru','Numerik – Tabel Pernyataan':'baru','Numerik – Perbandingan Kuantitas':'luar','Numerik – Soal Cerita':'luar','Numerik – Perbandingan Senilai & Berbalik Nilai':'luar','Numerik – Kecepatan, Jarak & Waktu':'luar','Numerik – Aritmetika Sosial':'luar','Numerik – Rata-rata & Statistik':'luar','Numerik – Geometri':'luar','Numerik – Tabel':'luar','Verbal – Penalaran Induktif':'baru','Figural':'baru','Verbal – Analogi':'luar','Verbal – Sinonim':'luar','Verbal – Antonim':'luar','Verbal – Pola Kalimat':'luar'};
+/* Materi di luar kisi SKD 2026 dihapus dari web (soalnya sudah disembunyikan di DB) */
+Object.keys(SUBST).filter(k=>SUBST[k]==='luar').forEach(k=>{delete MATERI[k];delete BAB[k];['twk','tiu','tkp'].forEach(c=>{if(SUBS[c])SUBS[c]=SUBS[c].filter(x=>x!==k)})});
+if(S&&S.last&&S.last.s&&SUBST[S.last.s]==='luar')S.last=null;
 function subNm(s){return SUBL[s]||s}
 function subBadge(s){const t=SUBST[s];return t==='baru'?`<span class="sbdg nw">${s==='Figural'?'Ada materi baru 2026':'Baru di SKD 2026'}</span>`:t==='luar'?'<span class="sbdg lr">Di luar kisi 2026</span>':''}
 const SUBNEW={'Numerik – Kecukupan Data':['Pengganti perbandingan kuantitatif di kisi-kisi SKD 2026.','Tentukan apakah data pada pernyataan (1) dan (2) cukup untuk menjawab: aljabar, bilangan, dan soal cerita.'],'Numerik – Tabel Pernyataan':['Pengganti soal cerita di kisi-kisi SKD 2026.','Baca data tabel, cek kebenaran beberapa pernyataan sekaligus, dan pilih kombinasi yang paling optimal.']};
