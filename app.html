@@ -1114,6 +1114,17 @@ img.tillu.chr{width:auto;max-width:100%;height:220px;object-fit:contain}
 .pktrial .pkgrid>.pkc:nth-child(n+4){filter:blur(7px);opacity:.75;pointer-events:none;user-select:none}
 .pktrial .pkcta .btn.line{display:none}
 [data-theme=dark] .pklk{background:#2a2410}
+
+/* Des 2026: banner biru seragam di semua menu (mengikuti Arena) */
+.bhero,.thero,.fhero,.rwh,.dhero{position:relative;overflow:hidden;border-radius:22px;padding:26px 30px;margin-bottom:18px;background:linear-gradient(115deg,#1c4fb8 0%,#3f6fd6 55%,#f0a65a 115%);color:#fff;box-shadow:0 10px 30px rgba(28,79,184,.18)}
+.bhero h1,.thero .th1,.fhero h1,.rwh h1,.dhero h1{color:#fff!important}
+.bhero p,.thero .tdesc,.fhero p,.rwh p,.dhero p,.dhero .muted{color:#e6eeff!important}
+.bhero .arbadge,.fhero .arbadge,.rwh .arbadge,.thero .tbadge{background:#fff!important;color:#1c3f8f!important}
+.thero .tchecks span{color:#fff}.thero .tchecks i{background:#fff!important;color:#1e6fd9!important}
+.bhero::after,.thero::after,.fhero::after,.rwh::after,.dhero::after{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.18),rgba(255,255,255,0));pointer-events:none}
+.bhero>*,.thero>*,.fhero>*,.rwh>*,.dhero>*{position:relative;z-index:1}
+.dback{margin-bottom:10px}.pchero .pptr{width:120px;margin:-6px 0}
+@media(max-width:700px){.bhero,.thero,.fhero,.rwh,.dhero{padding:20px 18px}.pchero .pptr{position:relative;top:auto;right:auto;width:84px}}
 </style>
 </head>
 <body>
@@ -4803,7 +4814,7 @@ function checkBadges(){if(_bchk)return;_bchk=true;try{S.badges=S.badges||{};cons
   if(fresh.length){try{localStorage.setItem('jalannip_v1',JSON.stringify(S))}catch(e){}(fresh.length>2?[{c:'#c9931a',i:'trophy',t:fresh.length+' lencana terbuka sekaligus'}]:fresh).forEach(b=>toast(`<span class="bico sm" style="background:${b.c}">${ic(b.i,18,2)}</span><span><b>Lencana baru!</b><br>${esc(b.t)}</span>`))}}finally{_bchk=false}}
 function badgeHTML(b){const on=(S.badges||{})[b.id];return `<div class="badge ${on?'on':''}"><span class="bico" style="${on?`background:${b.c}`:''}">${ic(b.i,26,2)}</span><b>${esc(b.t)}</b><span class="small muted">${esc(b.d)}</span>${on?`<span class="small" style="color:var(--ok);font-weight:600">✓ ${new Date(on).toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</span>`:''}</div>`}
 function vPencapaian(){const n=BADGES.filter(b=>(S.badges||{})[b.id]).length;
-  return `<h1>Pencapaian</h1><p class="muted">Kumpulkan lencana dengan latihan rutin. Lencana terbuka otomatis begitu syaratnya terpenuhi.</p>
+  return `<section class="rwh pchero"><div class="tx"><span class="arbadge">${ic('trophy',17,2)}Pencapaian</span><h1 style="margin-top:10px">Koleksi Lencanamu</h1><p>Kumpulkan lencana dengan latihan rutin. Lencana terbuka otomatis begitu syaratnya terpenuhi.</p></div><span class="pptr" style="margin-left:auto">${PP_TROPHY}</span></section>
   <div class="card"><div class="row"><div class="grow"><b style="font-size:20px">${n} dari ${BADGES.length} lencana</b><div class="bar" style="margin-top:8px"><div class="f ok" style="width:${n/BADGES.length*100}%"></div></div></div></div></div>
   <div class="badges">${BADGES.map(badgeHTML).join('')}</div>`}
 
