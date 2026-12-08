@@ -6321,9 +6321,14 @@ function userSKD(){
   if(!h)h=S.hist[S.hist.length-1];
   return h?Object.assign({},h.proj):null;
 }
+const INST_AL=[[/kesehatan/i,'kemenkes kemkes'],[/kejaksaan/i,'kejagung kejati kejari jaksa'],[/imigrasi|pemasyarakatan/i,'imipas kemenimipas kumham lapas rutan'],[/kementerian hukum$/i,'kemenkum kumham'],[/hak asasi/i,'kemenham ham kumham'],[/kehutanan/i,'kemenhut klhk'],[/pendidikan tinggi/i,'kemendikti diktisaintek kemdiktisaintek dikti kampus ptn'],[/dasar dan menengah/i,'kemendikdasmen kemendikbud dikdasmen'],[/keuangan$/i,'kemenkeu kemkeu'],[/pusat statistik/i,'bps'],[/pengawasan keuangan/i,'bpkp'],[/gizi nasional/i,'bgn'],[/koperasi/i,'kemenkop kemenkopukm'],[/pertanian/i,'kementan'],[/kelautan/i,'kkp'],[/bkkbn|kemendukbangga/i,'bkkbn kemendukbangga'],[/siber/i,'bssn'],[/luar negeri/i,'kemlu kemenlu'],[/pemeriksa keuangan/i,'bpk'],[/kepolisian|polri/i,'polri polisi kepolisian'],[/intelijen/i,'bin'],[/agama/i,'kemenag'],[/mahkamah agung/i,'ma pengadilan']];
+const INSTQ=new Map();
+function instAl(i){if(!INSTQ.has(i))INSTQ.set(i,(INST_AL.filter(([re])=>re.test(i)).map(x=>x[1]).join(' ')));return INSTQ.get(i)}
+function fQhit(f,q){if(!q)return true;const hay=(f.inst+' '+instAl(f.inst)+' '+f.jab+' '+f.pend+' '+(f.prodi?f.prodi.join(' '):'')).toLowerCase();if(q.length>=3&&hay.includes(q))return true;
+  const w=q.split(/\s+/).filter(Boolean);return w.length>0&&w.every(t=>t.length<3?new RegExp('\\b'+t.replace(/[^a-z0-9]/g,'')+'\\b').test(hay):hay.includes(t))}
 function filtered(){
   const q=F.q.trim().toLowerCase();
-  const L=allF().filter(f=>{const jn=(f.jenis||'CPNS')==='PPPK'?'pppk':'cpns';return F.jen[jn]&&(!F.jjs.length||F.jjs.some(k=>jjHit(f,k)))&&(F.inst==='all'||f.inst===F.inst)&&penOK(f)&&(!F.fav||isFav(f.id))&&(!F.myj||!S.myJur||(jurMatch(f,S.myJur)||{}).ok)&&(!F.pri||f.pri)&&(!q||(f.inst+' '+f.jab+' '+f.pend+' '+(f.prodi?f.prodi.join(' '):'')).toLowerCase().includes(q))});
+  const L=allF().filter(f=>{const jn=(f.jenis||'CPNS')==='PPPK'?'pppk':'cpns';return F.jen[jn]&&(!F.jjs.length||F.jjs.some(k=>jjHit(f,k)))&&(F.inst==='all'||f.inst===F.inst)&&penOK(f)&&(!F.fav||isFav(f.id))&&(!F.myj||!S.myJur||(jurMatch(f,S.myJur)||{}).ok)&&(!F.pri||f.pri)&&fQhit(f,q)});
   const r=f=>f.peserta/Math.max(1,f.kuota);
   const S_={rel:(a,b)=>((a.off?1:0)-(b.off?1:0))||(F.loks.length?(locSeats(b)||0)-(locSeats(a)||0):0)||(b.pri-a.pri)||((b.cloud?1:0)-(a.cloud?1:0))||((b.res?1:0)-(a.res?1:0)),thp:(a,b)=>gajiHi(b)-gajiHi(a),kuota:(a,b)=>(locSeats(b)??b.kuota)-(locSeats(a)??a.kuota),rasio:(a,b)=>r(a)-r(b),peserta:(a,b)=>a.peserta-b.peserta,az:(a,b)=>a.jab.localeCompare(b.jab,'id')};
   return L.map((f,i)=>({f,i})).sort((a,b)=>(S_[F.sort]||S_.rel)(a.f,b.f)||a.i-b.i).map(x=>x.f);
