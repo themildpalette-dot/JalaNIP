@@ -858,9 +858,9 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .btlin{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(110deg,#0f2f6b,#1c4fb8);color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:14px}.btlin h2{color:#fff;margin:0}
 .btlst{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.btlst span{display:flex;gap:6px;align-items:center}.btlst b{width:22px;height:22px;border-radius:50%;background:#ffd24d;color:#0f2147;display:grid;place-items:center;font-size:12px}
 .btlc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}.btlc.open{border:2px solid #f2b705;box-shadow:0 10px 24px rgba(242,183,5,.15)}.btlc h3{margin:8px 0 8px;font-size:17px}
-.lvn.two{grid-template-columns:repeat(2,1fr)}.lvn .btn.on{border:2px solid #1e6fd9;background:rgba(30,111,217,.08);color:#1e6fd9}
+.lvdur{font-size:12px;font-weight:700;color:var(--muted,#6b7a90);background:rgba(120,140,170,.14);border-radius:99px;padding:2px 8px;white-space:nowrap}.lvn.two{grid-template-columns:repeat(2,1fr)}.lvn .btn.on{border:2px solid #1e6fd9;background:rgba(30,111,217,.08);color:#1e6fd9}
 .lvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:12px}
-.lvres{margin-top:12px;max-height:46vh;overflow:auto}.lvrr{display:flex;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);flex-wrap:wrap}.lvrr.me{background:rgba(30,111,217,.07);border-radius:10px}.lvrr.wait{opacity:.6}
+.lvres{margin-top:12px;max-height:46vh;overflow:auto}.lvrr{display:flex;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line)}.lvnm{min-width:0}.lvnm>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvrr.me{background:rgba(30,111,217,.07);border-radius:10px}.lvrr.wait{opacity:.6}
 .lvrr .n{width:24px;text-align:center;font-weight:800}.lvrr .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;margin:0;font-size:14px}.lvrr>b.grow{flex:1;min-width:0}.lvt2{font-size:22px;font-weight:900;min-width:48px;text-align:right}
 .lvoppw .lvopp+.lvopp{margin-top:8px}
 .lvbtns{display:flex;flex-direction:column;gap:8px}.btlin .lvalt{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
@@ -2724,7 +2724,7 @@ function shareInfo(h){const o={};
  return o}
 function shareCaption(h,o){const site='jalanip.site';
  if(h.battle){const bt=o.bt,sk=bt?bt.skor:[],me=bt?bt.me:-1,op=sk.find((x,i)=>i!==me),n=h.qs.length;
-  const vs=sk.length>2&&me>=0?(me===0?`Aku juara battle dari ${sk.length} pemain dengan skor ${h.total}`:`Skorku ${h.total}, peringkat ${me+1} dari ${sk.length} pemain`):op&&me>=0?(me===0?(op.total===h.total?`Seri ${h.total} vs ${op.total} lawan ${op.nama}`:`Aku menang ${h.total} vs ${op.total} lawan ${op.nama}`):`Skorku ${h.total}, peringkat ${me+1} dari ${sk.length}`):`Aku dapat ${h.total}`;
+  const vs=sk.length>2&&me>=0?(me===0?`Aku juara battle dari ${sk.length} pemain dengan skor ${h.total}`:`Skorku ${h.total}, peringkat ${me+1} dari ${sk.length} pemain`):op&&me>=0?(me===0?(btlTie(sk)?`Seri ${h.total} vs ${op.total} lawan ${op.nama}`:`Aku menang ${h.total} vs ${op.total} lawan ${op.nama}`):`Skorku ${h.total}, peringkat ${me+1} dari ${sk.length}`):`Aku dapat ${h.total}`;
   return `${vs} di Battle SKD JalanNIP (${n} soal)!`+(bt&&(bt.live||bt.exp)?` Ayo battle juga di ${site}`:` Berani adu skor? Kerjakan soal yang sama di sini: ${btlLink(h.battle)}`)}
  return `Skor tryout SKD-ku ${h.total}/550${h.pass?', lolos passing grade':''}${o.f?` · incaranku ${o.f.jab}`:''}. Kamu berapa? Coba tryout SKD gratis di ${site} #CPNS2026 #TryoutCPNS #SKDCPNS`}
 function wrapTxt(g,t,maxW){const w=String(t).split(' ');const L=[];let cur='';w.forEach(x=>{const n=cur?cur+' '+x:x;if(g.measureText(n).width>maxW&&cur){L.push(cur);cur=x}else cur=n});if(cur)L.push(cur);return L}
@@ -2743,7 +2743,7 @@ function cvCrown(g,x,y,w){g.save();g.translate(x,y);g.rotate(-.35);const h=w*.62
 async function shareCard(id,extra){
   const h=S.hist.find(x=>x.id===id);if(!h)return;const o=shareInfo(h);const BT=!!h.battle;
   if(BT){try{const sb=SBX();if(sb){const q=Promise.all([sb.from('battle').select('*').eq('kode',h.battle).maybeSingle(),sb.from('battle_skor').select('*').eq('kode',h.battle)]);const r=await Promise.race([q,new Promise(z=>setTimeout(()=>z(null),4000))]);
-   if(r){const b=r[0].data,sk=(r[1].data||[]).sort((x,y)=>y.total-x.total||Date.parse(x.created_at)-Date.parse(y.created_at));o.bt={live:lvIsLive(b),exp:b?Date.now()>Date.parse(b.berakhir):true,skor:sk,me:sk.findIndex(x=>x.user_id===CLOUD.uid)}}}}catch(e){}
+   if(r){const b=r[0].data,sk=(r[1].data||[]).sort(btlCmp);o.bt={live:lvIsLive(b),exp:b?Date.now()>Date.parse(b.berakhir):true,skor:sk,me:sk.findIndex(x=>x.user_id===CLOUD.uid)}}}}catch(e){}
    if(!o.bt)o.bt={skor:[{nama:btlNama(),total:h.total,user_id:CLOUD.uid}],me:0,exp:false}}
   try{await Promise.race([Promise.all([document.fonts.load("700 60px Caveat"),document.fonts.load("italic 800 60px 'Plus Jakarta Sans'"),document.fonts.ready]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const g=cv.getContext('2d');const F_="'Plus Jakarta Sans',system-ui,sans-serif",NV='#10245e';
@@ -2781,14 +2781,14 @@ async function shareCard(id,extra){
   let by=1135;g.textAlign='left';
   if(BT){const sk=o.bt.skor,mi=o.bt.me,code=!o.bt.live&&!o.bt.exp;let rows=sk.slice(0,3).map((x,i)=>[x,i]);if(mi>=3)rows=[...sk.slice(0,2).map((x,i)=>[x,i]),[sk[mi],mi]];
    const one=sk.length<2;if(one)rows.push([null,1]);const hh=136+rows.length*76+(code?118:8);card(by,hh);
-   const res=one?'Menunggu lawan…':mi===0?(sk[1]&&sk[1].total===sk[0].total?'Hasilnya seri!':'Aku juara battle!'):`Aku peringkat ${mi+1} dari ${sk.length}`;
+   const res=one?'Menunggu lawan…':mi===0?(btlTie(sk)?'Hasilnya seri!':'Aku juara battle!'):`Aku peringkat ${mi+1} dari ${sk.length}`;
    g.fillStyle='#e5484d';g.font=`700 30px ${F_}`;g.textAlign='left';g.fillText(o.bt.live?'Hasil Battle Live':'Papan Battle',82,by+56);g.fillStyle=NV;g.font=`800 38px ${F_}`;g.fillText(res,82,by+96);
    let y=by+124;rows.forEach(([x,i])=>{const me=x&&i===mi;if(me){g.fillStyle='#dceaff';rr(g,66,y,434,66,20);g.fill()}
     if(!x){g.fillStyle='#c8d3e3';g.beginPath();g.arc(112,y+33,24,0,7);g.fill();g.fillStyle='#fff';g.font=`800 28px ${F_}`;g.textAlign='center';g.fillText('?',112,y+43);g.textAlign='left';g.fillStyle='#7586a8';g.font=`700 32px ${F_}`;g.fillText('Lawan belum selesai',150,y+44);y+=76;return}
     const nm=String(x.nama||'Peserta');let hc=0;for(const c of nm)hc=(hc*31+c.charCodeAt(0))>>>0;g.fillStyle=AVC[hc%AVC.length];g.beginPath();g.arc(112,y+33,26,0,7);g.fill();g.fillStyle='#fff';g.font=`800 28px ${F_}`;g.textAlign='center';g.fillText((nm[0]||'?').toUpperCase(),112,y+43);
     if(i===0&&!one)cvCrown(g,128,y-8,30);
     g.textAlign='left';g.fillStyle=NV;g.font=`${me?800:700} 31px ${F_}`;let t=(i+1)+'. '+nm;while(g.measureText(t).width>232&&t.length>4)t=t.slice(0,-2)+'…';g.fillText(t,150,y+44);
-    g.textAlign='right';g.font=`italic 800 44px ${F_}`;g.fillText(String(x.total),482,y+48);g.textAlign='left';y+=76});
+    if(x.durasi!=null){g.textAlign='right';g.fillStyle='#7586a8';g.font=`700 22px ${F_}`;g.fillText('⏱ '+durTxt(x.durasi),482,y+66);g.fillStyle=NV}g.textAlign='right';g.font=`italic 800 40px ${F_}`;g.fillText(String(x.total),482,x.durasi!=null?y+38:y+48);g.textAlign='left';y+=76});
    if(code){g.fillStyle='#33457a';g.font=`600 28px ${F_}`;g.fillText('Tantang aku, kode battle:',82,y+30);g.save();g.fillStyle='#ffd24d';rr(g,80,y+44,400,62,18);g.fill();g.setLineDash([10,8]);g.strokeStyle='#d39b00';g.lineWidth=4;g.stroke();g.restore();g.fillStyle=NV;g.font=`800 44px ${F_}`;g.fillText(h.battle,106,y+94);cvIcon(g,'copy',428,y+60,38,NV)}}
   else{if(o.f){g.font=`800 40px ${F_}`;const JL=wrapTxt(g,o.f.jab,400).slice(0,3);const hh=200+JL.length*48;card(by,hh);
     cvIcon(g,'target',82,by+30,34,'#e5484d');g.fillStyle='#e5484d';g.font=`700 30px ${F_}`;g.fillText('Incaranku',128,by+58);
@@ -2937,12 +2937,12 @@ function btlNama(){const a=window.JNIP_ACC||{};return (S.nick||(a.email||'').rep
 function btlLink(k){return location.origin+location.pathname+'?daftar#battle-'+k}
 function btlWA(k,total){return 'https://wa.me/?text='+encodeURIComponent(`Aku dapat skor ${total} di Battle SKD CPNS JalanNIP (30 soal). Berani adu skor? Kerjakan soal yang sama di sini: ${btlLink(k)}`)}
 async function btlLoad(k){const sb=SBX();if(!sb)return;const [{data:b},{data:sk}]=await Promise.all([sb.from('battle').select('*').eq('kode',k).maybeSingle(),sb.from('battle_skor').select('*').eq('kode',k)]);
- BTL.cur=b?Object.assign({},b,{skor:(sk||[]).sort((x,y)=>y.total-x.total||Date.parse(x.created_at)-Date.parse(y.created_at))}):{kode:k,none:1};if(cur()==='arena')rvRe()}
+ BTL.cur=b?Object.assign({},b,{skor:(sk||[]).sort(btlCmp)}):{kode:k,none:1};if(cur()==='arena')rvRe()}
 async function btlMine(){const sb=SBX(),uid=CLOUD.uid;if(!sb||!uid||BTL.busy)return;BTL.busy=true;
  try{const [{data:a},{data:b}]=await Promise.all([sb.from('battle_skor').select('kode').eq('user_id',uid),sb.from('battle').select('kode').eq('user_id',uid)]);
   const ks=[...new Set([...(a||[]),...(b||[])].map(x=>x.kode))];
   if(!ks.length)BTL.mine=[];else{const [{data:bs},{data:sk}]=await Promise.all([sb.from('battle').select('*').in('kode',ks),sb.from('battle_skor').select('*').in('kode',ks)]);
-   BTL.mine=(bs||[]).map(x=>Object.assign({},x,{skor:(sk||[]).filter(s=>s.kode===x.kode).sort((p,q)=>q.total-p.total)})).sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at))}}
+   BTL.mine=(bs||[]).map(x=>Object.assign({},x,{skor:(sk||[]).filter(s=>s.kode===x.kode).sort(btlCmp)})).sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at))}}
  catch(e){BTL.mine=[]}BTL.busy=false;if(cur()==='arena')rvRe()}
 function btlKode(){const el=$('#btlK');const k=((el&&el.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==6){toast('Kode battle terdiri dari 6 huruf/angka.');return}lvJoin(k)}
 function btlOpen(k){BTL.open=k;BTL.cur=null;ARV='battle';if(cur()==='arena')rvRe();else go('arena');btlLoad(k)}
@@ -2959,11 +2959,14 @@ function btlStart(k){const b=BTL.cur;if(!b||b.kode!==k)return;const ix=new Map(Q
  if(order.length<b.soal_ids.length){toast('Soal tantangan belum termuat lengkap. Muat ulang halaman.');return}
  const mnt=Math.round(order.length*S.secPerQ/60);
  modal(`<h2>Terima tantangan ${esc(b.nama||'')}?</h2><p class="muted">${order.length} soal dalam ${mnt} menit. Kamu hanya bisa mengerjakan tantangan ini sekali, dan skormu langsung diadu begitu selesai.</p><div class="grid2"><button class="btn line" onclick="modal('')">Nanti</button><button class="btn gold" onclick="modal('');startExam({battle:'${k}',qs:[${order.join(',')}]})">Mulai</button></div>`)}
-async function submitBattle(k,h){const sb=SBX();if(!sb)return 'nodb';const r=await sb.from('battle_skor').insert({kode:k,nama:btlNama(),total:h.total,twk:h.proj.twk,tiu:h.proj.tiu,tkp:h.proj.tkp});BTL.mine=null;return r.error?(r.error.code==='23505'?'dup':'err'):'ok'}
+async function submitBattle(k,h){const sb=SBX();if(!sb)return 'nodb';const r=await sb.from('battle_skor').insert({kode:k,nama:btlNama(),total:h.total,twk:h.proj.twk,tiu:h.proj.tiu,tkp:h.proj.tkp,durasi:h.dur!=null?h.dur:null});BTL.mine=null;return r.error?(r.error.code==='23505'?'dup':'err'):'ok'}
 function btlShareModal(k,total,st){modal(`<h2>${st==='ok'?'Skor battle tercatat':st==='dup'?'Kamu sudah pernah mengerjakan tantangan ini':'Skor belum terkirim'}</h2><p class="muted">${st==='err'||st==='nodb'?'Periksa koneksi lalu buka tantangan ini lagi dari menu Arena.':`Skormu <b>${total}</b>. Kirim link ini ke teman supaya mereka mengerjakan soal yang sama dan mengadu skornya denganmu.`}</p>
  <div class="btllink"><input readonly value="${esc(btlLink(k))}" onclick="this.select()"><button class="btn line" onclick="navigator.clipboard&&navigator.clipboard.writeText('${btlLink(k)}');toast('Link disalin')">Salin</button></div>
  <div class="grid2" style="margin-top:12px"><a class="btn gold" style="text-align:center;text-decoration:none" href="${esc(btlWA(k,total))}" target="_blank" rel="noopener">Tantang via WhatsApp</a><button class="btn line" onclick="modal('');btlOpen('${k}')">Lihat papan battle</button></div>`)}
-function btlBoard(b){const me=CLOUD.uid;return b.skor.length?b.skor.map((x,i)=>`<div class="btlr${x.user_id===me?' me':''}"><span class="n">${i===0?'👑':i+1}</span>${avatar(x.nama)}<b class="grow">${esc(x.nama||'Peserta')}${x.user_id===me?' <span class="ppyou">Kamu</span>':''}${x.user_id===b.user_id?' <span class="small muted">· penantang</span>':''}</b><span class="small muted">TWK ${x.twk} · TIU ${x.tiu} · TKP ${x.tkp}</span><b class="ppt">${x.total}</b></div>`).join(''):'<p class="small muted" style="margin:6px 0">Belum ada skor.</p>'}
+const btlCmp=(x,y)=>y.total-x.total||((x.durasi==null?1e9:x.durasi)-(y.durasi==null?1e9:y.durasi))||Date.parse(x.created_at)-Date.parse(y.created_at);
+const durTxt=d=>d==null?'':Math.floor(d/60)+':'+String(d%60).padStart(2,'0');
+const btlTie=sk=>sk.length>1&&sk[0].total===sk[1].total&&sk[0].durasi===sk[1].durasi;
+function btlBoard(b){const me=CLOUD.uid;return b.skor.length?b.skor.map((x,i)=>`<div class="btlr${x.user_id===me?' me':''}"><span class="n">${i===0?'👑':i+1}</span>${avatar(x.nama)}<b class="grow">${esc(x.nama||'Peserta')}${x.user_id===me?' <span class="ppyou">Kamu</span>':''}${x.user_id===b.user_id?' <span class="small muted">· penantang</span>':''}</b><span class="small muted">TWK ${x.twk} · TIU ${x.tiu} · TKP ${x.tkp}</span>${x.durasi!=null?`<span class="lvdur" title="Lama mengerjakan">⏱ ${durTxt(x.durasi)}</span>`:''}<b class="ppt">${x.total}</b></div>`).join(''):'<p class="small muted" style="margin:6px 0">Belum ada skor.</p>'}
 function btlCard(b,open){if(!b)return `<div class="card"><p class="muted" style="margin:0">Memuat tantangan…</p></div>`;if(b.none)return `<div class="card"><b>Tantangan ${esc(b.kode)} tidak ditemukan</b><p class="small muted" style="margin:6px 0 0">Periksa kembali link dari temanmu.</p></div>`;
  const me=CLOUD.uid,done=b.skor.some(x=>x.user_id===me),exp=Date.now()>Date.parse(b.berakhir),cr=b.skor.find(x=>x.user_id===b.user_id),mine=b.skor.find(x=>x.user_id===me);
  return `<div class="btlc${open?' open':''}"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="btlk">${lvIsLive(b)?'⚡ Battle Live':'⚔️ Battle'} ${esc(b.kode)}</span><span class="small muted">${b.skor.length} peserta · ${exp?'sudah berakhir':'berakhir '+tglW(Date.parse(b.berakhir),{weekday:'short'})}</span></div>
@@ -3043,13 +3046,13 @@ function lvOppUI(){const el=$('#lvopp');if(el)el.innerHTML=lvOppHTML();if(BLV&&(
 function lvDone(h){if(!BLV)return;BLV.phase='wait';BLV.my=h;lvTrack();lvProg();
  submitBattle(BLV.k,h).then(st=>{if(!BLV)return;if(BLV.ch)BLV.ch.send({type:'broadcast',event:'done',payload:{u:CLOUD.uid}});BLV.st=st;lvResLoad()});lvResUI()}
 async function lvResLoad(){if(!BLV||!BLV.my)return;const sb=SBX();if(!sb)return;const {data:sk}=await sb.from('battle_skor').select('*').eq('kode',BLV.k);if(!BLV)return;
- BLV.skor=(sk||[]).sort((x,y)=>y.total-x.total||Date.parse(x.created_at)-Date.parse(y.created_at));const got=new Set(BLV.skor.map(x=>x.user_id));
+ BLV.skor=(sk||[]).sort(btlCmp);const got=new Set(BLV.skor.map(x=>x.user_id));
  const pend=lvOthers().filter(([u,o])=>!got.has(u)&&o.on!==false);if(!pend.length&&BLV.phase!=='done'){BLV.phase='done';lvTrack();BTL.mine=null;setTimeout(()=>lvLeave(),1500)}lvResUI()}
-function lvResUI(){if(!BLV||!BLV.my)return;const me=CLOUD.uid,sk=BLV.skor||[{user_id:me,nama:btlNama(),total:BLV.my.total,twk:BLV.my.proj.twk,tiu:BLV.my.proj.tiu,tkp:BLV.my.proj.tkp}];
- const got=new Set(sk.map(x=>x.user_id)),pend=lvOthers().filter(([u])=>!got.has(u)),fin=BLV.phase==='done',ri=sk.findIndex(x=>x.user_id===me),tie=sk.length>1&&ri===0&&sk[1].total===sk[0].total;
+function lvResUI(){if(!BLV||!BLV.my)return;const me=CLOUD.uid,sk=BLV.skor||[{user_id:me,nama:btlNama(),durasi:BLV.my.dur,total:BLV.my.total,twk:BLV.my.proj.twk,tiu:BLV.my.proj.tiu,tkp:BLV.my.proj.tkp}];
+ const got=new Set(sk.map(x=>x.user_id)),pend=lvOthers().filter(([u])=>!got.has(u)),fin=BLV.phase==='done',ri=sk.findIndex(x=>x.user_id===me),tie=ri===0&&btlTie(sk),byT=fin&&sk.length>1&&sk[0].total===sk[1].total&&!btlTie(sk);
  const head=!fin?`<h2>Menunggu pemain lain selesai…</h2><p class="muted">Skor dibuka bersamaan setelah semua pemain selesai atau waktunya habis.</p>`
-  :`<div class="lvwin">${ri===0?(tie?'🤝':'🏆'):'💪'}</div><h2 style="text-align:center">${ri===0?(tie?'Seri di puncak!':'Kamu juara!'):`Peringkat ${ri+1} dari ${sk.length}`}</h2>`;
- const row=(x,i)=>`<div class="lvrr${x.user_id===me?' me':''}"><span class="n">${fin?(i===0?'👑':i+1):'·'}</span>${avatar(x.nama)}<b class="grow">${esc(x.nama||'Peserta')}${x.user_id===me?' <span class="ppyou">Kamu</span>':''}</b>${fin?`<span class="small muted">TWK ${x.twk} · TIU ${x.tiu} · TKP ${x.tkp}</span><b class="lvt2">${x.total}</b>`:`<b class="small" style="color:var(--ok)">Selesai ✓</b>`}</div>`;
+  :`<div class="lvwin">${ri===0?(tie?'🤝':'🏆'):'💪'}</div><h2 style="text-align:center">${ri===0?(tie?'Seri di puncak!':'Kamu juara!'):`Peringkat ${ri+1} dari ${sk.length}`}</h2>${byT?`<p class="small muted" style="text-align:center;margin:-4px 0 0">Skor teratas sama, juara ditentukan dari waktu tercepat.</p>`:''}`;
+ const row=(x,i)=>`<div class="lvrr${x.user_id===me?' me':''}"><span class="n">${fin?(i===0?'👑':i+1):'·'}</span>${avatar(x.nama)}<div class="grow lvnm"><b>${esc(x.nama||'Peserta')}${x.user_id===me?' <span class="ppyou">Kamu</span>':''}</b>${fin?`<div class="small muted">TWK ${x.twk} · TIU ${x.tiu} · TKP ${x.tkp}${x.durasi!=null?` · <span class="lvdur">⏱ ${durTxt(x.durasi)}</span>`:''}</div>`:''}</div>${fin?`<b class="lvt2">${x.total}</b>`:`<b class="small" style="color:var(--ok)">Selesai ✓</b>`}</div>`;
  const wait=pend.map(([u,o])=>`<div class="lvrr wait"><span class="n">·</span>${avatar(o.nama||'?')}<b class="grow">${esc(o.nama||'Pemain')}</b><span class="small muted">${o.on===false?'terputus':(o.prog||0)+'/'+BLV.n+' dijawab'}</span></div>`).join('');
  modal(`${head}<div class="lvres">${(fin?sk:sk.slice().sort((a,b)=>a.user_id===me?-1:b.user_id===me?1:0)).map(row).join('')}${wait}</div>
   <div class="grid2" style="margin-top:14px"><button class="btn line" onclick="modal('')">Lihat pembahasan</button><button class="btn gold" onclick="modal('');lvNew()">Battle lagi</button></div>`)}
@@ -5893,7 +5896,7 @@ function startExam(opt){
   else{const p=PKG[opt.pkg||'mini'];const hp=p.hots?Q.map((q,i)=>i).filter(i=>Q[i].h):null;order=['twk','tiu','tkp'].flatMap(c=>p.n[c]?pickQs(c,p.n[c],hp):[]);secs=p.min?p.min*60:order.length*S.secPerQ}
   if(!S.shuffle&&!opt.akbar&&!opt.live){const co={twk:0,tiu:1,tkp:2};order.sort((a,b)=>co[Q[a].cat]-co[Q[b].cat]||a-b)}
   const total=secs;
-  EX={live:!!opt.live,battle:opt.battle||null,akbar:opt.akbar||null,pkg:opt.battle?'battle':opt.akbar?'akbar':(opt.pkg||'focus'),qs:order,ans:Array(order.length).fill(null),ragu:Array(order.length).fill(false),t:Array(order.length).fill(0),idx:0,enter:Date.now(),end:Date.now()+total*1000,focus:!!opt.focus,grid:false,freeCek};
+  EX={live:!!opt.live,battle:opt.battle||null,akbar:opt.akbar||null,pkg:opt.battle?'battle':opt.akbar?'akbar':(opt.pkg||'focus'),qs:order,ans:Array(order.length).fill(null),ragu:Array(order.length).fill(false),t:Array(order.length).fill(0),idx:0,enter:Date.now(),t0:Date.now(),lim:total,end:Date.now()+total*1000,focus:!!opt.focus,grid:false,freeCek};
   EX.tick=setInterval(()=>{const el=$('#timer');if(!EX)return;const left=(EX.end-Date.now())/1000;if(el){el.textContent=mmss(left);el.classList.toggle('low',left<120)}if(left<=0)finishExam(true)},500);
   renderExam();
 }
@@ -5932,6 +5935,7 @@ function finishExam(timeout){
   const h=Object.assign({id:Date.now().toString(36),date:Date.now(),pkg:EX.pkg,qs:EX.qs,ans:EX.ans,ragu:EX.ragu,t:EX.t.map(x=>Math.round(x)),focus:EX.focus,timeout},r);
   EX.qs.forEach((qi,i)=>{if(isGood(Q[qi],EX.ans[i]))markRight(qi);else markWrong(qi)});
   bump('q',EX.ans.filter(a=>a!=null).length);if(EX.pkg==='full'||EX.akbar)bump('full');
+  h.dur=Math.round(Math.min(EX.lim||1e9,(Date.now()-(EX.t0||Date.now()))/1000));
   const bt=EX.battle,lv=EX.live;if(bt)h.battle=bt;
   const ak=EX.akbar;if(ak){h.akbar=ak;const e=evList().find(x=>x.id===ak);h.akTitle=e?e.title:'Arena'}
   S.hist.push(h);if(S.hist.length>40)S.hist=S.hist.slice(-40);if(EX.pkg==='cek')S.cekDone=1;if(isTrial()&&!ak&&!bt&&!EX.freeCek){const T=trialT();T.to++;EX.qs.forEach((qi,i)=>{if(i>=TRIAL_LIM.guru&&EX.ans[i]!=null&&!isGood(Q[qi],EX.ans[i]))T.wr++})}save();
