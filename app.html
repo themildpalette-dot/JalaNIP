@@ -2042,13 +2042,30 @@ function histRows(){return (CLOUD.formasi||[]).filter(d=>d.jab&&+d.kuota>0&&+d.p
 const PEL_ASOF='8 Des 2026 pukul 09.30 WIB',PEL_SRC='rilis resmi BKN (@bkngoidofficial)';
 const PEL={'Kementerian Kehutanan':[146865,64802],'Kementerian Imigrasi dan Pemasyarakatan':[114674,48644],'Kementerian Hukum':[92694,45923],'Kementerian Hak Asasi Manusia':[73630,36008],'Badan Pusat Statistik':[59562,24457],'Kementerian Pertanian':[47054,20119],'Mahkamah Agung':[41532,7781],'Badan Pengawasan Keuangan dan Pembangunan':[41156,18834],'Kementerian Pendidikan Dasar dan Menengah':[37433,9649],'Kementerian Koperasi':[34138,16193],'Badan Gizi Nasional':[33413,11234],'Badan Pemeriksa Keuangan':[31255,11451],'Kementerian Kelautan dan Perikanan':[25172,11084],'Kementerian Kesehatan':[20608,7843],'Kementerian Keuangan':[19279,8350],'Badan Siber dan Sandi Negara':[18192,2352],'Kementerian Agama':[15234,6748],'Kepolisian Negara RI (Polri)':[10646,2760],'BKKBN (Kemendukbangga)':[8549,2745],'Kementerian Pendidikan Tinggi, Sains, dan Teknologi':[4698,573],'Kejaksaan RI':[4211,736],'Badan Intelijen Negara':[3555,399],'Kementerian Luar Negeri':[3033,766]};
 let PELR=null;
-/* peserta per formasi = pelamar instansi (BKN) dibagi proporsional kuota, karena BKN belum merilis per jabatan */
-(()=>{const kq={};FORMASI.forEach(f=>{if(f.res&&PEL[f.inst])kq[f.inst]=(kq[f.inst]||0)+f.kuota});FORMASI.forEach(f=>{if(f.res&&PEL[f.inst]&&kq[f.inst]){f.peserta=Math.max(1,Math.round(PEL[f.inst][0]*f.kuota/kq[f.inst]));f.pelBKN=1;f.est=false}})})();
+/* ===== Model persaingan per formasi (Des 2026) =====
+   Data resmi hanya per instansi (BKN). Pelamar instansi dibagi ke tiap formasinya dengan bobot:
+   kursi sedikit → lebih ketat; prodi yang diterima banyak → lebih ketat; penempatan di Jawa/kota besar → lebih ketat;
+   jenjang S1/D4 umum → lebih ketat. Total pelamar per instansi tetap sama dengan data BKN. */
+const PROVPOP={'DKI Jakarta':1.6,'Jawa Barat':1.5,'DI Yogyakarta':1.5,'Banten':1.4,'Jawa Tengah':1.35,'Jawa Timur':1.35,'Bali':1.3,'Sumatera Utara':1,'Sumatera Barat':1,'Sumatera Selatan':1,'Riau':1,'Lampung':1,'Sulawesi Selatan':1,'Kalimantan Timur':.95,'Aceh':.85,'Jambi':.85,'Bengkulu':.85,'Kepulauan Bangka Belitung':.85,'Kepulauan Riau':.9,'Kalimantan Barat':.85,'Kalimantan Tengah':.8,'Kalimantan Selatan':.9,'Sulawesi Utara':.85,'Sulawesi Tengah':.8,'Gorontalo':.8,'Nusa Tenggara Barat':.85,'Kalimantan Utara':.7,'Sulawesi Barat':.7,'Sulawesi Tenggara':.75,'Nusa Tenggara Timur':.7,'Maluku':.65,'Maluku Utara':.65,'Papua':.55,'Papua Barat':.55,'Papua Barat Daya':.55,'Papua Tengah':.5,'Papua Pegunungan':.45,'Papua Selatan':.5};
+function prodiN(f){if(f.prodi&&f.prodi.length)return f.prodi.length;const t=f.pend||'';const m=t.match(/\(\+(\d+)\s*prodi/i);return (t.replace(/\(\+.*$/,'').split('/').filter(x=>x.trim()).length)+(m?+m[1]:0)||1}
+function jjW(j){j=(j||'').toUpperCase();return /SMA|SMK|SLTA/.test(j)?1.3:/S1|D4|D-IV/.test(j)?1.15:/S2|S3/.test(j)?.8:/PROF|DOKTER|APOTEKER|NERS/.test(j)?.75:/D3|D-III/.test(j)?.9:1}
+function locPopOf(f,loks){let p=null;try{p=PEN?fPen(f):null}catch(e){return null}if(!p)return null;let w=0,n=0;
+  p.u.forEach(([ui,c])=>{const U=PEN.units[ui];if(loks&&loks.length&&!loks.some(l=>U[1].length===1&&U[1][0]===l.p&&(l.k==='all'||U[2]===l.k)))return;
+    const pv=U[3]==='c'?1.8:U[1].reduce((a,i)=>a+(PROVPOP[PEN.prov[i]]||1),0)/U[1].length;w+=pv*c;n+=c});return n?w/n:null}
+function compFactors(f){const km=Math.min(2.5,Math.max(.45,Math.pow(40/Math.max(1,f.kuota),.3))),pn=prodiN(f),pm=Math.min(2,Math.max(.6,Math.pow(pn/6,.3))),lp=locPopOf(f)||1,jm=jjW(f.jj);return {km,pm,pn,lp,jm,m:km*pm*lp*jm}}
+let COMPV=-1;
+function compRun(){let v=1;try{v=PEN?2:1}catch(e){return}if(COMPV===v)return;COMPV=v;const sum={};
+  FORMASI.forEach(f=>{if(f.res&&PEL[f.inst]){f.cf=compFactors(f);sum[f.inst]=(sum[f.inst]||0)+f.kuota*f.cf.m}});
+  FORMASI.forEach(f=>{if(f.res&&PEL[f.inst]&&sum[f.inst]){const sh=f.kuota*f.cf.m/sum[f.inst];f.peserta=Math.max(1,Math.round(PEL[f.inst][0]*sh));f.csub=PEL[f.inst][1]*sh/f.kuota;f.pelBKN=1;f.est=false}});
+  try{LVLC.clear()}catch(e){}}
+function lvlOfSub(r){return r<2?0:r<6?1:r<15?2:3}
+/* rasio di lokasi terpilih: rasio formasi × (popularitas lokasi ÷ popularitas rata-rata formasi) */
+function compLoc(f){if(!f.csub||!F||!F.loks||!F.loks.length)return null;const a=locPopOf(f),b=locPopOf(f,F.loks);if(!a||!b)return null;return f.csub*b/a}
 function pelRank(){if(PELR)return PELR;const kq={};FORMASI.forEach(f=>{if(f.res&&PEL[f.inst])kq[f.inst]=(kq[f.inst]||0)+f.kuota});
   const L=Object.keys(PEL).filter(i=>kq[i]).map(i=>({i,p:PEL[i][0],s:PEL[i][1],k:kq[i],r:PEL[i][1]/kq[i]})).sort((a,b)=>b.r-a.r);
   L.forEach((x,n)=>{x.rank=n+1;const q=n/L.length;x.lvl=q<.25?3:q<.5?2:q<.75?1:0});PELR={};L.forEach(x=>PELR[x.i]=Object.assign(x,{n:L.length}));return PELR}
 const LVLC=new Map();
-function lvlSys(f){const ck=f.id+'|'+f.kuota+'|'+f.peserta+'|'+(CLOUD.formasi||[]).length;if(LVLC.has(ck))return LVLC.get(ck);
+function lvlSys(f){compRun();const ck=f.id+'|'+f.kuota+'|'+f.peserta+'|'+(CLOUD.formasi||[]).length+'|'+COMPV;if(LVLC.has(ck))return LVLC.get(ck);
   const H=histRows(),j=_nf(f.jab),ins=_nf(f.inst);
   let rows=H.filter(d=>_nf(d.jab)===j&&_nf(d.inst)===ins),basis='riwayat';
   if(!rows.length){rows=H.filter(d=>_nf(d.jab)===j);basis='riwayat-jabatan'}
@@ -2059,13 +2076,22 @@ function lvlSys(f){const ck=f.id+'|'+f.kuota+'|'+f.peserta+'|'+(CLOUD.formasi||[
     const trend=yrs.length>1?(yrs[0].ratio-yrs[yrs.length-1].ratio)/yrs[yrs.length-1].ratio:0;
     let lv=lvlOfRatio(avg);if(trend>.3&&lv<3&&avg>[50,150,400][lv]*.8)lv++;
     res={lvl:lv,basis,yrs:yrs.reverse(),avg,trend};}
+  else if(f.res&&f.csub!=null&&pelRank()[f.inst]){const x=pelRank()[f.inst];res={lvl:lvlOfSub(f.csub),basis:'model',yrs:[],avg:f.csub,trend:0,pel:x}}
   else if(f.res&&pelRank()[f.inst]){const x=pelRank()[f.inst];res={lvl:x.lvl,basis:'pelamar-instansi',yrs:[],avg:x.r,trend:0,pel:x}}
   else res={lvl:lvlOfRatio(f.peserta/Math.max(1,f.kuota)),basis:f.est?'estimasi':'tahun-ini',yrs:[],avg:f.peserta/Math.max(1,f.kuota),trend:0};
   LVLC.set(ck,res);return res}
-function applyLvl(f){f.lvl=lvlSys(f).lvl;return f}
+function applyLvl(f){const r=lvlSys(f);let cl=null;if(r.basis==='model'){try{cl=compLoc(f)}catch(e){}}f.lvl=cl!=null?lvlOfSub(cl):r.lvl;return f}
 function lvlNote(f){const r=lvlSys(f);const y=r.yrs.map(x=>x.tahun);
   if(r.basis==='riwayat')return `Dihitung otomatis dari rasio pelamar formasi ini pada ${y.length>1?y[0]+'–'+y[y.length-1]:y[0]} (rata-rata 1 : ${fmt(Math.round(r.avg))}${r.trend>.1?', tren naik':r.trend<-.1?', tren turun':''}).`;
   if(r.basis==='riwayat-jabatan')return `Belum ada riwayat untuk instansi ini, jadi dihitung dari jabatan yang sama di instansi lain pada ${y.length>1?y[0]+'–'+y[y.length-1]:y[0]} (rata-rata 1 : ${fmt(Math.round(r.avg))}).`;
+  if(r.basis==='model'){const x=r.pel,c=f.cf||{},n1=v=>v.toLocaleString('id-ID',{maximumFractionDigits:1});const up=[],dn=[];
+    if(c.km>1.15)up.push(`kursinya sedikit (${fmt(f.kuota)})`);else if(c.km<.85)dn.push(`kursinya banyak (${fmt(f.kuota)})`);
+    if(c.pm>1.15)up.push(`menerima banyak jurusan (${c.pn} prodi)`);else if(c.pm<.85)dn.push(`jurusannya spesifik (${c.pn} prodi)`);
+    if(c.lp>1.15)up.push('penempatannya banyak di Jawa/kota besar');else if(c.lp<.85)dn.push('penempatannya banyak di luar Jawa/daerah terpencil');
+    if(c.jm>1.1)up.push('jenjang '+esc(f.jj)+' paling banyak pelamarnya');else if(c.jm<.9)dn.push('jenjang '+esc(f.jj)+' pelamarnya lebih terbatas');
+    const ketat=f.csub>x.r,[A,B]=ketat?[up,dn]:[dn,up];const cl=compLoc(f);
+    const why=A.length?`Formasi ini ${ketat?'lebih ketat':'lebih longgar'} dari rata-rata instansinya karena ${A.join(', ')}${B.length?`, meski ${B.join(', ')}`:''}. `:'';
+    return `Perkiraan ±${n1(f.csub)} pelamar submit per kursi (rata-rata ${esc(f.inst)}: ${n1(x.r)}). ${why}${cl!=null?`Di lokasi yang kamu pilih: ±${n1(cl)} per kursi (${LVL[lvlOfSub(cl)].toLowerCase()}). `:''}Dasarnya data resmi BKN per ${PEL_ASOF} (${fmt(x.p)} pelamar, ${fmt(x.s)} submit di instansi ini), dibagi ke tiap formasi dengan model JalanNIP karena BKN belum merilis data per jabatan. Angka sementara, pendaftaran masih dibuka.`}
   if(r.basis==='pelamar-instansi'){const x=r.pel;const rr=x.r<10?x.r.toLocaleString('id-ID',{maximumFractionDigits:1}):fmt(Math.round(x.r));return `Dihitung dari pelamar instansi ini per ${PEL_ASOF}: ${fmt(x.p)} akun memilih ${esc(f.inst)}, ${fmt(x.s)} sudah submit untuk ${fmt(x.k)} kursi (± ${rr} pelamar submit per kursi). Peringkat ke-${x.rank} dari ${x.n} instansi. Angka sementara karena pendaftaran masih dibuka; sumber: ${PEL_SRC}. Belum dirinci per jabatan.`}
   return `Belum ada data pelamar untuk instansi ini. Sementara dihitung dari rasio ${r.basis==='estimasi'?'estimasi':'tahun ini'} (1 : ${fmt(Math.round(r.avg))}).`}
 function lvlHist(f){const r=lvlSys(f);if(!r.yrs.length)return '';const mx=Math.max(...r.yrs.map(y=>y.ratio));
@@ -6355,7 +6381,7 @@ function fLok(f){const p=fPen(f);if(p)return penLabel(p);if(f.lok)return f.lok;c
 let PEN=null,PENst=0,PENC=new Map();
 const PENK=[['hutan',/Kehutanan/i],['bpkp',/Badan Pengawasan Keuangan/i],['bkkbn',/BKKBN|Kemendukbangga/i],['bgn',/Badan Gizi/i],['bssn',/Badan Siber/i],['kkp',/Kelautan dan Perikanan/i],['dikdasmen',/Pendidikan Dasar dan Menengah/i],['kop',/^Kementerian Koperasi/i],['diktisaintek',/Pendidikan Tinggi, Sains/i],['bps',/^Badan Pusat Statistik$/i]];
 const PEN_T={c:'unit pusat',w:'level wilayah',u:'',p:'',k:'','?':'lokasi kantor belum terpetakan'};
-function penLoad(){if(PENst)return;PENst=1;fetch('penempatan-2026.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{PEN=d;PENst=2;PENC=new Map();if(document.querySelector('.flist'))fRefresh()}).catch(()=>{PENst=3;if(document.querySelector('.flist'))fRefresh()})}
+function penLoad(){if(PENst)return;PENst=1;fetch('penempatan-2026.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{PEN=d;PENst=2;PENC=new Map();COMPV=-1;if(document.querySelector('.flist'))fRefresh()}).catch(()=>{PENst=3;if(document.querySelector('.flist'))fRefresh()})}
 const penN=t=>String(t||'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\bsumber daya manusia\b/g,'sdm');
 function penKey(f){return (PENK.find(([,rx])=>rx.test(f.inst||''))||[])[0]||''}
 function fPen(f){if(!PEN||f.off)return null;const ck=f.inst+'|'+f.jab;if(PENC.has(ck))return PENC.get(ck);let r=null;const k=penKey(f);
@@ -6472,7 +6498,7 @@ function fDetail(id){const f=allF().find(x=>x.id===id);if(!f)return;const J=fJur
    <h2 style="margin:10px 0 2px;font-size:22px">${esc(f.jab)}</h2><div class="muted">${esc(f.inst)}</div>
    <div class="small" style="margin-top:6px">${ic('pin',16,2)} <b>Lokasi penempatan:</b> ${esc(fLok(f))}</div>${penBox(f)}
    ${f.bid?`<div class="small" style="margin-top:4px;display:flex;gap:6px;align-items:center">${ic('layers',16,2)}<b>Bidang resmi 2026:</b> ${esc(f.bid)} (${fmt(bidTotal(f.bid))} formasi)</div>`:''}${f.off?`<div class="jm n" style="font-weight:500">Jabatan ini ada di pola seleksi sebelumnya, tapi instansinya belum tercantum di rincian resmi CPNS 2026 (154.052 formasi untuk program prioritas nasional). Pastikan di SSCASN sebelum memilih.</div>`:''}
-   <div class="dgrid"><div><span>Kuota${f.res||f.cloud||f.custom?'':' (estimasi)'}</span><b>${fmt(f.kuota)}</b></div><div><span>${f.pelBKN?'Pelamar (data BKN)':'Peserta'+(f.est?' (estimasi)':'')}</span><b>${fmt(f.peserta)}</b></div><div><span>Rasio</span><b>1 : ${fmt(ratio)}</b></div><div><span>Persaingan</span><b style="font-size:15px">${LVL[+f.lvl]||'—'}</b></div></div>
+   <div class="dgrid"><div><span>Kuota${f.res||f.cloud||f.custom?'':' (estimasi)'}</span><b>${fmt(f.kuota)}</b></div><div><span>${f.pelBKN?'Pelamar (perkiraan)':'Peserta'+(f.est?' (estimasi)':'')}</span><b>${fmt(f.peserta)}</b></div><div><span>Rasio</span><b>1 : ${fmt(ratio)}</b></div><div><span>Persaingan</span><b style="font-size:15px">${LVL[+f.lvl]||'—'}</b></div></div>
    <div class="lvbox lv${f.lvl}"><b>Persaingan ${LVL[f.lvl].toLowerCase()}</b><span>${lvlNote(f)}</span>${lvlHist(f)}</div>
    ${pelBox(f)}
    ${tugasBox(f)}
@@ -6588,7 +6614,7 @@ function fCard(f){
    <span class="bd"><span class="tt"><b>${esc(f.jab)}</b><span class="fp lvc lvbig lv${nod?'n':f.lvl}" title="${esc(lvlNote(f))}"><i></i>${nod?'Belum ada data':LVL[f.lvl]}</span>${isNew?'<span class="fp new">Baru</span>':''}${isUpd?'<span class="fp upd">Diperbarui</span>':''}${f.pri?'<span class="fp pr">Prioritas 2026</span>':''}<span class="fp jj">${esc(jjL)}</span>${f.res?`<span class="fp ok">${DOK[f.inst]?'Kuota resmi · PDF':'Kuota resmi'}</span>`:''}${f.off?'<span class="fp off">Belum tercantum 2026</span>':''}${f.custom?'<span class="fp ok">Data kamu</span>':''}${f.cloud?'<span class="fp ok">Data resmi</span>':''}${m&&m.ok?'<span class="fp ok">✓ Jurusanmu</span>':''}</span>
    <span class="fpend">${esc(f.pend)}</span>
    <span class="in" style="display:block">${esc(f.inst)}${(()=>{const p=F.loks.length&&fPen(f);if(!p)return fLok(f)!==f.inst?` · <span class="lk">${ic('pin',14,2)}${esc(fLok(f))}</span>`:'';return F.loks.filter(l=>penLocN(p,l)>0).map(l=>{const kb=penLocKab(p,l);return ` · <span class="lk">${ic('pin',14,2)}${esc(lokLab(l))}${kb.length&&l.k==='all'?': '+kb.slice(0,3).map(([k,n])=>esc(k.replace(/^Kabupaten /,'Kab. '))+' ('+fmt(n)+')').join(', ')+(kb.length>3?` +${kb.length-3} lainnya`:''):''}</span>`}).join('')})()}</span>
-   <span class="mt">${(()=>{const ls=locSeats(f);return ls!=null?`<span>${ic('home',17,1.9)}Kursi di lokasi ini: <b>${fmt(ls)}</b> <small class="muted">(nasional ${fmt(f.kuota)})</small></span>`:`<span>${ic('home',17,1.9)}Kuota${f.res?'':' (est.)'}: <b>${fmt(f.kuota)}</b></span>`})()}<span>${ic('users',17,1.9)}${f.pelBKN?'Pelamar (BKN)':'Peserta'+(f.est?' (estimasi)':'')}: <b>${fmt(f.peserta)}</b></span><span>${ic('bars',17,2.2)}Rasio: <b>1 : ${fmt(ratio)}</b></span><span class="thpc" title="${f.gaji?'Estimasi gaji sesuai SSCASN BKN':'Perkiraan THP saat CPNS (hitungan JalanNIP)'}">${ic('wallet',17,2)}${f.gaji?'Gaji':'THP ±'} <b>${f.gaji?gajiTxt(f):thpTxt(f)}</b></span></span>
+   <span class="mt">${(()=>{const ls=locSeats(f);return ls!=null?`<span>${ic('home',17,1.9)}Kursi di lokasi ini: <b>${fmt(ls)}</b> <small class="muted">(nasional ${fmt(f.kuota)})</small></span>`:`<span>${ic('home',17,1.9)}Kuota${f.res?'':' (est.)'}: <b>${fmt(f.kuota)}</b></span>`})()}<span>${ic('users',17,1.9)}${f.pelBKN?'Pelamar (perkiraan)':'Peserta'+(f.est?' (estimasi)':'')}: <b>${fmt(f.peserta)}</b></span><span>${ic('bars',17,2.2)}Rasio: <b>1 : ${fmt(ratio)}</b></span><span class="thpc" title="${f.gaji?'Estimasi gaji sesuai SSCASN BKN':'Perkiraan THP saat CPNS (hitungan JalanNIP)'}">${ic('wallet',17,2)}${f.gaji?'Gaji':'THP ±'} <b>${f.gaji?gajiTxt(f):thpTxt(f)}</b></span></span>
    <span class="acts"><button class="fact fav ${isFav(f.id)?'on':''}" onclick="togFav('${f.id}',event)">${ic('heart',15,2)}${isFav(f.id)?'Favorit':'Simpan'}</button><button class="fact ${inCmp(f.id)?'on':''}" onclick="togCmp('${f.id}',event)">${ic('swap',15,2)}${inCmp(f.id)?'Dibandingkan':'Bandingkan'}</button><button class="fact" onclick="event.stopPropagation();selF('${f.id}')">${ic('target',15,2)}Simulasikan</button></span></span>
    <span class="go">${ic('chevr',18,2.2)}</span></div>`;
 }
