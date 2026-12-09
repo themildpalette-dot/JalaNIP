@@ -396,6 +396,21 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .hqk button{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 8px;color:var(--ink);box-shadow:0 4px 14px rgba(20,40,80,.05)}
 .hqk button:hover{border-color:var(--goldA);transform:translateY(-1px)}.hqk b{font-size:15.5px}.hqk span.d{font-size:12.5px;color:var(--muted);line-height:1.3}
 .hqk .ii{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.harena{background:linear-gradient(135deg,#0f2e5c,#1a4580);border-radius:22px;padding:18px 20px 20px;margin-bottom:18px;color:#fff;box-shadow:0 10px 28px rgba(15,46,92,.22)}
+.harena .hah{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}.harena h2{margin:4px 0 0;font-size:20px;color:#fff}
+.haeye{display:inline-flex;align-items:center;gap:6px;background:rgba(245,183,42,.18);color:#f5b72a;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:99px;letter-spacing:.3px}
+.halnk{background:none;border:0;color:#cfe0f7;font-weight:700;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px}
+.hag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.hat{min-width:0}.hat{background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column}
+.hatt{display:flex;align-items:center;gap:6px;font-size:16px;flex-wrap:wrap}.hatt b{color:var(--navy)}[data-theme=dark] .hatt b{color:var(--ink)}
+.hacd{margin-left:auto;background:var(--pri-soft);border-radius:99px;padding:3px 10px;font-size:12.5px;color:var(--muted)}.hacd b{color:var(--ink)!important;font-variant-numeric:tabular-nums}
+.hasub{font-size:13.5px;color:var(--muted);margin:6px 0 8px}.hatop .tp{padding:5px 0}.hamy{font-size:13.5px;background:var(--gold-soft);border-radius:10px;padding:8px 10px;margin-top:6px}
+.hab{display:flex;gap:8px;margin-top:auto;padding-top:12px}.hab .btn{flex:1;justify-content:center}
+.havs{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 0 4px}.havs span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px}.havs em{font-style:normal;color:var(--muted)}.havs>b{font-size:22px;color:#e09b12;font-weight:900}
+.haq{width:36px;height:36px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--muted)}
+.haq.me{border:0;background:#1e6fd9;color:#fff}
+.hab .btn{white-space:nowrap;padding-left:10px;padding-right:10px}
+.hakode{display:flex;gap:8px;margin-top:8px}.hakode input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink);font-size:15px;text-transform:uppercase;letter-spacing:1px;font-weight:700}.hakode input::placeholder{text-transform:none;letter-spacing:0;font-weight:500}.hakode .btn{flex:none}
+@media(max-width:700px){.hag{grid-template-columns:minmax(0,1fr)}.harena{padding:16px 14px}.harena h2{font-size:17px}.harena .hah{align-items:flex-start}.halnk{font-size:13px;margin-top:4px}.hacd{margin-left:0}}
 .hg2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
 .hcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 6px 20px rgba(20,40,80,.05)}
 .hcard .hh{display:flex;align-items:center;gap:8px 10px;margin-bottom:12px;flex-wrap:wrap}.hcard .hh h2{margin:0;font-size:19px;flex:1;white-space:nowrap;color:var(--navy)}[data-theme=dark] .hcard .hh h2{color:var(--ink)}.hcard .hh>.ic{color:var(--navy2)}[data-theme=dark] .hcard .hh>.ic{color:#8fbfff}
@@ -3432,6 +3447,22 @@ async function admAddAkbar(){const t=$('#aa_t').value.trim(),s=$('#aa_s').value,
 function saveProfile(){S.target=Math.max(100,Math.min(550,+$('#tgIn').value||450));S.nick=$('#nkIn').value.trim().slice(0,24);save();modal(`<h2>Tersimpan</h2><button class="btn block" onclick="modal('')">OK</button>`)}
 function targetModal(){modal(`<h2>Target skor</h2><p class="small muted">Targetkan skor aman di atas passing grade, karena peringkat di formasi ditentukan skor total. Banyak formasi favorit butuh 430+.</p><input type="number" id="tgM" min="311" max="550" value="${S.target||450}"><div class="grid2" style="margin-top:12px"><button class="btn line" onclick="modal('')">Batal</button><button class="btn" onclick="S.target=Math.max(100,Math.min(550,+$('#tgM').value||450));save();modal('');render()">Simpan</button></div>`)}
 function shareHasil(id){const h=S.hist.find(x=>x.id===id);if(!h)return;let ex=null;if(h.akbar){const b=evBoard(h.akbar);const rk=CLOUD.uid?b.findIndex(x=>x.id===CLOUD.uid)+1:0;ex={title:h.akTitle||'Arena',rank:rk||null,of:b.length}}shareCard(id,ex)}
+/* Des 2026: kartu Arena di Beranda (Liga Mingguan + Battle sama teman) */
+function arenaHomeCard(){const now=Date.now(),st=now<LIGA_MULAI,we=st?LIGA_MULAI:ligaPeriode(now).e,L=CLOUD.liga||[],me=L.findIndex(x=>x.saya);
+ const top=L.slice(0,3).map((x,i)=>`<div class="tp"><span class="n r${i+1}">${i+1}</span>${avatar(x.nama)}<b>${esc(x.nama)}</b><span class="pt">${x.total}</span></div>`).join('');
+ const stat=me>=0?`<div class="hamy">Kamu peringkat <b>#${me+1}</b>${me>0?` · kurang <b>${Math.max(0,L[me-1].total-L[me].total)}</b> poin ke #${me}`:' · kamu memimpin!'}</div>`:`<div class="hamy">Kamu belum ikut minggu ini. ${L.length?`Skor tertinggi: <b>${L[0].total}</b>`:'Juara masih terbuka lebar!'}</div>`;
+ return `<div class="harena"><div class="hah"><div><span class="haeye">${ic('swords',15,2.2)}Arena</span><h2>Bersaing sama pejuang NIP lain</h2></div><button class="halnk" onclick="go('arena')">Buka Arena ${ic('arrow',15,2.2)}</button></div>
+ <div class="hag">
+  <div class="hat liga"><div class="hatt">🏆 <b>Liga Mingguan</b><span class="hacd">${st?'Mulai':'Berakhir'} <b data-cd="${we}">${cdText(we-now)}</b></span></div>
+   <div class="hasub">Juara 1 dapat <b>Akses Penuh gratis</b>. Kerjakan SKD Lengkap untuk masuk papan.</div>
+   ${top?`<div class="hatop">${top}</div>`:''}${stat}
+   <div class="hab"><button class="btn gold" onclick="go('tryout')">${ic('trophy',17,2)}${me>=0?'Naikkan skor':'Ikut Liga'}</button><button class="btn line" onclick="ARV='liga';go('arena')">Papan liga</button></div></div>
+  <div class="hat btl"><div class="hatt">⚡ <b>Battle sama teman</b></div>
+   <div class="hasub">Main real-time, soal sama, mulai bersamaan. 1 lawan 1 atau grup sampai 5 orang.</div>
+   <div class="havs"><span><i class="haq me">${esc((btlNama()[0]||"?").toUpperCase())}</i><em>Kamu</em></span><b>VS</b><span><i class="haq">?</i><em>Temanmu</em></span></div>
+   <div class="hab"><button class="btn gold" onclick="lvNew()">⚡ Buat room</button></div>
+   <div class="hakode"><input id="btlK" maxlength="6" placeholder="Punya kode room?" onkeydown="if(event.key==='Enter')btlKode()"><button class="btn line" onclick="btlKode()">Gabung</button></div></div>
+ </div></div>`}
 function akbarHomeCard(){const evs=evList().filter(e=>evStatus(e)!=='done');if(!evs.length)return'';const e=evs[0],st=evStatus(e);
   return `<div class="card akcard"><div class="row"><span class="pill ${st==='live'?'akbar':'akbar soft'}">${st==='live'?'Sedang berlangsung':'Arena'}</span><span class="grow"></span></div><h2 style="margin:8px 0 2px">${esc(e.title)}</h2><div class="small muted">${new Date(e.start).toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</div>${st==='soon'?`<div class="cdbox">Mulai dalam <b data-cd="${e.start}">${cdText(e.start-Date.now())}</b></div>`:''}<button class="btn gold block" style="margin-top:8px" onclick="go('arena')">${st==='live'?'Ikut sekarang':'Lihat detail'}</button></div>`}
 /* ===================== BAB MATERI ===================== */
@@ -6078,7 +6109,7 @@ function vHome(){
     <div class="mini"><div><span class="e">🔥</span><div><span>Streak belajar</span><b>${streak()} hari</b></div></div><button onclick="targetModal()"><span class="e">🎯</span><div><span>Target SKD ✎</span><b>${tgt}</b></div></button></div>
     <div class="acts"><button class="bgold" onclick="go('tryout')">${ic('play',18,2.4)}Mulai Tryout</button><button class="bout" onclick="go('formasi')">${ic('layers',18,2)}Simulasi Formasi</button></div></div></div>
    </div>
-  ${akbarHomeCard()}
+  ${arenaHomeCard()}${akbarHomeCard()}
   <div class="hg2">
    <div class="hcard"><div class="hh">${ic('cal',22,2)}<h2>Jadwal Belajar Hari Ini</h2><span class="chip">${ic('cal',14,2)}${esc(dstr)}</span></div>
     <div class="ytip">${ic('target',18,2)}${p.skd&&p.left>=0?`Fase ${p.phase} · ${p.left} hari menuju SKD. Konsisten kecil, hasilnya besar!`:'Fokus belajar sesuai target SKD. Konsisten kecil, hasilnya besar!'}</div>
