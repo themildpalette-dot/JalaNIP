@@ -396,6 +396,7 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .hqk button{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 8px;color:var(--ink);box-shadow:0 4px 14px rgba(20,40,80,.05)}
 .hqk button:hover{border-color:var(--goldA);transform:translateY(-1px)}.hqk b{font-size:15.5px}.hqk span.d{font-size:12.5px;color:var(--muted);line-height:1.3}
 .hqk .ii{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.ipkl{max-height:340px;overflow:auto;margin-top:4px}.ipkb{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;color:var(--ink)}.ipkb:hover{border-color:var(--pri2)}.ipkb span{font-size:12.5px;color:var(--muted)}
 .harena{background:linear-gradient(135deg,#0f2e5c,#1a4580);border-radius:22px;padding:18px 20px 20px;margin-bottom:18px;color:#fff;box-shadow:0 10px 28px rgba(15,46,92,.22)}
 .harena .hah{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}.harena h2{margin:4px 0 0;font-size:20px;color:#fff}
 .haeye{display:inline-flex;align-items:center;gap:6px;background:rgba(245,183,42,.18);color:#f5b72a;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:99px;letter-spacing:.3px}
@@ -3454,7 +3455,7 @@ function arenaHomeCard(){const now=Date.now(),st=now<LIGA_MULAI,we=st?LIGA_MULAI
  return `<div class="harena"><div class="hah"><div><span class="haeye">${ic('swords',15,2.2)}Arena</span><h2>Bersaing sama pejuang NIP lain</h2></div><button class="halnk" onclick="go('arena')">Buka Arena ${ic('arrow',15,2.2)}</button></div>
  <div class="hag">
   <div class="hat liga"><div class="hatt">🏆 <b>Liga Mingguan</b><span class="hacd">${st?'Mulai':'Berakhir'} <b data-cd="${we}">${cdText(we-now)}</b></span></div>
-   <div class="hasub">Juara 1 dapat <b>Akses Penuh gratis</b>. Kerjakan SKD Lengkap untuk masuk papan.</div>
+   <div class="hasub">Juara 1 dapat <b>Akses Penuh gratis</b>. Pilih formasi incaran, lalu kerjakan SKD Lengkap untuk masuk papan.</div>
    ${top?`<div class="hatop">${top}</div>`:''}${stat}
    <div class="hab"><button class="btn gold" onclick="go('tryout')">${ic('trophy',17,2)}${me>=0?'Naikkan skor':'Ikut Liga'}</button><button class="btn line" onclick="ARV='liga';go('arena')">Papan liga</button></div></div>
   <div class="hat btl"><div class="hatt">⚡ <b>Battle sama teman</b></div>
@@ -6163,6 +6164,7 @@ function pickQs(cat,n,pool){
 /* ===================== EXAM ===================== */
 function startExam(opt){
   const freeCek=opt.pkg==='cek'&&!S.cekDone;if(isTrial()&&!opt.akbar&&!opt.battle&&!freeCek&&!trialTOLeft()){trialLock('tryout');return}
+  if(opt.pkg==='full'&&!opt.akbar&&!opt.battle&&!incarF()){incarPick(opt);return}
   let order,secs;
   if(opt.battle){order=(opt.qs||[]).filter(i=>Q[i]);secs=opt.secs||order.length*S.secPerQ;}
   else if(opt.akbar){const e=evList().find(x=>x.id===opt.akbar);if(!e)return;order=e.qs.filter(i=>Q[i]);secs=100*60;}
@@ -7026,6 +7028,14 @@ function incarBox(h){const f=incarF();if(!f||h.akbar)return '';const r=pelHit(f,
 function pelBox(f){const last=S.hist[S.hist.length-1];
  if(last){const r=pelHit(f,last.total),[c,st]=pelStat(r);return `<div class="pelb"><b class="t">${ic('target',18,2)} Peluangmu di formasi ini</b><span class="ist" style="display:inline-block;font-weight:800;font-size:12.5px;border-radius:99px;padding:3px 10px;color:#fff;margin-bottom:6px;background:${c==='ok'?'#22a05b':c==='mid'?'#d9822b':'#d64545'}">${st}</span><p class="small">${pelMsg(f,r)}</p><button class="btn gold" onclick="cekPeluang('${f.id}')">Lihat analisis lengkap</button></div>`}
  return `<div class="pelb"><b class="t">${ic('target',18,2)} Cek peluang kamu lolos di sini</b><p class="small">Rasio 1 : ${fmt(Math.round(f.peserta/Math.max(1,f.kuota)))} artinya kamu harus menyalip banyak pelamar lain. Kerjakan tes singkat 10 soal (10 menit, gratis), lalu skormu langsung dibandingkan dengan persaingan di formasi ini.</p><button class="btn gold" onclick="cekPeluang('${f.id}')">Cek peluangku sekarang</button></div>`}
+/* Des 2026: SKD Lengkap (masuk Liga Mingguan & papan) wajib punya formasi incaran */
+let IPK=null;
+function incarPick(opt){IPK={opt,q:''};modal(`<h2 style="margin:0 0 4px">🎯 Pilih formasi incaranmu dulu</h2><p class="small muted" style="margin:0 0 12px">Skor SKD Lengkap masuk Liga Mingguan dan papan peringkat bersama formasi incaranmu, supaya kamu bisa lihat saingan di instansi yang sama. Bisa diganti kapan saja.</p><input id="ipkQ" placeholder="Cari jabatan atau instansi, contoh: Analis SDM BKN" oninput="IPK.q=this.value;ipkList()" autocomplete="off" style="width:100%"><div id="ipkL" class="ipkl"></div>`);ipkList();setTimeout(()=>{const e=$('#ipkQ');if(e)e.focus()},50)}
+function ipkList(){const el=$('#ipkL');if(!el||!IPK)return;const q=IPK.q.trim().toLowerCase();const A=allF();let L;
+ if(!q){const ids=[...new Set([...(S.favF||[]),...(S.cmpF||[]),...(S.sims||[]).slice().reverse().map(x=>x.fid)])];L=ids.map(id=>A.find(f=>f.id===id)).filter(Boolean).slice(0,6)}
+ else{const w=q.split(/\s+/);L=A.filter(f=>{const t=(f.jab+' '+f.inst).toLowerCase();return w.every(x=>t.includes(x))}).slice(0,8)}
+ el.innerHTML=(!q&&L.length?'<div class="small muted" style="margin:10px 0 4px">Dari favorit / simulasimu:</div>':'')+(L.map(f=>`<button class="ipkb" onclick="ipkSet('${f.id}')"><b>${esc(f.jab)}</b><span>${esc(f.inst)} · ${fmt(f.kuota)} kursi</span></button>`).join('')||`<p class="small muted" style="margin:10px 0 0">${q?'Formasi tidak ditemukan. Coba kata lain.':'Ketik nama jabatan atau instansi.'}</p>`)+`<button class="lnk" style="margin-top:10px" onclick="modal('');go('formasi')">Lihat katalog formasi lengkap ${ic('arrow',15,2.2)}</button>`}
+function ipkSet(id){const o=IPK&&IPK.opt;S.incar=id;save();modal('');const f=incarF();toast('Formasi incaran: '+(f?f.jab:'tersimpan'));IPK=null;if(o)startExam(o)}
 function cekPeluang(id){S.incar=id;save();modal('');const last=S.hist[S.hist.length-1];
  if(last){go('hasil-'+last.id);setTimeout(()=>{const e=document.getElementById('incarC');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},120);return}
  startExam({pkg:S.cekDone?'mini':'cek'})}
