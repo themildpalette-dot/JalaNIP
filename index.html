@@ -600,7 +600,7 @@ p{margin:0}
         <s id="hrgCoret">Rp150.000</s>
         <div class="rp" id="hrgRp">Rp59.000</div>
         <div class="seumur"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Sekali bayar, berlaku <b>seumur hidup</b>. Bukan langganan bulanan.</span></div>
-        <p class="ket" id="hrgKet">Harga promo pembukaan CPNS 2026 untuk 10 pembeli pertama, paling lambat sampai 10 Desember 2026. Setelah kuota habis atau lewat tanggal itu, harga normal Rp150.000. Tidak ada tagihan bulanan atau perpanjangan: bayar sekali, akses penuh untuk akunmu selamanya.</p>
+        <p class="ket" id="hrgKet">Harga promo pembukaan CPNS 2026 dengan kuota terbatas. Setelah kuota habis, harga normal Rp150.000. Tidak ada tagihan bulanan atau perpanjangan: bayar sekali, akses penuh untuk akunmu selamanya.</p>
         <a class="btn btn-emas" href="app.html?daftar" data-daftar>Coba gratis dulu</a>
         <a class="btn btn-wa" href="app.html?daftar&amp;beli">Beli sekarang, aktif otomatis</a>
         <p class="wa-ket">Belum punya akun? Daftar dulu (gratis, kurang dari 1 menit), lalu kamu langsung diarahkan ke halaman pembayaran. Akses Penuh aktif otomatis begitu pembayaran berhasil.</p>
@@ -739,7 +739,7 @@ p{margin:0}
 </script>
 <script>
 (function(){
-  var URL_SB='https://ksdykoybpunvvnfewxmc.supabase.co',KEY='sb_publishable_g_DiYNQn7zwSAnyymtCzKQ_62a428YO',BATAS='2026-12-10T23:59:59+07:00';
+  var URL_SB='https://ksdykoybpunvvnfewxmc.supabase.co',KEY='sb_publishable_g_DiYNQn7zwSAnyymtCzKQ_62a428YO',BATAS='2099-12-31T23:59:59+07:00';
   function rp(n){return 'Rp'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
   var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   function tgl(iso){return (+iso.slice(8,10))+' '+BLN[+iso.slice(5,7)-1]}
@@ -747,14 +747,14 @@ p{margin:0}
   function terap(d){
     var habis=d.sisa<=0,hp=rp(d.harga_promo),hn=rp(d.harga_normal),tg=tgl(d.berakhir),sh=sisaHari(d.berakhir);
     var bar=document.getElementById('promoBar'),t=document.getElementById('promoTeks');
-    if(habis){bar.classList.add('habis');t.innerHTML='Promo '+hp+' sudah berakhir'+(d.lewat?' ('+tg+')':' karena kuota habis')+'. Harga saat ini '+hn+'.';}
+    if(habis){bar.classList.add('habis');t.innerHTML='Promo '+hp+' sudah berakhir karena kuota habis'+'. Harga saat ini '+hn+'.';}
     else{var hm=rp(d.harga_normal-d.harga_promo),tgS=tg.replace(/Desember|November/,function(m){return m.slice(0,3)});
-      t.innerHTML='<span class="pb-big">🔥 SISA <b>'+d.sisa+'</b> KUOTA LAGI!</span><span class="pb-sm">Harga '+hp+' (hemat '+hm+'). Naik ke '+hn+' setelah '+tgS+(sh?', '+sh:'')+'.</span>';
+      t.innerHTML='<span class="pb-big">🔥 SISA <b>'+d.sisa+'</b> KUOTA LAGI!</span><span class="pb-sm">Harga '+hp+' (hemat '+hm+'). Naik ke '+hn+' setelah kuota habis.</span>';
       document.getElementById('promoLink').textContent='Amankan harga promo';}
     bar.hidden=false;geser();
     var kb=document.getElementById('kuotaBox');kb.hidden=false;if(habis)kb.classList.add('habis');
     document.getElementById('kuotaTeks').innerHTML=habis?'Promo sudah berakhir':'🔥 SISA <em>'+d.sisa+'</em> KUOTA LAGI';
-    document.getElementById('kuotaSub').textContent=habis?(d.lewat?'Berakhir '+tg:'Kuota habis'):'Hemat '+rp(d.harga_normal-d.harga_promo)+' · sampai '+tg;
+    document.getElementById('kuotaSub').textContent=habis?'Kuota habis':'Hemat '+rp(d.harga_normal-d.harga_promo);
     document.getElementById('kuotaIsi').style.width=(habis?100:Math.round((d.kuota-d.sisa)/Math.max(1,d.kuota)*100))+'%';
     document.getElementById('bilahSisa').textContent=habis?'':'SISA '+d.sisa+' KUOTA';
     if(habis){
