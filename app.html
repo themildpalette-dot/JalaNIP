@@ -6963,7 +6963,7 @@ function incarBox(h){const f=incarF();if(!f||h.akbar)return '';const r=pelHit(f,
   ${trial&&c!=='ok'?`<p class="small">Akses Penuh membuka tryout tanpa batas dan pembahasan guru di semua soal, jadi kamu tahu persis bagian mana yang bikin skormu tertahan.</p>`:''}
   <div class="incb">${cta}<button class="lnk" onclick="go('formasi')">Ganti formasi incaran</button></div>
   ${trial?`<div class="seumur" style="margin-top:8px">${ic('check',14,2.6)}${SEUMUR_TXT}</div>`:''}
-  ${trial&&!TRIAL_HARGA.habis?`<div class="idl" style="margin-top:8px">Promo ${TRIAL_HARGA.promo} berakhir 10 Des · pendaftaran SSCASN tutup 21 Des</div>`:''}
+  ${trial&&!TRIAL_HARGA.habis?`<div class="idl" style="margin-top:8px">Promo ${TRIAL_HARGA.promo}${window.JNIP_PROMO&&JNIP_PROMO.sisa>0?` · sisa ${JNIP_PROMO.sisa} kuota lagi`:''} · pendaftaran SSCASN tutup 21 Des</div>`:''}
   <p class="small muted" style="margin:10px 0 0">Perkiraan dari skor tryout ini${h.pkg==='cek'?' (tes singkat 10 soal, masih kasar)':''} dan sebaran skor seleksi sebelumnya. Bukan jaminan hasil.</p></div>`}
 function pelBox(f){const last=S.hist[S.hist.length-1];
  if(last){const r=pelHit(f,last.total),[c,st]=pelStat(r);return `<div class="pelb"><b class="t">${ic('target',18,2)} Peluangmu di formasi ini</b><span class="ist" style="display:inline-block;font-weight:800;font-size:12.5px;border-radius:99px;padding:3px 10px;color:#fff;margin-bottom:6px;background:${c==='ok'?'#22a05b':c==='mid'?'#d9822b':'#d64545'}">${st}</span><p class="small">${pelMsg(f,r)}</p><button class="btn gold" onclick="cekPeluang('${f.id}')">Lihat analisis lengkap</button></div>`}
@@ -7181,7 +7181,6 @@ window.JNIP_ACC = {
 // --- status harga promo (kuota & batas tanggal) untuk layar trial ---
 window.JNIP_PROMO = null;
 setTimeout(() => { bayarCekAktif(); if (/[?&]beli\b/.test(location.search)) { history.replaceState(null, '', location.pathname + location.hash); if (isTrial()) beliOnline(); } if (/[?&]bayar=cek\b/.test(location.search) || (()=>{try{return sessionStorage.getItem('jnip_bayar')}catch(e){}})()) { if (isTrial()) bayarPantau(); else { try{sessionStorage.removeItem('jnip_bayar')}catch(e){} } history.replaceState(null, '', location.pathname + location.hash); } }, 800);
-if (Date.now() > Date.parse('2026-12-10T23:59:59+07:00')) TRIAL_HARGA.habis = true;
 jnip.sb.rpc('promo_status').then(({ data: d }) => {
   if (!d || typeof d.sisa !== 'number') return;
   const rpF = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
