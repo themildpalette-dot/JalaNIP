@@ -7053,12 +7053,23 @@ const { user, profile } = await jnip.gate();
 bootEl.style.display = 'grid'; say('Memuat bank soal…');
 
 // --- muat soal dari Supabase (RLS: hanya akun aktif) ---
-const rows = [];
-for (let from = 0; ; from += 1000) {
-  const { data, error } = await jnip.sb.from('soal').select('id,kategori,sub_materi,level,soal,opsi_a,opsi_b,opsi_c,opsi_d,opsi_e,kunci,bobot_tkp,figur_json,hidden').eq('hidden', false).order('id').range(from, from + 999);
-  if (error) { say('Gagal memuat soal: ' + error.message + '. Muat ulang halaman.'); throw error; }
-  rows.push(...data);
-  if (data.length < 1000) break;
+// Bank soal disimpan di perangkat (IndexedDB) dan hanya diunduh ulang bila versi di server berubah (hemat kuota server)
+const SOALDB = { open: () => new Promise((ok, no) => { try { const r = indexedDB.open('jnip', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }),
+  async get(k) { const db = await this.open(); return new Promise((ok) => { const t = db.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => ok(t.result); t.onerror = () => ok(null); }); },
+  async set(k, v) { const db = await this.open(); return new Promise((ok) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(); t.onerror = () => ok(); }); } };
+let rows = null;
+let soalV = null;
+try { const { data } = await jnip.sb.rpc('soal_versi'); soalV = data || null; } catch (e) {}
+if (soalV) { try { const c = await SOALDB.get('soal'); if (c && c.v === soalV && Array.isArray(c.rows) && c.rows.length) rows = c.rows; } catch (e) {} }
+if (!rows) {
+  rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await jnip.sb.from('soal').select('id,kategori,sub_materi,level,soal,opsi_a,opsi_b,opsi_c,opsi_d,opsi_e,kunci,bobot_tkp,figur_json,hidden').eq('hidden', false).order('id').range(from, from + 999);
+    if (error) { say('Gagal memuat soal: ' + error.message + '. Muat ulang halaman.'); throw error; }
+    rows.push(...data);
+    if (data.length < 1000) break;
+  }
+  if (soalV) SOALDB.set('soal', { v: soalV, rows }).catch(() => {});
 }
 for (const r of rows) {
   const o = [r.opsi_a, r.opsi_b, r.opsi_c, r.opsi_d, r.opsi_e].map(x => String(x ?? ''));
@@ -7269,10 +7280,11 @@ addEventListener('hashchange', () => setTimeout(() => { annDraw(); trialDraw(); 
 // saat ujian/latihan/flashcard berjalan, kartu disembunyikan (beberapa layar tidak lewat render())
 setInterval(() => { const b = annSibuk(); if (b && annEl.innerHTML) annDraw(); else if (!b && !annEl.innerHTML && annList().length) annDraw(); }, 800);
 setTimeout(() => muatBerita(true), 1200);
-setInterval(() => muatBerita(true), 120000);
+setInterval(() => { if (document.visibilityState === 'visible') muatBerita(true); }, 600000);
 
 // cek masa akses tiap 5 menit; bila habis, kembali ke layar gerbang
 setInterval(async () => {
+  if (document.visibilityState !== 'visible') return;
   try { const { data } = await jnip.sb.from('profiles').select('akses_sampai,is_admin').eq('id', user.id).maybeSingle();
     if (data && !data.is_admin && !(data.akses_sampai && new Date(data.akses_sampai) > new Date())) location.reload(); } catch (e) {}
 }, 300000);
@@ -7318,7 +7330,13 @@ window.claude = {
   },
 };
 setTimeout(muatArena, 300);
-setInterval(muatArena, 60000);
+// data Arena hanya diperbarui saat halaman Arena terbuka dan tab sedang aktif
+let arenaAt = Date.now();
+const diArena = () => { try { return ['arena', 'akbar'].includes(cur()) && document.visibilityState === 'visible'; } catch (e) { return false; } };
+setInterval(() => { if (diArena()) { arenaAt = Date.now(); muatArena(); } }, 60000);
+const arenaSegar = () => { if (diArena() && Date.now() - arenaAt > 45000) { arenaAt = Date.now(); muatArena(); } };
+addEventListener('hashchange', () => setTimeout(arenaSegar, 50));
+document.addEventListener('visibilitychange', arenaSegar);
 // kirim skor Arena ke tabel arena_scores (satu kali per event)
 window.submitAkbar = async function (eid, res) {
   S.akbar = S.akbar || {}; S.akbar[eid] = res; save();
