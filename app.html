@@ -7190,11 +7190,21 @@ jnip.sb.rpc('promo_status').then(({ data: d }) => {
 // --- pengumuman dari admin (tabel berita, hanya yang terbit) ---
 const fmtTgl = (d) => d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// pengumuman: tiap cek hanya tanya versi (sangat kecil); daftar lengkap diunduh hanya bila ada perubahan
+let beritaV = null, beritaRaw = null, beritaN = -1;
 async function muatBerita(popup) {
   try {
-    const { data, error } = await jnip.sb.from('berita').select('*').eq('status', 'terbit').order('created_at', { ascending: false }).limit(30);
-    if (error) return;
-    CLOUD.berita = (data || []).filter((r) => !r.tampil_sampai || Date.parse(r.tampil_sampai) > Date.now()).map((r) => ({ id: r.id, t: r.judul, b: r.ringkasan || '', d: fmtTgl(r.tanggal || r.created_at), src: r.sumber || 'Admin Jalan NIP', u: r.tautan || r.file_url || '', tampil: r.tampil || 'popup', img: /\.(jpe?g|png|webp)$/i.test(r.file_nama || r.file_url || '') ? r.file_url : '', tag: r.label || r.jenis || 'Pengumuman', ts: Date.parse(r.created_at) || 0, sampai: r.tampil_sampai ? Date.parse(r.tampil_sampai) : 0 }));
+    let v = null;
+    try { const r = await jnip.sb.rpc('berita_versi'); if (!r.error) v = r.data || null; } catch (e) {}
+    if (!v || v !== beritaV || !beritaRaw) {
+      const { data, error } = await jnip.sb.from('berita').select('*').eq('status', 'terbit').order('created_at', { ascending: false }).limit(30);
+      if (error) return;
+      beritaRaw = data || []; beritaV = v; beritaN = -1;
+    }
+    const aktif = beritaRaw.filter((r) => !r.tampil_sampai || Date.parse(r.tampil_sampai) > Date.now());
+    if (aktif.length === beritaN) return;
+    beritaN = aktif.length;
+    CLOUD.berita = aktif.map((r) => ({ id: r.id, t: r.judul, b: r.ringkasan || '', d: fmtTgl(r.tanggal || r.created_at), src: r.sumber || 'Admin Jalan NIP', u: r.tautan || r.file_url || '', tampil: r.tampil || 'popup', img: /\.(jpe?g|png|webp)$/i.test(r.file_nama || r.file_url || '') ? r.file_url : '', tag: r.label || r.jenis || 'Pengumuman', ts: Date.parse(r.created_at) || 0, sampai: r.tampil_sampai ? Date.parse(r.tampil_sampai) : 0 }));
     cloudChanged('berita');
     annDraw();
   } catch (e) {}
@@ -7279,7 +7289,8 @@ addEventListener('hashchange', () => setTimeout(() => { annDraw(); trialDraw(); 
 // saat ujian/latihan/flashcard berjalan, kartu disembunyikan (beberapa layar tidak lewat render())
 setInterval(() => { const b = annSibuk(); if (b && annEl.innerHTML) annDraw(); else if (!b && !annEl.innerHTML && annList().length) annDraw(); }, 800);
 setTimeout(() => muatBerita(true), 1200);
-setInterval(() => { if (document.visibilityState === 'visible') muatBerita(true); }, 600000);
+setInterval(() => { if (document.visibilityState === 'visible') muatBerita(true); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') muatBerita(true); });
 
 // cek masa akses tiap 5 menit; bila habis, kembali ke layar gerbang
 setInterval(async () => {
