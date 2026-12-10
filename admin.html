@@ -353,19 +353,24 @@ A.uAdmin = async (id, on) => { if (!confirm(on ? "Jadikan pengguna ini admin?" :
 // ---------------- Pembayaran ----------------
 let PF = "all";
 async function pay() {
-  let q = sb.from("payments").select("*").order("created_at", { ascending: false }).limit(200);
+  // Des 2026: pembayaran Mayar tercatat di tabel "pembayaran" (tabel lama "payments" = Midtrans, tidak dipakai lagi)
+  let q = sb.from("pembayaran").select("*").order("created_at", { ascending: false }).limit(300);
   if (PF !== "all") q = q.eq("status", PF);
   const { data, error } = await q; if (error) throw error;
   const em = await emails((data || []).map((x) => x.user_id));
   window._pay = (data || []).map((x) => ({ ...x, email: em[x.user_id] }));
-  shell(`<h1>Pembayaran</h1><p class="muted">200 transaksi terbaru.</p>
-  <div class="card row"><select id="pf" style="width:auto" onchange="window.A.pFilter(this.value)">${[["all", "Semua status"], ["paid", "Lunas"], ["pending", "Menunggu"], ["failed", "Gagal"]].map(([k, t]) => `<option value="${k}" ${PF === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="grow"></span><button class="btn line" onclick="window.A.pCsv()">Unduh CSV</button></div>
-  <div class="card tw" style="padding:4px"><table><tr><th>Waktu</th><th>Order ID</th><th>Pengguna</th><th>Paket</th><th>Voucher</th><th>Nominal</th><th>Status</th></tr>
-  ${window._pay.map((x) => `<tr><td class="small">${tgl(x.created_at, 1)}</td><td class="small">${h(x.order_id)}</td><td>${h(UN(x.email) || "—")}</td><td class="small">${h(x.paket_id)}</td><td class="small">${h(x.voucher || "—")}</td><td>${rp(x.gross_amount)}</td><td>${stPill(x.status)}<div class="small muted">${x.paid_at ? tgl(x.paid_at, 1) : ""}</div></td></tr>`).join("") || `<tr><td colspan="7" class="muted">Belum ada transaksi.</td></tr>`}</table></div>`);
+  const hariWIB = (d) => new Date(d).toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }), today = hariWIB(new Date());
+  const lunas = window._pay.filter((x) => x.status === "paid"), lunasHariIni = lunas.filter((x) => x.paid_at && hariWIB(x.paid_at) === today);
+  const pill = (s) => `<span class="pill ${s === "paid" ? "ok" : s === "pending" ? "warn" : "bad"}">${s === "paid" ? "Lunas" : s === "pending" ? "Menunggu bayar" : s === "expired" ? "Kedaluwarsa" : "Gagal"}</span>`;
+  shell(`<h1>Pembayaran</h1><p class="muted">Transaksi Mayar (300 terbaru). <b>Menunggu bayar</b> = pembeli sudah membuka halaman bayar tapi belum menyelesaikan pembayaran.</p>
+  <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:12px"><span class="pill ok">${lunasHariIni.length} lunas hari ini · ${rp(lunasHariIni.reduce((a, x) => a + (+x.amount || 0), 0))}</span><span class="pill ok">${lunas.length} lunas total · ${rp(lunas.reduce((a, x) => a + (+x.amount || 0), 0))}</span><span class="pill warn">${window._pay.filter((x) => x.status === "pending").length} menunggu bayar</span></div>
+  <div class="card row"><select id="pf" style="width:auto" onchange="window.A.pFilter(this.value)">${[["all", "Semua status"], ["paid", "Lunas"], ["pending", "Menunggu bayar"], ["expired", "Kedaluwarsa"], ["gagal", "Gagal"]].map(([k, t]) => `<option value="${k}" ${PF === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="grow"></span><button class="btn line" onclick="window.A.pCsv()">Unduh CSV</button></div>
+  <div class="card tw" style="padding:4px"><table><tr><th>Waktu</th><th>Pengguna</th><th>Kontak pembeli</th><th>Nominal</th><th>Status</th></tr>
+  ${window._pay.map((x) => `<tr><td class="small">${tgl(x.created_at, 1)}</td><td>${h(UN(x.email) || "—")}</td><td class="small">${h(x.status === "gagal" ? "" : (x.catatan || "—"))}</td><td>${rp(x.amount)}</td><td>${pill(x.status)}<div class="small muted">${x.paid_at ? "dibayar " + tgl(x.paid_at, 1) : ""}</div></td></tr>`).join("") || `<tr><td colspan="5" class="muted">Belum ada transaksi.</td></tr>`}</table></div>`);
 }
 A.pFilter = (v) => { PF = v; route(); };
 A.pCsv = () => {
-  const rows = [["waktu", "order_id", "email", "paket", "voucher", "nominal", "status", "dibayar"]].concat(window._pay.map((x) => [x.created_at, x.order_id, UN(x.email) || "", x.paket_id, x.voucher || "", x.gross_amount, x.status, x.paid_at || ""]));
+  const rows = [["waktu", "id", "pengguna", "kontak", "nominal", "status", "dibayar"]].concat(window._pay.map((x) => [x.created_at, x.id, UN(x.email) || "", x.catatan || "", x.amount, x.status, x.paid_at || ""]));
   const csv = "﻿" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `pembayaran-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
 };
