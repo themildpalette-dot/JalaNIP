@@ -6697,7 +6697,7 @@ function caraHitung(id){const f=id?allF().find(x=>x.id===id):null;
  modal(`<h2 style="margin:0 0 4px">Cara hitung estimasi persaingan</h2><p class="small muted" style="margin:0 0 12px">Label persaingan adalah <b>perkiraan JalanNIP</b>, bukan angka resmi per formasi. Pakai sebagai gambaran, bukan kepastian.</p>
  ${f?`<div class="lvbox lv${f.lvl}" style="margin:0 0 12px"><b>${esc(f.jab)} · ${esc(f.inst)}</b><span>${lvlNote(f)}</span></div>`:''}
  <ol class="chlist"><li><b>Data resmi BKN per instansi.</b> BKN merilis jumlah pelamar dan yang sudah submit per instansi (sumber: ${PEL_SRC}, data per ${PEL_ASOF}). BKN belum merilis jumlah pelamar per jabatan.</li>
- <li><b>Pendaftar vs sudah submit.</b> <i>Pendaftar</i> = semua yang sudah membuat akun dan memilih instansi. <i>Sudah submit</i> = yang sudah mengirim pendaftaran final, jadi ini pesaing yang sebenarnya. Label persaingan dan angka "Sudah submit per kursi" di kartu memakai yang <b>sudah submit</b>.</li>
+ <li><b>Pendaftar vs sudah submit.</b> <i>Pendaftar</i> = semua yang sudah membuat akun dan memilih instansi. <i>Sudah submit</i> = yang sudah mengirim pendaftaran final, jadi ini pesaing yang sebenarnya. Angka "Rasio" di kartu memakai semua pendaftar (sama seperti pembanding CPNS 2024). Label persaingan memakai yang <b>sudah submit</b>, karena itulah pesaing sebenarnya.</li>
  <li><b>Dibagi ke tiap formasi.</b> Total pelamar instansi dibagi ke formasinya. Formasi dianggap lebih ketat bila kursinya sedikit, menerima banyak jurusan, penempatannya di Jawa/kota besar, atau jenjangnya S1/D4 umum.</li>
  <li><b>Dikelompokkan</b> dari perkiraan pelamar submit per kursi:</li></ol>
  <table class="chtab">${row(0,'Rendah','di bawah 2 per kursi')}${row(1,'Sedang','2 sampai 6 per kursi')}${row(2,'Tinggi','6 sampai 15 per kursi')}${row(3,'Sangat tinggi','15 ke atas per kursi')}</table>
@@ -6705,8 +6705,8 @@ function caraHitung(id){const f=id?allF().find(x=>x.id===id):null;
  <p class="small muted" style="margin:10px 0 0">Formasi yang punya data tahun-tahun sebelumnya memakai rasio pelamar per kuota tahun lalu. Pendaftaran masih berjalan, jadi angkanya bisa berubah. Angka final hanya diketahui BKN.</p>
  <button class="btn block" style="margin-top:14px" onclick="modal('')">Mengerti</button>`)}
 /* Des 2026: rasio yang ditampilkan = yang dipakai label persaingan (pelamar SUDAH SUBMIT per kursi) bila ada data BKN */
-function rasioTxt(f){if(f.pelBKN&&f.csub!=null){const v=f.csub;return '±'+(v<10?v.toLocaleString('id-ID',{maximumFractionDigits:1}):fmt(Math.round(v)))+' orang'}return '1 : '+fmt(Math.round(f.peserta/Math.max(1,f.kuota)))}
-function rasioLab(f){return f.pelBKN&&f.csub!=null?'Sudah submit per kursi':'Rasio'}
+function rasioTxt(f){const v=f.peserta/Math.max(1,f.kuota);return '1 kursi : ±'+fmt(Math.max(1,Math.round(v)))+' orang'}
+function rasioLab(f){return 'Rasio'}
 function fCard(f){
   const ratio=Math.round(f.peserta/f.kuota);const [ci,bg,fg]=fCat(f);const jjL=jjLab(f);const U=FUPD||{added:[],changed:[]};
   const isNew=S.fNotif&&U.added.includes(f.id),isUpd=S.fNotif&&U.changed.includes(f.id);const m=S.myJur?jurMatch(f,S.myJur):null;
