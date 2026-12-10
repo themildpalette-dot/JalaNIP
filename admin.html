@@ -241,16 +241,21 @@ async function dash() {
     cnt(base().eq("is_trial", false).gt("akses_sampai", now)), cnt(base().gt("akses_sampai", now).lte("akses_sampai", s7)),
   ]);
   const habis = Math.max(0, total - tunggu - trial - penuh);
-  let { data: src, error: srcErr } = await sb.from("profiles").select("sumber_tahu,is_trial,akses_sampai,created_at,dibeli_pada").eq("is_admin", false).limit(10000);
-  if (srcErr) src = (await sb.from("profiles").select("sumber_tahu,is_trial,akses_sampai,created_at").eq("is_admin", false).limit(10000)).data;
+  // Supabase membatasi 1000 baris per request, jadi ambil bertahap (paginasi)
+  const ambilSemua = async (cols) => { let out = [], err = null; for (let i = 0; i < 50; i++) { const r = await sb.from("profiles").select(cols).eq("is_admin", false).order("created_at", { ascending: true }).range(i * 1000, i * 1000 + 999); if (r.error) { err = r.error; break; } out = out.concat(r.data || []); if (!r.data || r.data.length < 1000) break; } return { data: out, error: err }; };
+  let { data: src, error: srcErr } = await ambilSemua("id,sumber_tahu,is_trial,akses_sampai,created_at,dibeli_pada");
+  if (srcErr) src = (await ambilSemua("id,sumber_tahu,is_trial,akses_sampai,created_at")).data;
+  // Pembelian Mayar (tabel pembayaran, status lunas) sebagai sumber utama kolom Beli
+  const { data: bayarLunas, error: bayarErr } = await sb.from("pembayaran").select("user_id,paid_at,created_at").eq("status", "paid").order("paid_at", { ascending: false }).limit(1000);
   const hariWIB = (d) => new Date(d).toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" });
   const RN = window.REKAP_N || 14, rk = {}, nowD = new Date(), hariIni = hariWIB(nowD);
   for (let i = 0; i < RN; i++) rk[hariWIB(Date.now() - i * 864e5)] = { daftar: 0, beli: 0, habis: 0 };
   (src || []).forEach((u) => {
     if (u.created_at && rk[hariWIB(u.created_at)]) rk[hariWIB(u.created_at)].daftar++;
-    if (u.dibeli_pada && rk[hariWIB(u.dibeli_pada)]) rk[hariWIB(u.dibeli_pada)].beli++;
+    if (bayarErr && u.dibeli_pada && rk[hariWIB(u.dibeli_pada)]) rk[hariWIB(u.dibeli_pada)].beli++;
     if (u.is_trial && u.akses_sampai && new Date(u.akses_sampai) <= nowD && rk[hariWIB(u.akses_sampai)]) rk[hariWIB(u.akses_sampai)].habis++;
   });
+  if (!bayarErr) { const bukanAdmin = new Set((src || []).map((u) => u.id)), sudah = new Set(); (bayarLunas || []).forEach((b) => { const t = b.paid_at || b.created_at, k = t && hariWIB(t); if (!k || !rk[k] || !bukanAdmin.has(b.user_id) || sudah.has(b.user_id + k)) return; sudah.add(b.user_id + k); rk[k].beli++; }); }
   const rkKeys = Object.keys(rk), rkMax = Math.max(1, ...rkKeys.map((k) => rk[k].daftar)), rkTot = rkKeys.reduce((t, k) => ({ daftar: t.daftar + rk[k].daftar, beli: t.beli + rk[k].beli, habis: t.habis + rk[k].habis }), { daftar: 0, beli: 0, habis: 0 });
   const HR = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"], BL = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
   const rkLbl = (k) => { const d = new Date(k + "T12:00:00+07:00"); return `${HR[d.getUTCDay()]}, ${+k.slice(8)} ${BL[+k.slice(5, 7) - 1]}`; };
