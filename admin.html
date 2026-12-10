@@ -623,18 +623,18 @@ A.pgSave = async (status) => {
 let FBF = "baru";
 async function masukan() {
   let q = sb.from("masukan").select("*").order("created_at", { ascending: false }).limit(200);
-  if (FBF !== "all") q = q.eq("status", FBF);
+  if (FBF === "live") q = q.eq("halaman", "tanya-live-berkas"); else if (FBF !== "all") q = q.eq("status", FBF);
   const { data, error } = await q;
   if (error) throw new Error(/relation|does not exist|schema cache/i.test(error.message) ? "Tabel masukan belum dibuat. Jalankan supabase_masukan.sql di SQL Editor Supabase." : error.message);
   const nm = await emails((data || []).map((m) => m.user_id));
   FBNEW = FBF === "baru" ? (data || []).length : FBNEW;
   const tab = (k, t) => `<button class="btn sm ${FBF === k ? "" : "line"}" onclick="window.A.fbF('${k}')">${t}</button>`;
   shell(`<div class="row" style="align-items:flex-end;margin-bottom:16px"><div class="grow"><h1>Masukan</h1><p class="muted" style="margin:0">Saran, laporan error, dan soal keliru yang dikirim peserta dari tombol "Ada masukan?" di aplikasi.</p></div>
-   <div class="row" style="gap:6px">${tab("baru", "Baru")}${tab("selesai", "Selesai")}${tab("all", "Semua")}</div></div>
+   <div class="row" style="gap:6px">${tab("baru", "Baru")}${tab("live", "🎙️ Tanya LIVE")}${tab("selesai", "Selesai")}${tab("all", "Semua")}</div></div>
   <div class="card tw" style="padding:4px"><table><tr><th>Masuk</th><th>Peserta</th><th>Masukan</th><th>Halaman</th><th></th></tr>
   ${(data || []).map((m) => `<tr><td class="small">${tgl(m.created_at, true)}</td>
    <td><b>${h(m.nama || "—")}</b><div class="small muted">@${h(UN(nm[m.user_id] || ""))}</div></td>
-   <td style="max-width:460px"><span class="pill ${m.kategori === "Ada error/bug" ? "bad" : m.kategori === "Soal atau kunci keliru" ? "warn" : "pri"}">${h(m.kategori)}</span>${m.status === "selesai" ? ' <span class="pill ok">Selesai</span>' : ""}<div style="white-space:pre-line;margin-top:6px">${h(m.isi)}</div></td>
+   <td style="max-width:460px">${m.halaman === "tanya-live-berkas" ? '<span class="pill warn">🎙️ Tanya LIVE</span>' : `<span class="pill ${m.kategori === "Ada error/bug" ? "bad" : m.kategori === "Soal atau kunci keliru" ? "warn" : "pri"}">${h(m.kategori)}</span>`}${m.status === "selesai" ? ' <span class="pill ok">Selesai</span>' : ""}<div style="white-space:pre-line;margin-top:6px">${h(m.halaman === "tanya-live-berkas" ? String(m.isi).replace(/^\[Tanya LIVE\] /, "") : m.isi)}</div></td>
    <td class="small muted">${h(m.halaman || "—")}</td>
    <td class="row" style="gap:4px;flex-wrap:nowrap">${m.status === "baru" ? `<button class="btn sm" onclick="window.A.fbDone(${m.id})">Tandai selesai</button>` : `<button class="btn sm line" onclick="window.A.fbOpen(${m.id})">Buka lagi</button>`}<button class="btn sm danger" onclick="window.A.fbDel(${m.id})">Hapus</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">${FBF === "baru" ? "Belum ada masukan baru." : "Belum ada masukan."}</td></tr>`}</table></div>`);
 }

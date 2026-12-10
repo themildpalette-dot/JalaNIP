@@ -397,6 +397,8 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 .hqk button:hover{border-color:var(--goldA);transform:translateY(-1px)}.hqk b{font-size:15.5px}.hqk span.d{font-size:12.5px;color:var(--muted);line-height:1.3}
 .hqk .ii{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
 .ipkl{max-height:340px;overflow:auto;margin-top:4px}.ipkb{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;color:var(--ink)}.ipkb:hover{border-color:var(--pri2)}.ipkb span{font-size:12.5px;color:var(--muted)}
+.tlive{display:flex;align-items:center;gap:14px;background:var(--gold-soft);border:1px solid #f0d48a;border-radius:16px;padding:14px 16px;margin:0 0 18px}.tlive .tli{font-size:28px;flex:none}.tlive b{display:block;color:var(--ink)}.tlive span{font-size:13.5px;color:var(--muted)}.tlive span b{display:inline}.tlive .btn{flex:none;white-space:nowrap}[data-theme=dark] .tlive{border-color:#4a3a14}
+@media(max-width:600px){.tlive{flex-wrap:wrap}.tlive .grow{flex:1 1 200px}.tlive .btn{width:100%;justify-content:center}}
 .harena{background:linear-gradient(135deg,#0f2e5c,#1a4580);border-radius:22px;padding:18px 20px 20px;margin-bottom:18px;color:#fff;box-shadow:0 10px 28px rgba(15,46,92,.22)}
 .harena .hah{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}.harena h2{margin:4px 0 0;font-size:20px;color:#fff}
 .haeye{display:inline-flex;align-items:center;gap:6px;background:rgba(245,183,42,.18);color:#f5b72a;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:99px;letter-spacing:.3px}
@@ -5605,6 +5607,7 @@ function vDokumen(){
   const res=o?`<div class="fchip res ${o.ok?'':'bad'}"><div class="th">${o.url?`<img src="${o.url}" alt="">`:ic('file',22,1.8)}</div><div class="nm"><b>${o.name}</b><span>${fmtKB(o.before)} → <b style="display:inline;color:var(--ink)">${fmtKB(o.blob.size)}</b>${o.pages?` · ${o.pages} halaman`:''}</span></div><span class="st ${o.ok?'ok':'bad'}">${o.ok?ic('check',16,2.4)+'Sesuai batas':ic('alert',16,2)+'Masih melebihi'}</span></div>`:'';
   return `<a class="dback" href="#beranda">${ic('left',17,2)}Kembali</a>
   <div class="dhero"><div><h1 style="margin:0 0 4px">Alat Berkas SSCASN</h1><p class="muted" style="margin:0">Kompres foto, ubah ke PDF, dan gabung PDF sesuai batas KB SSCASN. Semua proses berjalan di perangkatmu.</p></div>${art}</div>
+  ${tanyaLiveCard()}
   <div class="dwrap"><div>
    <section class="dstep"><div class="dsh"><span class="n">1</span><div><h2>Pilih Jenis Dokumen</h2><p>Tentukan jenis dokumen terlebih dahulu.</p></div></div>
     <div class="docsel">${DOCP.map(x=>`<button class="${DOC.sel===x.id?'on':''}" onclick="docSel('${x.id}')"><span class="ck">${ic('check',13,3)}</span>${ic(DOCI[x.id],26,1.7)}<b>${DOCX[x.id].t}</b><span>${x.f.toUpperCase()} · maks ${x.kb} KB</span></button>`).join('')}<button class="${G?'on':''} dgab" onclick="docSel('gabung')"><span class="ck">${ic('check',13,3)}</span><em class="dnew">Baru</em>${ic('layers',26,1.7)}<b>Gabung PDF</b><span>PDF + foto · jadi 1 file</span></button></div>
@@ -6110,7 +6113,7 @@ function vHome(){
     <div class="mini"><div><span class="e">🔥</span><div><span>Streak belajar</span><b>${streak()} hari</b></div></div><button onclick="targetModal()"><span class="e">🎯</span><div><span>Target SKD ✎</span><b>${tgt}</b></div></button></div>
     <div class="acts"><button class="bgold" onclick="go('tryout')">${ic('play',18,2.4)}Mulai Tryout</button><button class="bout" onclick="go('formasi')">${ic('layers',18,2)}Simulasi Formasi</button></div></div></div>
    </div>
-  ${arenaHomeCard()}${akbarHomeCard()}
+  ${arenaHomeCard()}${tanyaLiveCard(1)}${akbarHomeCard()}
   <div class="hg2">
    <div class="hcard"><div class="hh">${ic('cal',22,2)}<h2>Jadwal Belajar Hari Ini</h2><span class="chip">${ic('cal',14,2)}${esc(dstr)}</span></div>
     <div class="ytip">${ic('target',18,2)}${p.skd&&p.left>=0?`Fase ${p.phase} · ${p.left} hari menuju SKD. Konsisten kecil, hasilnya besar!`:'Fokus belajar sesuai target SKD. Konsisten kecil, hasilnya besar!'}</div>
@@ -7105,6 +7108,22 @@ async function fbKirim(){
   }catch(e){toast(e&&e.message==='offline'?'Kirim masukan hanya bisa di versi online.':'Gagal mengirim. Coba lagi sebentar lagi.');if(b){b.disabled=false;b.textContent='Kirim'}}
   FBK.kirim=false;
 }
+/* Des 2026: kumpulkan pertanyaan pemberkasan untuk dibahas saat TikTok LIVE (masuk ke admin > Masukan) */
+function tanyaLiveCard(mini){return `<div class="tlive${mini?' mini':''}"><div class="tli">🎙️</div><div class="grow"><b>Bingung soal pemberkasan SSCASN?</b><span>Tulis pertanyaanmu di sini, nanti dibahas saat LIVE TikTok <b>1 Menit CPNS</b>.</span></div><button class="btn gold" onclick="tanyaLive()">Kirim pertanyaan</button></div>`}
+function tanyaLive(){modal(`<h2 style="margin-top:0">🎙️ Tanya soal pemberkasan</h2><p class="muted small" style="margin-top:-4px">Pertanyaanmu dikumpulkan admin dan dibahas saat LIVE TikTok 1 Menit CPNS. Contoh: ukuran file, format ijazah, surat lamaran, STR, akreditasi, atau syarat formasi.</p>
+  <textarea id="tlisi" class="ta" rows="5" maxlength="900" placeholder="Tulis pertanyaanmu tentang berkas/dokumen SSCASN…" oninput="document.getElementById('tln').textContent=this.value.length"></textarea>
+  <div class="small muted" style="text-align:right;margin:4px 0 12px"><span id="tln">0</span>/900</div>
+  <div class="grid2"><button class="btn line" onclick="modal('')">Batal</button><button class="btn gold" id="tlgo" onclick="tanyaKirim()">Kirim</button></div>`);
+  setTimeout(()=>{const t=document.getElementById('tlisi');if(t)t.focus()},50)}
+async function tanyaKirim(){const t=document.getElementById('tlisi'),b=document.getElementById('tlgo');const isi=(t&&t.value||'').trim();
+  if(isi.length<5){toast('Tulis pertanyaanmu dulu ya.');return}
+  if(Date.now()-FBK.last<30000){toast('Tunggu sebentar sebelum mengirim lagi.');return}
+  if(FBK.kirim)return;FBK.kirim=true;if(b){b.disabled=true;b.textContent='Mengirim…'}
+  try{if(!window.JNIP)throw new Error('offline');
+   const {error}=await window.JNIP.sb.from('masukan').insert({kategori:'Lainnya',isi:'[Tanya LIVE] '+isi,halaman:'tanya-live-berkas',nama:(S.nick||S.fullName||'').slice(0,40)});
+   if(error)throw error;FBK.last=Date.now();modal('');toast('Pertanyaanmu terkirim! Pantau LIVE TikTok 1 Menit CPNS ya.');
+  }catch(e){toast(e&&e.message==='offline'?'Kirim pertanyaan hanya bisa di versi online.':'Gagal mengirim. Coba lagi sebentar lagi.');if(b){b.disabled=false;b.textContent='Kirim'}}
+  FBK.kirim=false}
 setInterval(()=>{const el=document.getElementById('fbk');if(el&&el.hidden!==fbSibuk())fbDraw()},700);
 
 window.__jnipStart=function(){applyTheme();render();initCloud();};
