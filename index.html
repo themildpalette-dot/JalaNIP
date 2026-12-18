@@ -770,6 +770,10 @@ p{margin:0}
     document.getElementById('kuotaSub').textContent=habis?'Kuota habis':'Hemat '+rp(d.harga_normal-d.harga_promo);
     document.getElementById('kuotaIsi').style.width=(habis?100:Math.round((d.kuota-d.sisa)/Math.max(1,d.kuota)*100))+'%';
     document.getElementById('bilahSisa').textContent=habis?'':'SISA '+d.sisa+' KUOTA';
+    if(!habis){
+      document.getElementById('hrgRp').textContent=hp;document.getElementById('bilahRp').textContent=hp;var hl0=document.getElementById('hrgLangkah');if(hl0)hl0.textContent=hp;
+      [].forEach.call(document.querySelectorAll('a[href*="wa.me"]'),function(a){a.href=a.href.replace(/Rp59\.000/g,encodeURIComponent(hp)).replace(encodeURIComponent('Rp59.000'),encodeURIComponent(hp))});
+    }
     if(habis){
       ['hrgCoret','bilahCoret'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
       document.getElementById('hrgRp').textContent=hn;document.getElementById('bilahRp').textContent=hn;var hl=document.getElementById('hrgLangkah');if(hl)hl.textContent=hn;
