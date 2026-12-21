@@ -401,6 +401,46 @@ main.wide{max-width:1220px}.v-arena .foot{display:none}
 @media(max-width:600px){.tlive{flex-wrap:wrap}.tlive .grow{flex:1 1 200px}.tlive .btn{width:100%;justify-content:center}}
 .lvhow{background:none;border:0;color:var(--pri2);font-weight:700;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:2px 4px}.fp.lvhow{background:none;border:0}.lvbox .lvhow{display:block;margin-top:6px;padding:0}.chlist{padding-left:20px;margin:0 0 10px;font-size:14px}.chlist li{margin-bottom:8px}.chtab{width:100%;border-collapse:collapse;font-size:14px}.chtab td{padding:6px 4px;border-bottom:1px solid var(--line)}
 .p24box{background:var(--pri-soft);border-radius:14px;padding:12px 14px;margin:10px 0}.p24box>b{display:flex;align-items:center;gap:6px;color:var(--navy)}[data-theme=dark] .p24box>b{color:var(--ink)}.p24g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.p24g div{background:var(--card);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}.p24g span{font-size:12px;color:var(--muted)}.p24g b{font-size:20px}.p24g em{font-style:normal;font-size:12px;color:var(--muted)}.p24box p{font-size:13.5px;color:var(--ink);margin:0 0 6px}.p24box p.p24s{font-size:12px;color:var(--muted);margin:0}.fsum{grid-template-columns:1fr 1fr!important}.fsum>div{display:flex;flex-direction:column;gap:2px}.fsum>div>svg{color:var(--pri)}.fsum b{font-size:18px}.fsum b.fg{font-size:14px;line-height:1.3}.fsum em{font-style:normal;font-size:12px;font-weight:700;width:max-content;padding:1px 8px;border-radius:99px;background:var(--pri-soft)}.sscasn-go{display:flex;justify-content:center;gap:6px;margin:10px 0 4px;text-decoration:none}.fsec{border:1px solid var(--line,#e5e7eb);border-radius:12px;margin:8px 0;background:var(--card)}.fsec>summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center}.fsec>summary::-webkit-details-marker{display:none}.fsec>summary::after{content:"+";font-size:20px;color:var(--muted)}.fsec[open]>summary::after{content:"–"}.fsecb{padding:0 12px 10px}.fsecb>*:first-child{margin-top:0}.skd24{background:#fff4e0}.skd24 .p24g b{color:#b25e00}[data-theme="dark"] .skd24{background:rgba(255,166,0,.12)}[data-theme="dark"] .skd24 .p24g b{color:#ffb347}.p24g b{font-size:17px!important}
+/* fase setelah pendaftaran: hitung mundur SKD, peluang formasi incaran, hasil administrasi & sanggah */
+.hfase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.hfc{background:#fff;border:1px solid var(--line,#e5e7eb);border-radius:20px;padding:16px 18px;box-shadow:0 6px 18px rgba(15,46,92,.06)}
+html.dark .hfc{background:#151d2b;border-color:#2a3446}
+.hfc .eye{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#1a4580}
+html.dark .hfc .eye{color:#8fb4ff}
+.hfc h3{margin:6px 0 2px;font-size:17px}
+.hcd{background:linear-gradient(135deg,#0f2e5c,#1a4580);color:#fff;border:0}
+.hcd .eye{color:#ffd65a}
+.hcd .big{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}.hcd .big b{font-size:44px;line-height:1;font-weight:800}.hcd .big span{font-size:15px;opacity:.9;letter-spacing:0;word-spacing:normal;font-weight:600}
+.hcd .nx{font-size:13px;opacity:.92;margin:2px 0 12px}.hcd .nx b{color:#ffd65a}
+.hcd .cdx{margin:8px 0 6px}.hcd .cdg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hcd .cdg div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 4px 6px;text-align:center}.hcd .cdg b{display:block;font-size:34px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}.hcd .cdg span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}.hcd .cdg div:last-child b{color:#ffd65a}.hcd .cdl{display:block;font-size:13px;opacity:.85;margin-top:6px}
+.hcd .trg.rc{display:block}.rch{display:flex;justify-content:space-between;gap:8px;font-size:14px}.rcf{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.9;margin:6px 0 8px}.rcf span{padding:2px 8px;border-radius:99px;color:#fff;font-weight:700}
+.rct{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.08);border:0;border-radius:10px;padding:8px 10px;margin-top:6px;color:#fff;font:inherit;cursor:pointer}.rct i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.5);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px}.rct span{flex:1;display:flex;flex-direction:column}.rct b{font-size:14px}.rct small{opacity:.75;font-size:12px}.rct em{font-style:normal;font-weight:700;font-size:13px}.rct.ok i{background:#2fa36b;border-color:#2fa36b}.rct.ok b{text-decoration:line-through;opacity:.7}
+.rseg{display:flex;gap:3px;border-radius:12px;overflow:hidden;margin-bottom:8px}.rseg div{color:#fff;padding:8px 6px;min-width:0;display:flex;flex-direction:column;font-size:11px;overflow:hidden;white-space:nowrap}.rseg b{font-size:12px}.rleg{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+.rlist{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px}.rr{display:flex;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}.rr:last-child{border:0}.rr.now{background:#fff7dc}html.dark .rr.now{background:#3a3218}.rd{flex:none;width:86px;display:flex;flex-direction:column}.rd small{color:var(--muted)}.rb{flex:1;min-width:0}.rf{font-size:12px;font-weight:700;margin-right:6px}.rs{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px}.rs.ok{background:var(--ok-soft);color:var(--ok-ink)}.rs.no{background:var(--bad-soft);color:var(--bad-ink)}.rs.now{background:#ffd65a;color:#1b1b1b}
+.hcd .trg{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.hcd .trg .bar{grid-column:1/-1;height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.hcd .trg .bar i{display:block;height:100%;background:#ffd65a;border-radius:9px}
+.hcd .trg small{opacity:.85}.hcd .stk{font-weight:700}
+.hfa{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.hfa button{flex:1;min-width:120px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+.hfa .y{background:#ffd65a;color:#1b1b1b}.hfa .g{background:rgba(255,255,255,.14);color:#fff}.hfa .b{background:#1a4580;color:#fff}.hfa .s{background:#eef3fb;color:#1a4580}
+html.dark .hfa .s{background:#22304a;color:#cfe0ff}
+.pel .fm{font-size:13px;color:var(--mut,#64748b);margin-bottom:10px}
+.pel .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.pel .row div{background:#f5f8fd;border-radius:12px;padding:8px 10px}.pel .row span{display:block;font-size:11.5px;color:var(--mut,#64748b)}.pel .row b{font-size:18px}
+html.dark .pel .row div{background:#1c2638}
+.pel .msg{border-radius:12px;padding:9px 11px;font-size:13.5px;line-height:1.5}.pel .msg.ok{background:#e8f7ee;color:#11603a}.pel .msg.mid{background:#fff6df;color:#6b4a00}.pel .msg.no{background:#fdecec;color:#8a1f1f}
+html.dark .pel .msg.ok{background:#123524;color:#9be2b9}html.dark .pel .msg.mid{background:#3a2e10;color:#ffd98a}html.dark .pel .msg.no{background:#3b1717;color:#ffb3b3}
+.pel .gap{height:10px;border-radius:9px;background:#e9eef6;position:relative;margin:10px 0 4px;overflow:visible}.pel .gap i{display:block;height:100%;border-radius:9px;background:#1a4580}.pel .gap em{position:absolute;top:-4px;width:3px;height:18px;background:#e5484d;border-radius:2px}
+.pel .gl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut,#64748b)}
+.adm{grid-column:1/-1}
+.adm .tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.adm .tl div{border-radius:12px;padding:8px 10px;background:#f5f8fd;font-size:12.5px;border:2px solid transparent}.adm .tl div b{display:block;font-size:13.5px;margin-bottom:2px}
+.adm .tl div.now{border-color:#1a4580;background:#eaf1ff}.adm .tl div.done{opacity:.55}
+html.dark .adm .tl div{background:#1c2638}html.dark .adm .tl div.now{background:#203559;border-color:#8fb4ff}
+@media(max-width:700px){.hfase{grid-template-columns:minmax(0,1fr)}.adm .tl{grid-template-columns:repeat(2,minmax(0,1fr))}.hcd .big b{font-size:38px}}
+.agd h3{margin:16px 0 6px;font-size:15.5px}.agd ol,.agd ul{margin:4px 0 0;padding-left:20px;line-height:1.55;font-size:14px}.agd li{margin:3px 0}
+.agd table{width:100%;border-collapse:collapse;font-size:13.5px}.agd td{padding:6px 4px;border-bottom:1px solid var(--line,#e5e7eb);vertical-align:top}.agd td:last-child{white-space:nowrap;text-align:right;font-weight:600}
+.agd .nt{background:#fff6df;color:#6b4a00;border-radius:12px;padding:9px 11px;font-size:13px;margin-top:10px}
+html.dark .agd .nt{background:#3a2e10;color:#ffd98a}
 .harena{background:linear-gradient(135deg,#0f2e5c,#1a4580);border-radius:22px;padding:18px 20px 20px;margin-bottom:18px;color:#fff;box-shadow:0 10px 28px rgba(15,46,92,.22)}
 .harena .hah{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}.harena h2{margin:4px 0 0;font-size:20px;color:#fff}
 .haeye{display:inline-flex;align-items:center;gap:6px;background:rgba(245,183,42,.18);color:#f5b72a;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:99px;letter-spacing:.3px}
@@ -6116,6 +6156,92 @@ function onbNext(h){
 function fBridge(){if(S.hist&&S.hist.length)return '';
   return ONB_CSS+`<div class="fbr"><div><b>Formasi incaranmu ketat. Skor SKD kamu sekarang berapa?</b><p>Cek dulu lewat tryout mini 10 menit, biar tahu harus ngejar di TWK, TIU, atau TKP.</p></div><button onclick="startExam({pkg:'cek'})">▶ Cek skor SKD (10 menit)</button></div>`;
 }
+/* ---- fase setelah pendaftaran (jadwal resmi BKN, Surat 7758/B-KS.04.01/SD/K/2026, 24 Nov 2026) ---- */
+const JDW26=[['Pengumuman hasil seleksi administrasi','2027-01-05','2027-01-08'],['Masa sanggah','2027-01-09','2027-01-11'],['Jawab sanggah','2027-01-09','2027-01-13'],['Pengumuman pasca sanggah','2027-01-14','2027-01-16'],['Pengumuman jadwal & lokasi SKD','2027-01-27','2027-02-01'],['Pelaksanaan SKD','2027-02-02','2027-02-21'],['Pengumuman hasil SKD','2027-03-01','2027-03-07'],['Pelaksanaan SKB (CAT)','2027-03-30','2027-04-06'],['Pengumuman hasil akhir','2027-04-15','2027-04-20']];
+const JDW_SRC='Jadwal resmi BKN (Surat 7758/B-KS.04.01/SD/K/2026, 24 Nov 2026)';
+const tglR=(a,b)=>{const f=(x,o)=>new Date(x+'T00:00:00').toLocaleDateString('id-ID',o);const A=a.split('-'),B=b.split('-');return A[1]===B[1]?`${+A[2]}–${f(b,{day:'numeric',month:'short'})}`:`${f(a,{day:'numeric',month:'short'})} – ${f(b,{day:'numeric',month:'short'})}`};
+function jdwNext(){const t=today();return JDW26.find(j=>j[2]>=t)||null}
+/* ===== Rencana belajar menuju SKD (dihitung ulang tiap hari dari hari ini, jadi hari bolong tidak menumpuk) ===== */
+const RC_FASE=[['Fondasi','Materi + latihan per topik, mulai dari yang paling lemah','#2f7de1'],['Intensif','Soal campuran, SKD Lengkap 2x seminggu','#7a5ae0'],['Simulasi','SKD Lengkap selang sehari, tambal titik lemah','#e0892f'],['Pemanasan','Ringan saja, jaga kondisi & cek berkas ujian','#2fa36b']];
+function rcSkd(){return (S.plan&&S.plan.skd)||'2027-02-02'}
+function rcStart(){S.plan=S.plan||{};const sk=rcSkd();if(!S.plan.r0||S.plan.r0>today()||S.plan.r0sk!==sk){S.plan.r0=today();S.plan.r0sk=sk;try{save()}catch(e){}}return S.plan.r0}
+function rcFase(left,T){return left<=3?3:left<=10?2:left<=Math.max(11,Math.round(T*.55))?1:0}
+function rcTopik(){const all=[];for(const c in SUBS)SUBS[c].forEach(s=>all.push({s,c,a:subAcc(s)}));
+ all.sort((x,y)=>(x.a==null?.55:x.a)-(y.a==null?.55:y.a));const lemah=all.filter(x=>x.a!=null&&x.a<.7);
+ const rot=[];const n=Math.max(all.length,lemah.length*2);for(let i=0;i<n;i++){if(lemah.length&&i%2===0)rot.push(lemah[(i/2)%lemah.length]);else rot.push(all[i%all.length])}
+ return rot.length?rot:[{s:'Numerik – Deret',c:'tiu',a:null}]}
+function rcGap(){const f=typeof incarF==='function'?incarF():null;if(!f)return 0;const r=SKD24[f.inst+'|'+f.jab];const tgt=r&&r[1]?r[3]:311;return Math.max(0,tgt-bestTotal())}
+function rcHari(d,ctx){const sk=rcSkd(),left=daysBetween(d,sk),T=ctx.T,fi=rcFase(left,T),dow=new Date(d+'T00:00:00').getDay();
+ const k=Math.max(0,daysBetween(today(),d)),tp=ctx.rot[k%ctx.rot.length],D=ctx.D,o=(S.days||{})[d]||{},nw=ctx.nw,ts=[];
+ const sub=s=>`startLearn({sub:'${esc(s)}',label:'Latihan ${esc(s)}',n:10})`;
+ if(fi===0){ts.push({k:'mt_'+slugSub(tp.s),t:'Baca materi '+subNm(tp.s),d:'Ringkasan materi, sekitar 15 menit',man:1,act:`openMateri('${esc(tp.s)}')`});
+  ts.push({k:'q',t:`${D} soal ${subNm(tp.s)}`,d:tp.a!=null?`Akurasimu sekarang ${pct(tp.a)}`:'Topik ini belum pernah kamu latih',n:D,act:sub(tp.s)});
+  if(dow===0)ts.push({k:'full',t:'SKD Lengkap (110 soal)',d:'Cek perkembangan mingguan',n:1,act:`startExam({pkg:'full'})`})}
+ else if(fi===1){ts.push({k:'q',t:`${D} soal campuran`,d:'Fokus: '+subNm(tp.s),n:D,act:sub(tp.s)});
+  if(nw)ts.push({k:'wr',t:'Ulangi soal yang pernah salah',d:`${nw} soal di bank soal salah`,n:Math.min(10,nw),act:`startLearn({wrong:true,label:'Bank soal salah',n:10})`});
+  if(dow===0||dow===3)ts.push({k:'full',t:'SKD Lengkap (110 soal)',d:'Jadwal simulasi penuh',n:1,act:`startExam({pkg:'full'})`})}
+ else if(fi===2){if(left%2===0)ts.push({k:'full',t:'SKD Lengkap (110 soal)',d:'Kerjakan di jam yang sama dengan jadwal ujianmu',n:1,act:`startExam({pkg:'full'})`});
+  else ts.push({k:'q',t:`20 soal titik lemah`,d:'Fokus: '+subNm(tp.s),n:20,act:sub(tp.s)});
+  ts.push({k:'wr',t:'Bahas ulang soal salah',d:nw?`${nw} soal di bank soal salah`:'Buka pembahasan tryout terakhir',n:nw?Math.min(10,nw):1,man:nw?0:1,act:nw?`startLearn({wrong:true,label:'Bank soal salah',n:10})`:`go('riwayat')`})}
+ else{if(left===3)ts.push({k:'q',t:'15 soal TKP ringan',d:'Jaga ritme, jangan begadang',n:15,act:sub('Pelayanan Publik')});
+  if(left===2)ts.push({k:'c_lok',t:'Cek kartu ujian, jadwal sesi & lokasi',d:'Unduh kartu ujian di SSCASN, cek rute ke lokasi',man:1,act:`window.open('https://sscasn.bkn.go.id','_blank')`});
+  if(left===1)ts.push({k:'c_siap',t:'Siapkan KTP, kartu ujian, pensil; tidur cukup',d:'Tidak perlu belajar berat hari ini',man:1,act:''});
+  ts.push({k:'c_tkp',t:'Baca ulang tips TKP 10 menit',d:'Ingat: pilih jawaban paling profesional & melayani',man:1,act:`openMateri('Pelayanan Publik')`})}
+ ts.forEach(t=>{t.v=t.man?((o[t.k]?1:0)):(o[t.k]||0);t.n=t.n||1});return {d,left,fi,tp,ts,done:ts.every(t=>t.v>=t.n),act:activeDay(o)}}
+function rcCtx(){const r0=rcStart(),sk=rcSkd(),T=Math.max(1,daysBetween(r0,sk)),gap=rcGap(),base=(S.plan&&S.plan.daily)||30;
+ return {r0,sk,T,rot:rcTopik(),D:base+(gap>40?10:0),gap,nw:wrongList().length}}
+function rcToday(){const c=rcCtx();if(daysBetween(today(),c.sk)<1)return null;return Object.assign(rcHari(today(),c),{T:c.T,no:daysBetween(c.r0,today())+1,gap:c.gap})}
+function rcTap(i){const h=rcToday();if(!h)return;const t=h.ts[i];if(t.man){const o=td();o[t.k]=1;save()}if(t.act)new Function(t.act)();if(t.man&&typeof cur==='function'&&cur()==='beranda')render()}
+function rcTasksHtml(h){return h.ts.map((t,i)=>{const ok=t.v>=t.n;return `<button class="rct ${ok?'ok':''}" onclick="rcTap(${i})"><i>${ok?'✓':''}</i><span><b>${esc(t.t)}</b><small>${esc(t.d)}</small></span>${t.man?'':`<em>${Math.min(t.v,t.n)}/${t.n}</em>`}</button>`}).join('')}
+function rencanaModal(){const c=rcCtx(),t0=today(),N=daysBetween(t0,c.sk);if(N<1){modal('<h2>Rencana belajar</h2><p>SKD sudah dimulai. Semangat!</p>');return}
+ const days=[];for(let i=-Math.min(7,daysBetween(c.r0,t0));i<N;i++){const d=dayAdd(t0,i);days.push(i<0?{d,left:daysBetween(d,c.sk),fi:rcFase(daysBetween(d,c.sk),c.T),past:1,act:activeDay((S.days||{})[d])}:rcHari(d,c))}
+ const seg=RC_FASE.map((f,i)=>{const L=days.filter(x=>!x.past&&x.fi===i);if(!L.length)return '';return `<div style="flex:${L.length};background:${f[2]}" title="${f[0]}"><b>${f[0]}</b><span>${L.length} hari</span></div>`}).join('');
+ const fd=d=>new Date(d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+ const rows=days.map(x=>{const f=RC_FASE[x.fi];const st=x.past?(x.act?'<span class="rs ok">✓ selesai</span>':'<span class="rs no">bolong</span>'):x.d===t0?'<span class="rs now">hari ini</span>':'';
+  const isi=x.past?'':x.ts.map(t=>esc(t.t)).join(' · ');return `<div class="rr${x.d===t0?' now':''}"><div class="rd"><b>${fd(x.d)}</b><small>H-${x.left}</small></div><div class="rb"><span class="rf" style="color:${f[2]}">● ${f[0]}</span>${st}<div>${isi}</div></div></div>`}).join('');
+ modal(`<h2>Rencana belajar menuju SKD</h2><p class="small muted" style="margin:-4px 0 10px">${N} hari lagi · SKD ${new Date(c.sk+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}${S.plan&&S.plan.skd?'':' (hari pertama jadwal BKN)'}</p>
+ <div class="rseg">${seg}</div><div class="rleg">${RC_FASE.map(f=>`<div><b style="color:${f[2]}">${f[0]}</b> ${f[1]}</div>`).join('')}</div>
+ <div class="note" style="margin:10px 0">Disusun dari titik lemahmu (hasil tryout & latihan)${c.gap?` dan jarak <b>${c.gap} poin</b> ke skor aman formasi incaranmu${c.gap>40?`, jadi target harian dinaikkan ke ${c.D} soal`:''}`:''}. Kalau ada hari yang bolong, sisa rencana otomatis disusun ulang mulai hari ini. Tugas tidak menumpuk.</div>
+ <div class="rlist">${rows}</div><div class="grid2" style="margin-top:12px"><button class="btn line" onclick="modal('');planModal()">Atur tanggal & target</button><button class="btn" onclick="modal('')">Tutup</button></div>`,1)}
+function skdCdParts(sk){const ms=Math.max(0,new Date(sk+'T00:00:00+07:00')-Date.now()),s=Math.floor(ms/1000);return [Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60]}
+function skdCdHtml(sk){const P=skdCdParts(sk),L=['Hari','Jam','Menit','Detik'];return `<div class="cdg" data-sk="${sk}">${P.map((v,i)=>`<div><b>${String(v).padStart(2,'0')}</b><span>${L[i]}</span></div>`).join('')}</div><span class="cdl">menuju hari pertama SKD</span>`}
+setInterval(()=>{document.querySelectorAll('.cdg[data-sk]').forEach(g=>{const P=skdCdParts(g.dataset.sk);g.querySelectorAll('b').forEach((b,i)=>{const t=String(P[i]).padStart(2,'0');if(b.textContent!==t)b.textContent=t})})},1000);
+function skdCountCard(){const t=today(),own=S.plan&&S.plan.skd,sk=own||'2027-02-02',left=daysBetween(t,sk);if(left<-20)return '';
+ const nx=jdwNext(),nl=nx?daysBetween(t,nx[1]):0;const daily=(S.plan&&S.plan.daily)||30,o=td(),q=o.q||0,st=streak();
+ const big=left>0?skdCdHtml(sk):left===0?`<b>Hari ini</b><span>SKD dimulai</span>`:`<b>SKD</b><span>sedang berlangsung</span>`;
+ return `<div class="hfc hcd"><span class="eye">${ic('clock',14,2.2)}Hitung mundur SKD</span>
+  <div class="${left>0?'cdx':'big'}">${big}</div>
+  <div class="nx">${own?'Tanggal SKD kamu: '+new Date(own+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'SKD dijadwalkan <b>2–21 Feb 2027</b> (jadwal resmi BKN). Tanggal pastimu muncul di kartu ujian.'}${nx&&nx[0]!=='Pelaksanaan SKD'?`<br>Berikutnya: ${esc(nx[0])} <b>${tglR(nx[1],nx[2])}</b>${nl>0?` (${nl} hari lagi)`:nl===0?' (mulai hari ini)':' (sedang berjalan)'}`:''}</div>
+  ${(()=>{const h=rcToday();if(!h)return '';const f=RC_FASE[h.fi];const dn=h.ts.filter(t=>t.v>=t.n).length;return `<div class="trg rc"><div class="rch"><span>Rencana hari ini · <b>Hari ${h.no} dari ${h.T}</b></span><span class="stk">🔥 ${st} hari</span></div><div class="rcf"><span style="background:${f[2]}">Fase ${f[0]}</span>${dn}/${h.ts.length} tugas selesai</div>${rcTasksHtml(h)}</div>`})()}
+  <div class="hfa"><button class="y" onclick="go('latihan')">${ic('edit',16,2.2)} Latihan sekarang</button><button class="g" onclick="rencanaModal()">Lihat rencana lengkap</button></div></div>`}
+function peluangCard(){const f=incarF(),best=bestTotal(),last=S.hist[S.hist.length-1];
+ if(!f)return `<div class="hfc pel"><span class="eye">${ic('target',14,2.2)}Peluang formasi incaran</span><h3>Pilih formasi incaranmu</h3><p class="small muted" style="margin:4px 0 0">Nanti di sini kelihatan skor amannya, ketatnya persaingan, dan berapa poin lagi yang perlu kamu naikkan dari skor tryout terbaikmu.</p><div class="hfa"><button class="b" onclick="incarPick(null)">Pilih formasi incaran</button></div></div>`;
+ const r24=SKD24[f.inst+'|'+f.jab],pgT=311,aman=r24?(r24[1]?r24[3]:pgT):null;const ratio=Math.round(f.peserta/Math.max(1,f.kuota));
+ const tgt=aman||(best?(pelHit(f,best).tgt||null):null);
+ const box=(a,b,c)=>`<div><span>${a}</span><b>${b}</b>${c?`<span>${c}</span>`:''}</div>`;
+ let msg;if(!best)msg=`<div class="msg mid">Belum ada skor tryout. Kerjakan 1 tryout SKD Lengkap supaya kelihatan berapa poin lagi yang perlu kamu kejar.</div>`;
+ else if(last&&!last.pass)msg=`<div class="msg no">Tryout terakhirmu belum lolos passing grade (TWK 65, TIU 80, TKP 166). Fokus lolos PG tiap subtes dulu, baru kejar skor aman.</div>`;
+ else if(tgt&&best>=tgt)msg=`<div class="msg ok">Skor terbaikmu <b>${best}</b> sudah di atas ${aman?'skor aman':'perkiraan skor masuk kuota'} (${tgt}). Pertahankan di tryout berikutnya, karena yang dihitung skor di hari H.</div>`;
+ else if(tgt)msg=`<div class="msg mid">Kurang <b>${tgt-best} poin</b> lagi dari skor terbaikmu (${best}) untuk mencapai ${aman?'skor aman SKD':'perkiraan skor masuk kuota'} (${tgt}).</div>`;
+ else msg=`<div class="msg ok">Skor terbaikmu <b>${best}</b>. Data skor aman untuk jabatan ini belum ada, jadi targetkan setinggi mungkin di atas passing grade.</div>`;
+ const bar=best&&tgt?`<div class="gap"><i style="width:${Math.min(100,best/550*100)}%"></i><em style="left:${tgt/550*100}%"></em></div><div class="gl"><span>Skor terbaik ${best}</span><span>Target ${tgt} ▲</span><span>550</span></div>`:'';
+ return `<div class="hfc pel"><span class="eye">${ic('target',14,2.2)}Peluang formasi incaran</span><h3>${esc(f.jab)}</h3><div class="fm">${esc(f.inst)} · ${fmt(f.kuota)} kursi</div>
+  <div class="row">${box('Skor terbaik',best||'–')}${box(aman?'Skor aman 2024':'Skor aman',aman||'–',aman?'':'belum ada data')}${box('Persaingan',LVL[f.lvl]||'–','1 : '+fmt(ratio))}</div>
+  ${bar}${msg}
+  <div class="hfa"><button class="b" onclick="go('tryout')">Tryout lagi</button><button class="s" onclick="fDetail('${f.id}')">Detail formasi</button><button class="s" onclick="incarPick(null)">Ganti</button></div></div>`}
+function admCard(){const t=today();if(t>'2027-01-16')return '';const J=JDW26.slice(0,4);
+ const st=t<'2027-01-05'?`Hasil seleksi administrasi diumumkan <b>5–8 Jan 2027</b> (${daysBetween(t,'2027-01-05')} hari lagi). Siapkan dari sekarang: cara cek status dan cara sanggah kalau TMS.`:t<='2027-01-08'?'<b>Hasil administrasi sedang diumumkan.</b> Cek status MS/TMS kamu di SSCASN sekarang.':t<='2027-01-11'?`<b>Masa sanggah sedang berjalan</b> sampai 11 Jan 2027. Kalau TMS karena kesalahan verifikasi, ajukan sanggah sebelum ditutup.`:'Jawaban sanggah dan pengumuman pasca sanggah: 14–16 Jan 2027.';
+ return `<div class="hfc adm"><span class="eye">${ic('file',14,2.2)}Hasil seleksi administrasi</span><h3>MS atau TMS? Ini yang perlu kamu tahu</h3><p class="small" style="margin:4px 0 0">${st}</p>
+  <div class="tl">${J.map(j=>`<div class="${t>j[2]?'done':t>=j[1]?'now':''}"><b>${tglR(j[1],j[2])}</b>${esc(j[0])}</div>`).join('')}</div>
+  <div class="hfa"><button class="b" onclick="admGuide()">Panduan cek hasil & sanggah</button><button class="s" onclick="window.open('https://sscasn.bkn.go.id','_blank')">Buka SSCASN</button></div>
+  <div class="small muted" style="margin-top:8px">Sumber jadwal: ${JDW_SRC}.</div></div>`}
+function admGuide(){modal(`<div class="agd"><h2 style="margin:0 0 4px">Panduan hasil administrasi & sanggah</h2><p class="small muted" style="margin:0">CPNS 2026 · berlaku untuk semua instansi pusat</p>
+ <h3>Jadwal</h3><table>${JDW26.slice(0,5).map(j=>`<tr><td>${esc(j[0])}</td><td>${tglR(j[1],j[2])} ${j[1].slice(0,4)}</td></tr>`).join('')}</table>
+ <h3>Cara cek MS / TMS</h3><ol><li>Login di <b>sscasn.bkn.go.id</b> pakai NIK dan password akunmu.</li><li>Buka menu <b>Beranda</b> atau <b>Resume Pendaftaran</b>, lihat status seleksi administrasi: <b>MS</b> (Memenuhi Syarat) atau <b>TMS</b> (Tidak Memenuhi Syarat).</li><li>Kalau TMS, baca <b>catatan verifikator</b> di halaman resume. Di situ tertulis dokumen atau syarat mana yang dianggap kurang.</li><li>Instansi juga mengumumkan daftar peserta MS di website/media sosial resminya. Cocokkan dengan status di akunmu.</li></ol>
+ <h3>Alasan TMS yang sering terjadi</h3><ul><li>Dokumen buram, terpotong, atau salah unggah (misalnya transkrip diunggah di kolom ijazah).</li><li>Pas foto tidak sesuai ketentuan instansi (latar, ukuran, atau format).</li><li>Surat lamaran/pernyataan tidak sesuai format instansi, tidak ditandatangani, atau tanpa meterai bila diwajibkan.</li><li>Nama prodi di ijazah tidak persis sama dengan kualifikasi formasi.</li><li>IPK atau akreditasi prodi/kampus di bawah syarat instansi.</li><li>Usia melewati batas pada tanggal yang ditentukan.</li></ul>
+ <h3>Cara sanggah (9–11 Jan 2027)</h3><ol><li>Pastikan TMS-mu karena <b>kesalahan verifikasi</b>, misalnya dokumenmu sebenarnya benar dan lengkap. Sanggah bukan kesempatan memperbaiki dokumen.</li><li>Login SSCASN, buka <b>Resume Pendaftaran</b>, klik <b>Ajukan Sanggah</b>.</li><li>Tulis alasan singkat, sopan, dan spesifik. Sebutkan dokumen yang sudah kamu unggah dan kenapa sudah memenuhi syarat.</li><li>Klik <b>Akhiri Proses Sanggah</b>. Sanggah hanya bisa diajukan <b>sekali</b> dan <b>tidak bisa mengunggah dokumen baru</b>.</li><li>Ajukan sebelum hari terakhir, jangan mepet jam tutup.</li><li>Pantau jawaban instansi (9–13 Jan) dan pengumuman pasca sanggah (14–16 Jan).</li></ol>
+ <div class="nt">Jadwal dari ${JDW_SRC}. Aturan sanggah mengikuti ketentuan yang tampil di SSCASN saat masa sanggah. Kalau ada perbedaan, ikuti yang di SSCASN dan pengumuman instansimu.</div>
+ <button class="btn block" style="margin-top:14px" onclick="modal('')">Tutup</button></div>`)}
 function vHome(){
   if(onbNeed())return vOnb();
   const last=S.hist[S.hist.length-1];const best=bestTotal();const tgt=S.target||450;const nick=(S.nick||'').trim()||'Pejuang NIP';
@@ -6132,6 +6258,7 @@ function vHome(){
     <div class="mini"><div><span class="e">🔥</span><div><span>Streak belajar</span><b>${streak()} hari</b></div></div><button onclick="targetModal()"><span class="e">🎯</span><div><span>Target SKD ✎</span><b>${tgt}</b></div></button></div>
     <div class="acts"><button class="bgold" onclick="go('tryout')">${ic('play',18,2.4)}Mulai Tryout</button><button class="bout" onclick="go('formasi')">${ic('layers',18,2)}Simulasi Formasi</button></div></div></div>
    </div>
+  <div class="hfase">${skdCountCard()}${peluangCard()}${admCard()}</div>
   ${arenaHomeCard()}${tanyaLiveCard(1)}${akbarHomeCard()}
   <div class="hg2">
    <div class="hcard"><div class="hh">${ic('cal',22,2)}<h2>Jadwal Belajar Hari Ini</h2><span class="chip">${ic('cal',14,2)}${esc(dstr)}</span></div>
@@ -7122,7 +7249,7 @@ function ipkList(){const el=$('#ipkL');if(!el||!IPK)return;const q=IPK.q.trim().
  if(!q){const ids=[...new Set([...(S.favF||[]),...(S.cmpF||[]),...(S.sims||[]).slice().reverse().map(x=>x.fid)])];L=ids.map(id=>A.find(f=>f.id===id)).filter(Boolean).slice(0,6)}
  else{const w=q.split(/\s+/);L=A.filter(f=>{const t=(f.jab+' '+f.inst).toLowerCase();return w.every(x=>t.includes(x))}).slice(0,8)}
  el.innerHTML=(!q&&L.length?'<div class="small muted" style="margin:10px 0 4px">Dari favorit / simulasimu:</div>':'')+(L.map(f=>`<button class="ipkb" onclick="ipkSet('${f.id}')"><b>${esc(f.jab)}</b><span>${esc(f.inst)} · ${fmt(f.kuota)} kursi</span></button>`).join('')||`<p class="small muted" style="margin:10px 0 0">${q?'Formasi tidak ditemukan. Coba kata lain.':'Ketik nama jabatan atau instansi.'}</p>`)+`<button class="lnk" style="margin-top:10px" onclick="modal('');go('formasi')">Lihat katalog formasi lengkap ${ic('arrow',15,2.2)}</button>`}
-function ipkSet(id){const o=IPK&&IPK.opt;S.incar=id;save();modal('');const f=incarF();toast('Formasi incaran: '+(f?f.jab:'tersimpan'));IPK=null;if(o)startExam(o)}
+function ipkSet(id){const o=IPK&&IPK.opt;S.incar=id;save();modal('');const f=incarF();toast('Formasi incaran: '+(f?f.jab:'tersimpan'));IPK=null;if(o)startExam(o);else if(typeof cur==='function'&&cur()==='beranda')render()}
 function cekPeluang(id){S.incar=id;save();modal('');const last=S.hist[S.hist.length-1];
  if(last){go('hasil-'+last.id);setTimeout(()=>{const e=document.getElementById('incarC');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},120);return}
  startExam({pkg:S.cekDone?'mini':'cek'})}
