@@ -6326,15 +6326,30 @@ function startExam(opt){
   if(!S.shuffle&&!opt.akbar&&!opt.live){const co={twk:0,tiu:1,tkp:2};order.sort((a,b)=>co[Q[a].cat]-co[Q[b].cat]||a-b)}
   const total=secs;
   EX={live:!!opt.live,battle:opt.battle||null,akbar:opt.akbar||null,pkg:opt.battle?'battle':opt.akbar?'akbar':(opt.pkg||'focus'),qs:order,ans:Array(order.length).fill(null),ragu:Array(order.length).fill(false),t:Array(order.length).fill(0),idx:0,enter:Date.now(),t0:Date.now(),lim:total,end:Date.now()+total*1000,focus:!!opt.focus,grid:false,freeCek};
-  EX.tick=setInterval(()=>{const el=$('#timer');if(!EX)return;const left=(EX.end-Date.now())/1000;if(el){el.textContent=mmss(left);el.classList.toggle('low',left<120)}if(left<=0)finishExam(true)},500);
+  exTick();
   renderExam();
 }
+function exTick(){EX.tick=setInterval(()=>{const el=$('#timer');if(!EX)return;const left=(EX.end-Date.now())/1000;if(el){el.textContent=mmss(left);el.classList.toggle('low',left<120)}if(left<=0)finishExam(true)},500)}
+/* Tryout yang sedang berjalan disimpan di perangkat, supaya kalau halaman ter-refresh (HP menutup tab di latar belakang) bisa dilanjutkan. */
+const EXK='jalannip_ex';
+function exSave(){try{if(!EX||EX.live||EX.battle)return;const o=Object.assign({},EX);delete o.tick;o.uid=S._uid||'';o.saved=Date.now();localStorage.setItem(EXK,JSON.stringify(o))}catch(e){}}
+function exClear(){try{localStorage.removeItem(EXK)}catch(e){}}
+setInterval(()=>{if(EX)exSave()},5000);
+document.addEventListener('visibilitychange',()=>{if(EX&&document.visibilityState==='hidden'){leaveQ();exSave()}});
+addEventListener('pagehide',()=>{if(EX){leaveQ();exSave()}});
+function exLoad(){try{const o=JSON.parse(localStorage.getItem(EXK)||'null');if(!o||!Array.isArray(o.qs)||!o.qs.length||o.qs.some(i=>!Q[i])||(o.uid&&S._uid&&o.uid!==S._uid)){exClear();return null}if(Date.now()-o.end>3*864e5){exClear();return null}return o}catch(e){return null}}
+function exRestore(o){EX=Object.assign({},o);delete EX.uid;delete EX.saved;EX.enter=Date.now();EX.grid=false}
+function exResume(){if(EX)return;const o=exLoad();if(!o)return;const left=(o.end-Date.now())/1000,n=o.ans.filter(a=>a!=null).length;
+ if(left<=5){exRestore(o);finishExam(true);setTimeout(()=>toast('Waktu tryout-mu habis saat halaman tertutup. Jawabanmu tetap tersimpan dan sudah dinilai.'),300);return}
+ modal(`<h2>Lanjutkan tryout?</h2><p class="muted">Halaman sempat ter-refresh saat kamu mengerjakan tryout. Jawabanmu aman tersimpan: <b>${n} dari ${o.qs.length} soal</b> sudah terjawab.</p><p class="small muted">Sisa waktu <b>${mmss(left)}</b>. Waktu tetap berjalan seperti ujian CAT sungguhan.</p><div class="grid2"><button class="btn line" onclick="exAkhiri()">Akhiri & lihat hasil</button><button class="btn gold" onclick="exLanjut()">Lanjutkan tryout</button></div>`)}
+function exLanjut(){modal('');const o=exLoad();if(!o||EX)return;exRestore(o);if((EX.end-Date.now())<=0){finishExam(true);return}exTick();renderExam()}
+function exAkhiri(){modal('');const o=exLoad();if(!o||EX)return;exRestore(o);finishExam(false)}
 function leaveQ(){EX.t[EX.idx]+=(Date.now()-EX.enter)/1000;EX.enter=Date.now()}
 function gotoQ(i){if(i<0||i>=EX.qs.length)return;leaveQ();EX.idx=i;EX.grid=false;renderExam()}
 function pick(k){EX.ans[EX.idx]=EX.ans[EX.idx]===k?null:k;renderExam();if(EX.live)lvProg()}
 function toggleRagu(){EX.ragu[EX.idx]=!EX.ragu[EX.idx];renderExam()}
 function renderExam(){
-  const i=EX.idx,q=Q[EX.qs[i]],left=(EX.end-Date.now())/1000;
+  exSave();const i=EX.idx,q=Q[EX.qs[i]],left=(EX.end-Date.now())/1000;
   const answered=EX.ans.filter(a=>a!=null).length;
   $('#shell').innerHTML=`<div class="exam-top"><div><div style="font-weight:800">Soal ${i+1} / ${EX.qs.length}</div><div class="small" style="opacity:.75">${answered} terjawab</div></div><div class="sp" style="flex:1"></div><div id="timer" class="timer ${left<120?'low':''}">${mmss(left)}</div></div>
   <main>${EX.live?`<div id="lvopp" class="lvoppw">${lvOppHTML()}</div>`:''}
@@ -6358,7 +6373,7 @@ function askFinish(){
   <div class="grid2"><button class="btn line" onclick="modal('')">Kembali</button><button class="btn danger" onclick="modal('');finishExam(false)">Akhiri</button></div>`);
 }
 function finishExam(timeout){
-  if(!EX)return;leaveQ();clearInterval(EX.tick);
+  if(!EX)return;exClear();leaveQ();clearInterval(EX.tick);
   const r=scoreExam(EX.qs,EX.ans);
   S.seen=S.seen||{};EX.qs.forEach(i=>S.seen[i]=(S.seen[i]||0)+1);
   const h=Object.assign({id:Date.now().toString(36),date:Date.now(),pkg:EX.pkg,qs:EX.qs,ans:EX.ans,ragu:EX.ragu,t:EX.t.map(x=>Math.round(x)),focus:EX.focus,timeout},r);
@@ -7593,7 +7608,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // cek masa akses tiap 5 menit; bila habis, kembali ke layar gerbang
 setInterval(async () => {
-  if (document.visibilityState !== 'visible') return;
+  if (document.visibilityState !== 'visible' || EX) return;
   try { const { data } = await jnip.sb.from('profiles').select('akses_sampai,is_admin').eq('id', user.id).maybeSingle();
     if (data && !data.is_admin && !(data.akses_sampai && new Date(data.akses_sampai) > new Date())) location.reload(); } catch (e) {}
 }, 300000);
@@ -7657,6 +7672,7 @@ window.submitAkbar = async function (eid, res) {
 };
 bootEl.remove();
 window.__jnipStart();
+setTimeout(() => { try { exResume(); } catch (e) { console.warn('exResume', e); } }, 900);
 
 </script>
 </body>
