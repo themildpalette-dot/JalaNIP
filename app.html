@@ -6515,6 +6515,14 @@ const ART_SET=`<svg class="art" viewBox="0 0 280 130" aria-hidden="true"><ellips
 const COVER=()=>`<svg viewBox="0 0 290 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M30 34a12 12 0 0 1 22-4 9 9 0 0 1 10 9H26a6 6 0 0 1 4-5z" fill="#fff"/><path d="M220 24a14 14 0 0 1 26-5 10 10 0 0 1 12 10h-44a7 7 0 0 1 6-5z" fill="#fff"/>
 <g transform="translate(95 12)"><rect x="49" y="0" width="2" height="22" fill="#55606d"/><path d="M51 1h16v6H51z" fill="#e5484d"/><path d="M51 7h16v5H51z" fill="#fff"/><path d="M0 40 50 18l50 22z" fill="#dbe8fb"/><path d="M10 40l40-16 40 16z" fill="#5d97ee"/><image href="${GARUDA_SRC}" x="43" y="25" width="14" height="14"/><rect x="0" y="40" width="100" height="6" fill="#8fb8f0"/><g fill="#5d97ee"><rect x="10" y="46" width="9" height="44"/><rect x="26" y="46" width="9" height="44"/><rect x="42" y="46" width="16" height="44"/><rect x="65" y="46" width="9" height="44"/><rect x="81" y="46" width="9" height="44"/></g></g>
 <path d="M0 96c40-18 70-6 100-12s60-16 90-6 60 12 100-4v40H0z" fill="#5cc37d"/><ellipse cx="40" cy="88" rx="22" ry="16" fill="#4cb36d"/><ellipse cx="252" cy="86" rx="24" ry="17" fill="#4cb36d"/></svg>`;
+function gantiSandi(){modal(`<h2>Ganti kata sandi</h2><p class="small muted">Minimal 8 karakter. Setelah diganti, pakai kata sandi baru saat masuk di perangkat lain.</p>
+ <label class="f">Kata sandi baru</label><input type="password" id="gsA" autocomplete="new-password" minlength="8"><label class="f">Ulangi kata sandi baru</label><input type="password" id="gsB" autocomplete="new-password" minlength="8">
+ <p id="gsMsg" class="small" style="min-height:18px;margin:8px 0 0"></p><div class="grid2"><button class="btn line" onclick="modal('')">Batal</button><button class="btn" id="gsGo" onclick="gantiSandiGo()">Simpan</button></div>`)}
+async function gantiSandiGo(){const a=$('#gsA').value,b=$('#gsB').value,m=$('#gsMsg'),btn=$('#gsGo');const err=t=>{m.style.color='var(--bad-ink)';m.textContent=t};
+ if(a.length<8)return err('Kata sandi minimal 8 karakter.');if(a!==b)return err('Kedua kata sandi belum sama.');
+ const sb=window.JNIP&&JNIP.sb;if(!sb)return err('Fitur ini hanya tersedia saat kamu masuk ke akun.');
+ btn.disabled=true;btn.textContent='Menyimpan…';try{const {error}=await sb.auth.updateUser({password:a});if(error)throw error;modal('');toast('Kata sandi berhasil diganti.')}
+ catch(e){btn.disabled=false;btn.textContent='Simpan';err(/same|different/i.test(e.message||'')?'Kata sandi baru harus beda dari yang lama.':/weak|short/i.test(e.message||'')?'Kata sandi terlalu lemah, coba yang lebih panjang.':'Gagal menyimpan. Coba lagi atau hubungi admin.')}}
 function vAtur(){atInit();if(ATAB==='aman'||ATAB==='data')ATAB='profil';const A=AT;const nm=(S.fullName||S.nick||'').trim()||'Pejuang NIP';const ini=nm[0].toUpperCase();
   const menu=[['profil','Profil','user'],['target','Target & Preferensi','target'],['notif','Notifikasi','bell']];
   const inp=(k,ph,icn,type,extra)=>`<div class="ain">${icn?ic(icn,18,2):''}<input type="${type||'text'}" value="${esc(A[k]??'')}" placeholder="${esc(ph||'')}" oninput="atSet('${k}',this.value)" ${extra||''}></div>`;
@@ -6528,7 +6536,8 @@ function vAtur(){atInit();if(ATAB==='aman'||ATAB==='data')ATAB='profil';const A=
     <div><label class="l">Nomor HP</label>${inp('hp','08xx xxxx xxxx','phone','tel','maxlength="16"')}</div>
     <div><label class="l">Tahun seleksi</label>${sel('tahun',['CPNS 2026','PPPK 2026'],'cal')}</div>
     <div><label class="l">Jenjang pendidikan terakhir</label>${sel('jenjang',[['','Pilih jenjang'],'SMA/SMK','D3','D4/S1','S2','Profesi'],'cap')}</div>
-    <div style="grid-column:1/-1"><label class="l">Jurusan</label><div class="ain">${ic('book',18,2)}<input list="jurList" value="${esc(A.myJur||'')}" placeholder="Ketik jurusan, mis. Teknik Lingkungan" oninput="atSet('myJur',this.value)" maxlength="60"><datalist id="jurList">${jurs.map(j=>`<option value="${esc(j)}">`).join('')}</datalist></div><div class="ahint">Dipakai untuk menandai formasi yang cocok dengan jurusanmu di menu Formasi.</div></div></div></div>`;
+    <div style="grid-column:1/-1"><label class="l">Jurusan</label><div class="ain">${ic('book',18,2)}<input list="jurList" value="${esc(A.myJur||'')}" placeholder="Ketik jurusan, mis. Teknik Lingkungan" oninput="atSet('myJur',this.value)" maxlength="60"><datalist id="jurList">${jurs.map(j=>`<option value="${esc(j)}">`).join('')}</datalist></div><div class="ahint">Dipakai untuk menandai formasi yang cocok dengan jurusanmu di menu Formasi.</div></div></div></div>
+   <div class="asec" style="margin-top:14px"><h2>Keamanan akun</h2><div class="sub">Ganti kata sandi untuk masuk ke JalanNIP.</div><button class="btn line" onclick="gantiSandi()">${ic('shield',18,2)} Ganti kata sandi</button></div>`;
   else if(ATAB==='target')body=`<div class="asec"><h2>Target & Preferensi Belajar</h2><div class="sub">Atur target dan cara latihan yang paling pas untukmu.</div>
    <div class="afg"><div><label class="l">${ic('target',18,2)}Target skor SKD</label><div class="ain"><input type="number" min="0" max="550" value="${A.target}" oninput="atSet('target',+this.value)"><small>(maks. 550)</small></div></div>
     <div><label class="l">${ic('flag',18,2)}Target kelulusan</label>${sel('goal',[['pg','Lolos passing grade SKD'],['skb','Masuk 3× kuota (lanjut SKB)'],['all','Lolos SKD & SKB']])}</div>
@@ -7160,7 +7169,7 @@ function bahasWait(qi){const q=Q[qi];if(bahasOK(q))return '';
 /* ===================== BATASAN TRIAL 7 HARI ===================== */
 /* Trial: 1 tryout, pembahasan lengkap 5 soal pertama, 10 soal per materi, 1 simulasi formasi, riwayat dikunci. Info CPNS tetap terbuka. */
 const TRIAL_LIM={tryout:1,guru:5,materi:10,sim:1,total:100,hari:7};
-const TRIAL_HARGA={promo:'Rp59.000',normal:'Rp150.000'};
+const TRIAL_HARGA={promo:'Rp69.000',normal:'Rp150.000'};
 const LOCK_I=`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='4.5' y='10.5' width='15' height='10' rx='2.5'/><path d='M8 10.5V7.8a4 4 0 0 1 8 0v2.7'/></svg>`;
 function isTrial(){return !!(window.JNIP_ACC&&window.JNIP_ACC.trial)}
 function trialT(){S.trial=S.trial||{};const T=S.trial;T.to=T.to||0;T.sim=T.sim||0;T.sub=T.sub||{};T.wr=T.wr||0;
